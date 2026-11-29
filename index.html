@@ -147,6 +147,9 @@ nav button:active{transform:scale(.95)}
 .ni{width:22px;height:22px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .wrap{padding-bottom:136px}
 #upd{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+nav button{position:relative}
+.pip{position:absolute;top:5px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--deep);box-sizing:content-box}
+.pip2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -208,7 +211,7 @@ const R=n=>'<span class="cu">Rp</span>'+Math.round(n||0).toLocaleString("id-ID")
 function hero(e,c){
   const full=view==="ringkasan";
   const cd=c.days>0?`<div class="cd"><b>${c.days}</b><span>hari lagi</span></div>`:c.days===0?'<div class="cd"><b>Hari H</b><span>hari ini</span></div>':c.days<0?`<div class="cd"><b>+${-c.days}</b><span>hari berlalu</span></div>`:"";
-  let h=KW+`<div class="in"><div class="tb"><div class="sw" role="tablist">${EV.map(k=>`<button role="tab" data-e="${k}" aria-selected="${k===cur}">${NM[k]}</button>`).join("")}</div><button class="ic" data-a="theme" aria-label="Ganti tema terang atau gelap">◐</button></div>`;
+  let h=KW+`<div class="in"><div class="tb"><div class="sw" role="tablist">${EV.map(k=>`<button role="tab" data-e="${k}" aria-selected="${k===cur}">${NM[k]}${k!==cur&&remList(S[k]).some(r=>r.urgent)?'<b class="pip2"></b>':""}</button>`).join("")}</div><button class="ic" data-a="theme" aria-label="Ganti tema terang atau gelap">◐</button></div>`;
   h+=`<div class="hl"><div><small>${esc(e.title||NM[cur])} · terkumpul</small><div class="big">${R(c.saved)}</div><small>${c.base?`dari ${e.target?"target":"kebutuhan"} ${rp(c.base)} · ${Math.round(c.pct)}%`:"Atur target budget untuk mulai"}</small></div>${full?cd:""}</div>`;
   if(full){
     h+=`<div class="rb" role="progressbar" aria-valuenow="${Math.round(c.pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${c.pct}%"></i><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u><s style="left:${c.pct}%"></s></div>`
@@ -227,7 +230,7 @@ function tiles(e){
 const led=(l,v,c)=>`<div class="led"><span>${l}</span><i></i><b class="${c||""}">${v}</b></div>`;
 function vRingkasan(e,c){
   const diff=e.target?e.target-c.need:0;
-  let h=bk()+`<section class="sec"><div class="sh"><h2>Peta anggaran</h2><span class="sub">Isian = sudah dibayar</span></div>${tiles(e)}</section>`;
+  let h=bk()+remBanner(e)+`<section class="sec"><div class="sh"><h2>Peta anggaran</h2><span class="sub">Isian = sudah dibayar</span></div>${tiles(e)}</section>`;
   h+=`<section class="sec"><div class="sh"><h2>Angka-angka</h2><button class="btn g s" data-a="set">Atur target</button></div>`
    +led("Target budget",e.target?rp(e.target):"Belum diatur")+led("Rencana kebutuhan",rp(c.plan))+led(`Cadangan ${e.buf}%`,rp(c.cad))+led("Total kebutuhan",rp(c.need))
    +(e.target?led(diff>=0?"Sisa alokasi":"Melebihi target",rp(Math.abs(diff)),diff>=0?"pos":"neg"):"")
@@ -323,7 +326,7 @@ function vActive(e,c){
    +`<section class="sec"><div class="sh"><h2>Target periode ini</h2></div>`;
   h+=parts.map(p=>{const t=x.r[p[1]],got=x.since(p[0],win[p[1]]),pc=Math.min(100,got/t*100),ok=got>=t;
     return`<div class="pr"><div class="row2"><b>${p[0]} · ${p[2]}</b><span class="sub">${rp(got)} dari ${rp(t)}${ok?" · tercapai":""}</span></div><div class="pb${ok?" ok":""}"><i style="width:${pc}%"></i></div><button class="btn add wide${ok?" g":""}" data-a="save" data-part="${p[0]}" data-amt="${Math.max(t-got,0)}">${ok?"Setor lagi":"Setor "+rp(Math.max(t-got,0))}</button></div>`}).join("");
-  h+=`</section><section class="sec"><div class="sh"><h2>Jalur sampai sekarang</h2></div>`
+  h+=remSection(e,st)+`<section class="sec"><div class="sh"><h2>Jalur sampai sekarang</h2></div>`
    +parts.map(p=>led(p[0],rp(x.since(p[0]))+" / "+rp(st.g0*st[p[1]]/100*x.frac))).join("")
    +(x.since("Bebas")?led("Bebas",rp(x.since("Bebas"))):"")
    +led("Total",rp(x.act)+" / "+rp(x.exp),x.diff<0?"neg":"pos")
@@ -334,13 +337,51 @@ function vStrategi(e,c){
   if(!e.date)return'<section class="sec"><div class="sh"><h2>Strategi nabung</h2></div><div class="note">Atur tanggal Hari H dulu supaya target harian, mingguan, dan bulanan bisa dihitung.</div><button class="btn" data-a="set">Atur tanggal</button></section>';
   return e.strat&&!stEdit?vActive(e,c):vSetup(e,c);
 }
+const DAYS=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"],BYD=["MO","TU","WE","TH","FR","SA","SU"];
+const rmOf=st=>Object.assign({t:"19:00",wd:7,md:25},st.rm);
+function remList(e){
+  const st=e.strat,x=stState(e);if(!st||dd(st.end)<0||dd(st.start)>0)return[];
+  const rm=rmOf(st),n=new Date(),hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),wd=((n.getDay()+6)%7)+1;
+  const defs=[["Harian","d","hari ini",today(),hm>=rm.t],["Mingguan","w","minggu ini",weekStart(),wd>=rm.wd],["Bulanan","m","bulan ini",today().slice(0,7)+"-01",n.getDate()>=rm.md]];
+  return defs.filter(p=>st[p[1]]>0).map(p=>{const t=x.r[p[1]],got=x.since(p[0],p[3]);return got>=t?null:{part:p[0],label:p[2],need:t-got,urgent:p[4]}}).filter(Boolean);
+}
+function remBanner(e){return remList(e).map(r=>`<div class="note${r.urgent?" w":""} bk" style="margin-top:12px"><span>${r.urgent?"Belum setor":"Target"} ${r.part.toLowerCase()} ${r.label}: ${rp(r.need)}</span><button class="btn s add" data-a="save" data-part="${r.part}" data-amt="${r.need}">Setor</button></div>`).join("")}
+function remSection(e,st){
+  const rm=rmOf(st);
+  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan tiap ${DAYS[rm.wd-1]} (pekan Senin sampai Minggu) · bulanan tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Tambah ke Kalender</button></div><p class="sub">Di app ini, pengingat muncul sebagai banner di Ringkasan, titik merah di tab Strategi, dan angka di ikon app. Setelah jam yang diatur terlewat, statusnya jadi mendesak, dan hilang begitu setoran bagian itu cukup. Supaya HP tetap bunyi saat app tertutup, tambahkan ke Kalender. Kalau strategi diubah, hapus jadwal lama di Kalender lalu tambahkan lagi.</p></section>`;
+}
+function rmForm(e){
+  const rm=rmOf(e.strat);
+  form("Atur pengingat",`<label>Jam pengingat</label><input type="time" name="t" required value="${rm.t}"><label>Hari pengingat mingguan</label><select name="wd">${DAYS.map((d,i)=>`<option value="${i+1}"${i+1===rm.wd?" selected":""}>${d}</option>`).join("")}</select><label>Tanggal pengingat bulanan</label><input type="number" name="md" min="1" max="28" inputmode="numeric" value="${rm.md}"><p class="sub">Jam yang sama dipakai untuk ketiga pengingat. Pengingat mingguan memakai pekan Senin sampai Minggu.</p>`,f=>{e.strat.rm={t:f.get("t")||"19:00",wd:+f.get("wd")||7,md:Math.min(28,Math.max(1,+f.get("md")||25))}});
+}
+const icd=(d,t)=>d.replace(/-/g,"")+"T"+t.replace(":","")+"00";
+const icsEsc=t=>String(t).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+function firstDate(from,pred){const d=new Date(from+"T00:00:00");for(let i=0;i<400;i++){if(pred(d))return iso(d);d.setDate(d.getDate()+1)}return from}
+function icsText(e){
+  const st=e.strat,rm=rmOf(st),r=split(st.g0,Math.max(1,dd(st.end)-dd(st.start)),st);
+  const from=today()>st.start?today():st.start,until=st.end.replace(/-/g,"")+"T235959",stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const hh=+rm.t.split(":")[0],mm=+rm.t.split(":")[1],m2=Math.min(hh*60+mm+15,1439),endT=String(Math.floor(m2/60)).padStart(2,"0")+":"+String(m2%60).padStart(2,"0");
+  const ev=(key,sum,desc,start,rule)=>["BEGIN:VEVENT","UID:tn-"+key+"-"+uid()+"@tabungan-nikah","DTSTAMP:"+stamp,"DTSTART:"+icd(start,rm.t),"DTEND:"+icd(start,endT),"RRULE:"+rule+";UNTIL="+until,"SUMMARY:"+icsEsc(sum),"DESCRIPTION:"+icsEsc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(sum),"TRIGGER:PT0S","END:VALARM","END:VEVENT"];
+  let L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tabungan Nikah//ID","CALSCALE:GREGORIAN"];
+  if(st.d>0)L=L.concat(ev("d","Nabung harian "+rp(r.d)+" - "+e.title,"Target harian strategi nabung "+e.title,firstDate(from,()=>true),"FREQ=DAILY"));
+  if(st.w>0)L=L.concat(ev("w","Nabung mingguan "+rp(r.w)+" - "+e.title,"Target mingguan (pekan Senin sampai Minggu) strategi nabung "+e.title,firstDate(from,d=>((d.getDay()+6)%7)+1===rm.wd),"FREQ=WEEKLY;BYDAY="+BYD[rm.wd-1]));
+  if(st.m>0)L=L.concat(ev("m","Nabung bulanan "+rp(r.m)+" - "+e.title,"Target bulanan strategi nabung "+e.title,firstDate(from,d=>d.getDate()===rm.md),"FREQ=MONTHLY;BYMONTHDAY="+rm.md));
+  return L.concat("END:VCALENDAR").join("\r\n")+"\r\n";
+}
+async function ics(e){
+  if(!e.strat)return;
+  const name="pengingat-nabung-"+cur+".ics",text=icsText(e);
+  try{const f=new File([text],name,{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});toast("Pilih Kalender untuk menambahkan");return}}catch(x){if(x&&x.name==="AbortError")return}
+  download(name,"text/calendar",text);toast("File pengingat diunduh, buka untuk menambah ke Kalender");
+}
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
-  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><i class="ni ni-${v[0]}" aria-hidden="true"></i><span>${v[1]}</span></button>`).join("");
+  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><i class="ni ni-${v[0]}" aria-hidden="true"></i><span>${v[1]}</span>${v[0]==="strategi"&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
   hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
+  try{const n=EV.reduce((t,k)=>t+remList(S[k]).filter(r=>r.urgent).length,0);if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(x){}
 }
 
 const dlg=$("dlg"),frm=$("frm");
@@ -395,6 +436,7 @@ document.addEventListener("click",ev=>{
   ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),set:setForm,
   preset:()=>{if($("sl"))readDraft();const p=d.p.split(",").map(Number);draft={d:p[0],w:p[1],m:p[2],lead:draft?draft.lead:0};render()},
   stedit:()=>{stEdit=true;draft=null;render()},
+  rmset:()=>rmForm(e),ics:()=>ics(e),
   stcancel:()=>{stEdit=false;draft=null;render()},
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total bagian harus 100%");if(dd(end)<1)return toast("Tanggal selesai nabung sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
@@ -417,6 +459,7 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{}));
 }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dlg.open)render()});
 render();
 </script>
 </body>
