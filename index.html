@@ -111,6 +111,42 @@ input,select{width:100%;font-size:15px;color:var(--ink);background:var(--bg);bor
 .pb i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .pb.ok i{background:var(--ok)}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+:root{--pl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.ni-ringkasan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1.5'/%3E%3C/svg%3E")}
+.ni-kebutuhan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11'/%3E%3Cpath d='M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17'/%3E%3C/svg%3E")}
+.ni-belanja{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 016 0v2'/%3E%3C/svg%3E")}
+.ni-tabungan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 6.5v11M9.2 9.4c0-1 1.2-1.6 2.8-1.6s2.8.7 2.8 1.8-1.2 1.5-2.8 1.8-2.8.7-2.8 1.8 1.2 1.8 2.8 1.8 2.8-.6 2.8-1.6'/%3E%3C/svg%3E")}
+.ni-strategi{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3C/svg%3E")}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1.5px solid var(--acc);background:var(--acc);color:var(--surf);border-radius:99px;font-weight:700;font-size:15px;line-height:1;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.btn:active{transform:scale(.96);opacity:.9}
+.btn.g{background:transparent;color:var(--acc)}
+.btn.g:active{background:var(--tint)}
+.btn.s{min-height:36px;padding:0 15px;font-size:13px;gap:6px}
+.btn.wide{width:100%}
+.btn.del{border-color:var(--warn);color:var(--warn);background:transparent}
+.btn.del[data-s]{background:var(--warn);color:var(--surf)}
+.btn.add::before{content:"";width:1.05em;height:1.05em;background:currentColor;-webkit-mask:var(--pl) center/contain no-repeat;mask:var(--pl) center/contain no-repeat}
+@media(hover:hover){.btn:hover{filter:brightness(1.08)}.btn.g:hover{background:var(--tint)}}
+.bg{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:22px}
+.acts .btn{width:100%}
+.ft{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ft .wide{grid-column:1/-1}
+.tb{gap:12px}
+.sw{flex:1;max-width:280px}
+.sw button{flex:1;min-height:40px;padding:0 12px;transition:background .15s}
+.ic{width:40px;height:40px;display:grid;place-items:center;font-size:16px}
+.fl{gap:8px}
+.fl button{min-height:36px;padding:0 15px;font-weight:500;-webkit-tap-highlight-color:transparent}
+.fl select{min-height:36px}
+.rw:active{background:var(--tint)}
+input,select{min-height:46px}
+nav{border-radius:30px;padding:6px;gap:2px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:24px;font-size:11.5px;font-weight:600;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
+nav button:active{transform:scale(.95)}
+.ni{width:22px;height:22px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.wrap{padding-bottom:136px}
+#upd{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -203,7 +239,7 @@ function vRingkasan(e,c){
   if(al.length)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al.join("")}</section>`;
   const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
   h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<div class="rw" style="cursor:default"><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
-  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn s" data-a="exp">Backup sekarang</button><button class="btn g s" data-a="imp">Pulihkan backup</button><button class="btn g s" data-a="csv">Ekspor belanja (CSV)</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terkunci, tidak dibersihkan otomatis oleh browser":"belum dikunci, pasang ke Home Screen dan buka rutin agar lebih aman"}. Data hanya ada di perangkat ini, jadi backup tetap penting.</p></section>`;
+  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn wide" data-a="exp">Backup sekarang</button><button class="btn g" data-a="imp">Pulihkan</button><button class="btn g" data-a="csv">Ekspor CSV</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terkunci, tidak dibersihkan otomatis oleh browser":"belum dikunci, pasang ke Home Screen dan buka rutin agar lebih aman"}. Data hanya ada di perangkat ini, jadi backup tetap penting.</p></section>`;
 }
 function row(e,i){
   const s=spentOf(e,i.id),st=status(e,i),pc=i.plan?Math.min(100,s/i.plan*100):0;
@@ -212,7 +248,7 @@ function row(e,i){
   return`<button class="rw" data-a="iv" data-id="${i.id}">${pie}<div class="m"><div class="t">${esc(i.name)}</div><div class="s">${sub}</div></div><div class="v">${rp(i.plan)}<div class="s" style="font-weight:400">${s?(i.plan>s?"sisa "+rp(i.plan-s):"terbayar "+rp(s)):""}</div></div></button>`;
 }
 function vKebutuhan(e,c){
-  let h=`<section class="sec"><div class="sh"><div><h2>Kebutuhan</h2><span class="sub">Rencana ${rp(c.plan)}${e.target?" · target "+rp(e.target):""}</span></div><span><button class="btn g s" data-a="starter">Daftar awal</button> <button class="btn s" data-a="item">Tambah</button></span></div><div class="fl">`;
+  let h=`<section class="sec"><div class="sh"><div><h2>Kebutuhan</h2><span class="sub">Rencana ${rp(c.plan)}${e.target?" · target "+rp(e.target):""}</span></div><span class="bg"><button class="btn g s" data-a="starter">Daftar awal</button><button class="btn s add" data-a="item">Tambah</button></span></div><div class="fl">`;
   [["semua","Semua"],["belum","Belum"],["berjalan","Berjalan"],["lunas","Lunas"]].forEach(f=>h+=`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]}</button>`);
   h+=`<select id="so" aria-label="Urutkan">${[["kategori","Per kategori"],["nominal","Nominal terbesar"],["jatuh","Jatuh tempo"],["prio","Prioritas"]].map(o=>`<option value="${o[0]}"${srt===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`;
   const its=e.items.filter(i=>{const s=status(e,i);return flt==="semua"||s===flt||(flt==="lunas"&&s==="lebih")});
@@ -222,7 +258,7 @@ function vKebutuhan(e,c){
   return h+"</section>";
 }
 function vBelanja(e,c){
-  let h=`<section class="sec"><div class="sh"><div><h2>Belanja</h2><span class="sub">Total ${rp(c.spent)} · ${e.buys.length} catatan</span></div><button class="btn s" data-a="buy">Catat beli</button></div><input id="q" value="${esc(q)}" placeholder="Cari barang, toko, atau kebutuhan" aria-label="Cari belanja">`;
+  let h=`<section class="sec"><div class="sh"><div><h2>Belanja</h2><span class="sub">Total ${rp(c.spent)} · ${e.buys.length} catatan</span></div><button class="btn s add" data-a="buy">Catat beli</button></div><input id="q" value="${esc(q)}" placeholder="Cari barang, toko, atau kebutuhan" aria-label="Cari belanja">`;
   const qq=q.toLowerCase(),bs=e.buys.filter(b=>!qq||(b.name+" "+(b.note||"")+" "+(itemOf(e,b.item)||{name:""}).name).toLowerCase().includes(qq)).sort((a,b)=>b.date.localeCompare(a.date));
   if(!bs.length)return h+`<div class="empty">${e.buys.length?"Tidak ada hasil.":"Belum ada pembelian. Catat tiap barang yang dibeli beserta keperluannya, termasuk DP dan pelunasan vendor."}</div></section>`;
   let m="";
@@ -238,7 +274,7 @@ function vTabungan(e,c){
   if(!c.gap)pr="Target tabungan sudah tercapai.";
   else if(!avg)pr="Belum ada setoran 3 bulan terakhir, jadi belum bisa diprediksi.";
   else{const m=Math.ceil(c.gap/avg),dt=new Date();dt.setMonth(dt.getMonth()+m);pr=`Dengan laju ${rp(avg)} per bulan, target tercapai sekitar ${MONF[dt.getMonth()]} ${dt.getFullYear()}.`;if(c.ml)pr+=m>c.ml?` Itu sekitar ${m-c.ml} bulan setelah Hari H, jadi perlu dinaikkan jadi ${rp(c.pm)} per bulan.`:" Masih sebelum Hari H."}
-  let h=`<section class="sec"><div class="sh"><div><h2>Tabungan</h2><span class="sub">Terkumpul ${rp(c.saved)}</span></div><button class="btn s" data-a="save">Catat setoran</button></div>`
+  let h=`<section class="sec"><div class="sh"><div><h2>Tabungan</h2><span class="sub">Terkumpul ${rp(c.saved)}</span></div><button class="btn s add" data-a="save">Catat setoran</button></div>`
    +led("Bulan ini",rp(thisM),c.pm&&thisM>=c.pm?"pos":"")+led("Target bulanan",c.pm&&c.gap?rp(c.pm):"Isi tanggal acara")+led("Rata-rata 3 bulan",rp(avg))
    +`<div class="note" style="margin-top:12px">${pr}</div><div class="bars">${ms.map((m,i)=>`<div class="${i===5?"c":""}"><span>${m.v?Math.round(m.v/1e5)/10+"jt":""}</span><i style="height:${Math.max(4,m.v/mx*88)}px"></i>${m.l}</div>`).join("")}</div></section>`
    +`<section class="sec"><div class="sh"><h2>Riwayat setoran</h2></div>`;
@@ -286,7 +322,7 @@ function vActive(e,c){
    +`<div class="note${x.diff<0?" w":""}"><b>${x.diff>=0?"Sesuai jalur":"Tertinggal "+rp(-x.diff)}</b><br>Seharusnya sudah terkumpul ${rp(x.exp)} dari ${rp(st.g0)}, kenyataannya ${rp(x.act)}.${x.diff<0&&x.left?` Untuk menyusul, nabung sekitar ${rp(up(Math.max(0,st.g0-x.act)/x.left))} per hari.`:x.diff>0?` Unggul ${rp(x.diff)}.`:""}</div></section>`
    +`<section class="sec"><div class="sh"><h2>Target periode ini</h2></div>`;
   h+=parts.map(p=>{const t=x.r[p[1]],got=x.since(p[0],win[p[1]]),pc=Math.min(100,got/t*100),ok=got>=t;
-    return`<div class="pr"><div class="row2"><b>${p[0]} · ${p[2]}</b><span class="sub">${rp(got)} dari ${rp(t)}${ok?" · tercapai":""}</span></div><div class="pb${ok?" ok":""}"><i style="width:${pc}%"></i></div><button class="btn s${ok?" g":""}" data-a="save" data-part="${p[0]}" data-amt="${Math.max(t-got,0)}">${ok?"Setor lagi":"Setor "+rp(Math.max(t-got,0))}</button></div>`}).join("");
+    return`<div class="pr"><div class="row2"><b>${p[0]} · ${p[2]}</b><span class="sub">${rp(got)} dari ${rp(t)}${ok?" · tercapai":""}</span></div><div class="pb${ok?" ok":""}"><i style="width:${pc}%"></i></div><button class="btn add wide${ok?" g":""}" data-a="save" data-part="${p[0]}" data-amt="${Math.max(t-got,0)}">${ok?"Setor lagi":"Setor "+rp(Math.max(t-got,0))}</button></div>`}).join("");
   h+=`</section><section class="sec"><div class="sh"><h2>Jalur sampai sekarang</h2></div>`
    +parts.map(p=>led(p[0],rp(x.since(p[0]))+" / "+rp(st.g0*st[p[1]]/100*x.frac))).join("")
    +(x.since("Bebas")?led("Bebas",rp(x.since("Bebas"))):"")
@@ -301,7 +337,7 @@ function vStrategi(e,c){
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
-  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}>${v[1]}</button>`).join("");
+  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><i class="ni ni-${v[0]}" aria-hidden="true"></i><span>${v[1]}</span></button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
   hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
