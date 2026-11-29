@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0c3b34">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tabungan Nikah">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceee8;--surf:#f8f9f5;--ink:#13201d;--mute:#5d6c67;--line:#cdd6cf;--deep:#0c3b34;--acc:#17695a;--tint:#d6e6df;--gold:#d8b25c;--warn:#b04a26;--ok:#23764f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--bg:#eceee8;--surf:#f8f9f5;--ink:#13201d;--mute:#5d6c67;--line:#cdd6cf;--deep:#0c3b34;--acc:#17695a;--tint:#d6e6df;--gold:#d8b25c;--warn:#b04a26;--ok:#23764f;box-sizing:border-box;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root.nikahan{--deep:#4a1830;--acc:#8c2e59;--tint:#efdbe4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1110;--surf:#131c1a;--ink:#e8efec;--mute:#92a39e;--line:#26332f;--deep:#0f3a32;--acc:#6dc3ad;--tint:#1c3431;--warn:#ec9a6d;--ok:#6cc79a;color-scheme:dark}
@@ -22,11 +23,15 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root[data-theme="dark"]{--bg:#0b1110;--surf:#131c1a;--ink:#e8efec;--mute:#92a39e;--line:#26332f;--deep:#0f3a32;--acc:#6dc3ad;--tint:#1c3431;--warn:#ec9a6d;--ok:#6cc79a;color-scheme:dark}
 :root[data-theme="dark"].nikahan{--deep:#431a2e;--acc:#e09bbd;--tint:#38232f}
 *,*::before,*::after{box-sizing:inherit}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:30}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:7px 7px 7px 16px;border-radius:99px;display:flex;align-items:center;gap:12px;font-size:14px;z-index:6;white-space:nowrap}
+#upd[hidden]{display:none}
+.bk{display:flex;justify-content:space-between;align-items:center;gap:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font-family:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .serif,h2,h3{font-family:inherit;font-weight:800;letter-spacing:-.02em}
-.hero{position:relative;overflow:hidden;background:var(--deep);color:#f1eee4;border-radius:0 0 34px 34px;padding:16px 0 26px}
+.hero{position:relative;overflow:hidden;background:var(--deep);color:#f1eee4;border-radius:0 0 34px 34px;padding:calc(16px + env(safe-area-inset-top,0px)) 0 26px}
 .kw{position:absolute;inset:0;width:100%;height:100%;opacity:.2;-webkit-mask-image:linear-gradient(200deg,#000,transparent 70%);mask-image:linear-gradient(200deg,#000,transparent 70%);pointer-events:none}
 .in{position:relative;max-width:760px;margin:0 auto;padding:0 18px}
 .tb{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
@@ -107,6 +112,7 @@ input,select{width:100%;font-size:15px;color:var(--ink);background:var(--bg);bor
 <nav id="nv"></nav>
 <dialog id="dlg"><form id="frm"></form></dialog>
 <div id="toast" role="status"></div>
+<div id="upd" role="status" hidden><span>Versi baru tersedia</span><button class="btn s" id="updbtn">Muat ulang</button></div>
 <input type="file" id="file" accept="application/json" hidden>
 <script>
 const KEY="tabungan-nikah-v3",EV=["lamaran","nikahan"];
@@ -130,7 +136,18 @@ const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[]});
 function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",due:"",note:""},i)});d[k]=E});return d}
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
+let persisted=null,S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
+const META="tabungan-nikah-meta";
+const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}};
+const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
+const hasData=()=>EV.some(k=>S[k].items.length||S[k].buys.length||S[k].log.length);
+const backupAge=()=>{const b=meta().backup;return b?Math.floor((Date.now()-b)/864e5):null};
+function bk(){const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-top:18px"><span>${a===null?"Data belum pernah di-backup.":`Sudah ${a} hari sejak backup terakhir.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
+async function backup(){
+  const text=JSON.stringify(S,null,2),name="backup-tabungan-nikah-"+today()+".json";
+  try{const f=new File([text],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup Tabungan Nikah"});setMeta({backup:Date.now()});render();toast("Backup tersimpan");return}}catch(e){if(e&&e.name==="AbortError")return}
+  download(name,"application/json",text);setMeta({backup:Date.now()});render();toast("Backup diunduh");
+}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
 
 const spentOf=(e,id)=>e.buys.filter(b=>b.item===id).reduce((t,b)=>t+b.amt,0);
@@ -167,7 +184,7 @@ function tiles(e){
 const led=(l,v,c)=>`<div class="led"><span>${l}</span><i></i><b class="${c||""}">${v}</b></div>`;
 function vRingkasan(e,c){
   const diff=e.target?e.target-c.need:0;
-  let h=`<section class="sec"><div class="sh"><h2>Peta anggaran</h2><span class="sub">Isian = sudah dibayar</span></div>${tiles(e)}</section>`;
+  let h=bk()+`<section class="sec"><div class="sh"><h2>Peta anggaran</h2><span class="sub">Isian = sudah dibayar</span></div>${tiles(e)}</section>`;
   h+=`<section class="sec"><div class="sh"><h2>Angka-angka</h2><button class="btn g s" data-a="set">Atur target</button></div>`
    +led("Target budget",e.target?rp(e.target):"Belum diatur")+led("Rencana kebutuhan",rp(c.plan))+led(`Cadangan ${e.buf}%`,rp(c.cad))+led("Total kebutuhan",rp(c.need))
    +(e.target?led(diff>=0?"Sisa alokasi":"Melebihi target",rp(Math.abs(diff)),diff>=0?"pos":"neg"):"")
@@ -179,7 +196,7 @@ function vRingkasan(e,c){
   if(al.length)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al.join("")}</section>`;
   const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
   h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<div class="rw" style="cursor:default"><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
-  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn g s" data-a="exp">Ekspor backup</button><button class="btn g s" data-a="imp">Impor backup</button><button class="btn g s" data-a="csv">Ekspor belanja (CSV)</button></div><p class="sub">Data tersimpan di browser perangkat ini. Ekspor backup secara berkala.</p></section>`;
+  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn s" data-a="exp">Backup sekarang</button><button class="btn g s" data-a="imp">Pulihkan backup</button><button class="btn g s" data-a="csv">Ekspor belanja (CSV)</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terkunci, tidak dibersihkan otomatis oleh browser":"belum dikunci, pasang ke Home Screen dan buka rutin agar lebih aman"}. Data hanya ada di perangkat ini, jadi backup tetap penting.</p></section>`;
 }
 function row(e,i){
   const s=spentOf(e,i.id),st=status(e,i),pc=i.plan?Math.min(100,s/i.plan*100):0;
@@ -223,6 +240,7 @@ function vTabungan(e,c){
 }
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
+  {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
   $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}>${v[1]}</button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
   hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan}[view](e,c);
@@ -279,16 +297,25 @@ document.addEventListener("click",ev=>{
   if(d.v){view=d.v;scrollTo(0,0);render();return}
   if(d.f){flt=d.f;render();return}
   ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id),set:setForm,
-  theme:()=>{const r=document.documentElement,dk=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=dk?"light":"dark"},
+  theme:()=>{const r=document.documentElement,dk=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=dk?"light":"dark";render()},
   starter:()=>{const have=e.items.map(i=>i.name);CATS[cur].filter(c=>c!=="Lainnya"&&!have.includes(c)).forEach(c=>e.items.push({id:uid(),name:c,cat:c,plan:0,prio:"Penting",vendor:"",due:"",note:""}));save();render()},
-  exp:()=>download("backup-tabungan-nikah.json","application/json",JSON.stringify(S,null,2)),
+  exp:backup,
   imp:()=>$("file").click(),
   csv:()=>{const rows=[["Tanggal","Acara","Barang","Kebutuhan","Jenis","Nominal","Catatan"]];EV.forEach(k=>S[k].buys.forEach(x=>rows.push([x.date,NM[k],x.name,(itemOf(S[k],x.item)||{name:""}).name,x.type,x.amt,x.note||""])));download("belanja-nikah.csv","text/csv","\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n"))}}[d.a]||(()=>{}))();
 });
 document.addEventListener("input",ev=>{if(ev.target.id==="q"){q=ev.target.value;render()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="so"){srt=ev.target.value;render()}});
-$("file").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.lamaran||!d.nikahan)throw 0;S=norm(d);save();render();toast("Backup dipulihkan")}catch(x){toast("File backup tidak valid")}};r.readAsText(f);ev.target.value=""};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$("file").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.lamaran||!d.nikahan)throw 0;S=norm(d);save();setMeta({backup:Date.now()});render();toast("Backup dipulihkan")}catch(x){toast("File backup tidak valid")}};r.readAsText(f);ev.target.value=""};
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>p?p:navigator.storage.persist()).then(p=>{persisted=!!p;if(view==="ringkasan")render()}).catch(()=>{})}
+if("serviceWorker" in navigator){
+  const ask=w=>{$("upd").hidden=false;$("updbtn").onclick=()=>w.postMessage("SKIP_WAITING")};
+  let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()});
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)ask(w)})});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
+  }).catch(()=>{}));
+}
 render();
 </script>
 </body>
