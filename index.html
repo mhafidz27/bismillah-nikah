@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tabungan Nikah">
+<meta name="apple-mobile-web-app-title" content="Bismillah Nikah">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tabungan Lamaran & Nikahan</title>
+<title>Bismillah Nikah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -229,7 +229,7 @@ nav button[aria-current=page] .nic{background:var(--gold);color:#1a2a26}
 <div class="wrap"><main id="v"></main></div>
 <nav id="nv"></nav>
 <dialog id="dlg"><form id="frm"></form></dialog>
-<div id="lock" role="dialog" aria-modal="true" aria-label="Kunci aplikasi"><div class="lk-in"><div class="lk-logo"><i class="ni ni-lock" aria-hidden="true"></i></div><h1 id="lkT">Tabungan Nikah</h1><p id="lkS" class="lk-sub"></p><div id="lkL" class="lk-len" hidden></div><div id="lkD" class="lk-dots" aria-hidden="true"></div><div id="lkP" class="lk-pad"></div><button id="lkF" class="lk-link" hidden></button></div></div>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Kunci aplikasi"><div class="lk-in"><div class="lk-logo"><i class="ni ni-lock" aria-hidden="true"></i></div><h1 id="lkT">Bismillah Nikah</h1><p id="lkS" class="lk-sub"></p><div id="lkL" class="lk-len" hidden></div><div id="lkD" class="lk-dots" aria-hidden="true"></div><div id="lkP" class="lk-pad"></div><button id="lkF" class="lk-link" hidden></button></div></div>
 <div id="toast" role="status"></div>
 <div id="upd" role="status" hidden><span>Versi baru tersedia</span><button class="btn s" id="updbtn">Muat ulang</button></div>
 <input type="file" id="file" accept="application/json" hidden>
@@ -265,8 +265,8 @@ const hasData=()=>EV.some(k=>S[k].items.length||S[k].buys.length||S[k].log.lengt
 const backupAge=()=>{const b=meta().backup;return b?Math.floor((Date.now()-b)/864e5):null};
 function bk(){const c=cfg();if(c.repo)return c.dirty&&Date.now()-(c.ts||0)>60000?`<div class="note w bk" style="margin-bottom:12px"><span>Ada perubahan yang belum tersinkron ke GitHub.</span><button class="btn s" data-a="resync">Sinkron sekarang</button></div>`:"";const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-bottom:12px"><span>${a===null?"Data belum pernah dibackup.":`Backup terakhir ${a} hari lalu.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
 async function backup(){
-  const text=JSON.stringify(S,null,2),name="backup-tabungan-nikah-"+today()+".json";
-  try{const f=new File([text],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup Tabungan Nikah"});setMeta({backup:Date.now()});render();toast("Backup tersimpan");return}}catch(e){if(e&&e.name==="AbortError")return}
+  const text=JSON.stringify(S,null,2),name="backup-bismillah-nikah-"+today()+".json";
+  try{const f=new File([text],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup Bismillah Nikah"});setMeta({backup:Date.now()});render();toast("Backup tersimpan");return}}catch(e){if(e&&e.name==="AbortError")return}
   download(name,"application/json",text);setMeta({backup:Date.now()});render();toast("Backup diunduh");
 }
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
@@ -441,7 +441,7 @@ function icsText(e){
   const from=today()>st.start?today():st.start,until=st.end.replace(/-/g,"")+"T235959",stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const hh=+rm.t.split(":")[0],mm=+rm.t.split(":")[1],m2=Math.min(hh*60+mm+15,1439),endT=String(Math.floor(m2/60)).padStart(2,"0")+":"+String(m2%60).padStart(2,"0");
   const ev=(key,sum,desc,start,rule)=>["BEGIN:VEVENT","UID:tn-"+key+"-"+uid()+"@tabungan-nikah","DTSTAMP:"+stamp,"DTSTART:"+icd(start,rm.t),"DTEND:"+icd(start,endT),"RRULE:"+rule+";UNTIL="+until,"SUMMARY:"+icsEsc(sum),"DESCRIPTION:"+icsEsc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(sum),"TRIGGER:PT0S","END:VALARM","END:VEVENT"];
-  let L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tabungan Nikah//ID","CALSCALE:GREGORIAN"];
+  let L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bismillah Nikah//ID","CALSCALE:GREGORIAN"];
   if(st.d>0)L=L.concat(ev("d","Nabung harian "+rp(r.d)+" - "+e.title,"Target harian strategi nabung "+e.title,firstDate(from,()=>true),"FREQ=DAILY"));
   if(st.w>0)L=L.concat(ev("w","Nabung mingguan "+rp(r.w)+" - "+e.title,"Target mingguan (pekan Senin sampai Minggu) strategi nabung "+e.title,firstDate(from,d=>((d.getDay()+6)%7)+1===rm.wd),"FREQ=WEEKLY;BYDAY="+BYD[rm.wd-1]));
   if(st.m>0)L=L.concat(ev("m","Nabung bulanan "+rp(r.m)+" - "+e.title,"Target bulanan strategi nabung "+e.title,firstDate(from,d=>d.getDate()===rm.md),"FREQ=MONTHLY;BYMONTHDAY="+rm.md));
@@ -622,7 +622,7 @@ function lockNow(){
   const p=pinCfg();if(!p)return;
   if(dlg.open)dlg.close();
   document.documentElement.classList.add("locked");
-  padShow({mode:"unlock",len:p.len,title:"Tabungan Nikah",sub:"Masukkan PIN untuk membuka.",foot:["Lupa PIN?",resetSheet],cb:unlockCb});
+  padShow({mode:"unlock",len:p.len,title:"Bismillah Nikah",sub:"Masukkan PIN untuk membuka.",foot:["Lupa PIN?",resetSheet],cb:unlockCb});
   if(lockedOut()){lk.warn=true;lk.sub=lockMsg();padDraw();tickLock()}
 }
 function pinVerify(title,next){
