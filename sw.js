@@ -1,4 +1,4 @@
-const V="tn-v12",SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const V="tn-v13",SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))))});
 self.addEventListener("message",e=>{if(e.data==="SKIP_WAITING")self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -13,7 +13,7 @@ self.addEventListener("fetch",e=>{
 });
 self.addEventListener("push",e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():""}}
-  e.waitUntil(self.registration.showNotification(d.title||"Tabungan Nikah",{body:d.body||"",tag:d.tag||"tn",renotify:true,icon:"icon-192.png",badge:"icon-192.png",data:{url:d.url||"./#strategi"}}));
+  e.waitUntil(self.registration.showNotification(d.title||"Bismillah Nikah",{body:d.body||"",tag:d.tag||"tn",renotify:true,icon:"icon-192.png",badge:"icon-192.png",data:{url:d.url||"./#strategi"}}));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
