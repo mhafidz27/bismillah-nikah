@@ -181,7 +181,7 @@ const money=n=>n?Number(n).toLocaleString("id-ID"):"";
 const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[],strat:null});
 function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",due:"",note:""},i)});d[k]=E});return d}
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 let persisted=null,S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
 const META="tabungan-nikah-meta";
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}};
@@ -242,7 +242,7 @@ function vRingkasan(e,c){
   if(al.length)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al.join("")}</section>`;
   const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
   h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<div class="rw" style="cursor:default"><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
-  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn wide" data-a="exp">Backup sekarang</button><button class="btn g" data-a="imp">Pulihkan</button><button class="btn g" data-a="csv">Ekspor CSV</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}. Data hanya tersimpan di perangkat ini, jadi backup secara rutin.</p></section>`;
+  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn wide" data-a="exp">Backup sekarang</button><button class="btn g wide" data-a="sync">Sinkron &amp; notifikasi</button><button class="btn g" data-a="imp">Pulihkan</button><button class="btn g" data-a="csv">Ekspor CSV</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}. Data hanya tersimpan di perangkat ini, jadi backup secara rutin.</p></section>`;
 }
 function row(e,i){
   const s=spentOf(e,i.id),st=status(e,i),pc=i.plan?Math.min(100,s/i.plan*100):0;
@@ -348,7 +348,7 @@ function remList(e){
 function remBanner(e){return remList(e).map(r=>`<div class="note${r.urgent?" w":""} bk" style="margin-top:12px"><span>${r.urgent?"Belum setor":"Target"} ${r.part.toLowerCase()} ${r.label}: ${rp(r.need)}</span><button class="btn s add" data-a="save" data-part="${r.part}" data-amt="${r.need}">Setor</button></div>`).join("")}
 function remSection(e,st){
   const rm=rmOf(st);
-  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Tambah ke Kalender</button></div><p class="sub">Pengingat tampil di Ringkasan, sebagai titik merah di tab Strategi, dan sebagai angka di ikon app. Statusnya jadi mendesak setelah jam yang diatur, dan hilang saat setoran bagian itu cukup. Pekan dihitung Senin sampai Minggu. Untuk alarm saat app tertutup, tambahkan ke Kalender. Jika strategi berubah, hapus jadwal lama di Kalender lalu tambahkan lagi.</p></section>`;
+  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Tambah ke Kalender</button><button class="btn g wide" data-a="sync">Notifikasi push</button></div><p class="sub">Pengingat tampil di Ringkasan, sebagai titik merah di tab Strategi, dan sebagai angka di ikon app. Statusnya jadi mendesak setelah jam yang diatur, dan hilang saat setoran bagian itu cukup. Pekan dihitung Senin sampai Minggu. Untuk notifikasi saat app tertutup, aktifkan Notifikasi push (hanya bunyi jika belum setor, bisa tertunda sampai 30 menit) atau tambahkan ke Kalender. Jika strategi berubah, hapus jadwal lama di Kalender lalu tambahkan lagi.</p></section>`;
 }
 function rmForm(e){
   const rm=rmOf(e.strat);
@@ -373,6 +373,100 @@ async function ics(e){
   const name="pengingat-nabung-"+cur+".ics",text=icsText(e);
   try{const f=new File([text],name,{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});toast("Pilih Kalender");return}}catch(x){if(x&&x.name==="AbortError")return}
   download(name,"text/calendar",text);toast("File diunduh. Buka file untuk menambahkan ke Kalender.");
+}
+const SYNC="tabungan-nikah-sync",GH="https://api.github.com";
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(SYNC))||{}}catch(e){return{}}};
+const setCfg=o=>{try{localStorage.setItem(SYNC,JSON.stringify(Object.assign(cfg(),o)))}catch(e){}};
+let pushT=null;
+function markDirty(){if(!cfg().repo)return;setCfg({ts:Date.now(),dirty:true});clearTimeout(pushT);pushT=setTimeout(()=>syncUp(),1500)}
+const u8=s=>{const r=atob(s.replace(/\s/g,"")),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+const fromB64=s=>new TextDecoder().decode(u8(s));
+const toB64=t=>{const b=new TextEncoder().encode(t);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
+function gh(path,opt){const c=cfg(),o=Object.assign({cache:"no-store"},opt);o.headers=Object.assign({"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json"},o.headers||{});return fetch(GH+"/repos/"+c.repo+path,o)}
+async function ghGet(file){
+  const r=await gh("/contents/data/"+file);
+  if(r.status===404)return{missing:true};
+  if(r.status===401||r.status===403)throw new Error("auth");
+  if(!r.ok)throw new Error("http "+r.status);
+  const j=await r.json();return{sha:j.sha,json:JSON.parse(fromB64(j.content))};
+}
+const ghPut=(file,obj,sha,msg)=>gh("/contents/data/"+file,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({message:msg,content:toB64(JSON.stringify(obj))},sha?{sha}:{}))});
+async function syncUp(force){
+  if(!cfg().repo)return;
+  try{
+    for(let i=0;i<3;i++){
+      const cur=await ghGet("state.json");
+      if(!force&&cur.json&&cur.json.ts>(cfg().ts||0)){await syncDown(true);return}
+      const r=await ghPut("state.json",{ts:cfg().ts||Date.now(),data:S},cur.sha,"sync");
+      if(r.ok){setCfg({dirty:false,last:Date.now()});return}
+      if(r.status!==409&&r.status!==422)return;
+    }
+  }catch(e){}
+}
+async function syncDown(silent){
+  if(!cfg().repo)return false;
+  try{
+    const cur=await ghGet("state.json");
+    if(cur.json&&cur.json.data&&cur.json.ts>(cfg().ts||0)){S=norm(cur.json.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setCfg({ts:cur.json.ts,last:Date.now(),dirty:false});if(!dlg.open)render();if(!silent)toast("Data diperbarui dari GitHub");return true}
+    setCfg({last:Date.now()});
+  }catch(e){}
+  return false;
+}
+function syncSheet(){
+  const c=cfg();
+  sheet(`<h3>Sinkron &amp; notifikasi</h3><p class="sub">Data disimpan di repo GitHub privat milik lu, dan notifikasi push dikirim oleh GitHub Actions saat setoran belum sesuai strategi.</p><label for="sv">Repo data (pemilik/nama)</label><input id="sv" placeholder="username/nabung-data" autocapitalize="none" value="${esc(c.repo||"")}"><label for="stk">Token akses GitHub</label><input id="stk" type="password" autocomplete="off" value="${esc(c.token||"")}"><label for="svp">Kunci publik notifikasi</label><input id="svp" autocapitalize="none" value="${esc(c.vapid||"")}">${c.repo?`<div class="note" style="margin-top:14px">Terhubung · sinkron terakhir ${c.last?new Date(c.last).toLocaleString("id-ID"):"belum ada"} · notifikasi ${c.push?"aktif":"belum aktif"}</div>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="sconnect">${c.repo?"Simpan ulang":"Hubungkan"}</button>${c.repo?`<button type="button" class="btn g" data-a="spush">${c.push?"Daftar ulang notifikasi":"Aktifkan notifikasi"}</button><button type="button" class="btn g" data-a="stest">Tes notifikasi</button><button type="button" class="btn g del wide" data-a="sdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
+}
+async function sConnect(){
+  const repo=$("sv").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/\/$/,""),token=$("stk").value.trim(),vapid=$("svp").value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token||!vapid)return toast("Isi repo (pemilik/nama), token, dan kunci publik");
+  setCfg({repo,token,vapid});
+  try{
+    const rr=await gh("");
+    if(rr.status===401){toast("Token tidak valid");return}
+    if(rr.status===404||rr.status===403){toast("Repo tidak ditemukan atau token tidak punya akses");return}
+    const cur=await ghGet("state.json");
+    if(cur.missing){setCfg({ts:Date.now()});await syncUp(true);toast("Terhubung, data diunggah");syncSheet();return}
+    if(!hasData()){S=norm(cur.json.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setCfg({ts:cur.json.ts,last:Date.now(),dirty:false});render();toast("Terhubung, data diambil dari GitHub");syncSheet();return}
+    sheet(`<h3>Pilih sumber data</h3><p class="sub">Repo dan HP ini sama-sama punya data. Pilih salah satu, data lainnya akan tertimpa. Backup dulu jika ragu.</p><div class="acts" style="grid-auto-flow:row"><button type="button" class="btn wide" data-a="sup">Pakai data di HP ini</button><button type="button" class="btn g wide" data-a="sdown">Pakai data di GitHub</button></div>`);
+  }catch(e){toast(e.message==="auth"?"Token tidak valid atau tidak punya izin Contents":"Tidak bisa terhubung ke GitHub")}
+}
+async function sUp(){setCfg({ts:Date.now()});await syncUp(true);toast("Data HP ini diunggah ke GitHub");syncSheet()}
+async function sDown(){
+  try{const cur=await ghGet("state.json");S=norm(cur.json.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setCfg({ts:cur.json.ts,last:Date.now(),dirty:false});render();toast("Data diambil dari GitHub");syncSheet()}
+  catch(e){toast("Gagal mengambil data dari GitHub")}
+}
+const b64=s=>u8((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));
+async function addSub(sub){
+  for(let i=0;i<3;i++){
+    const cur=await ghGet("subs.json"),list=(cur.json||[]).filter(x=>x.endpoint!==sub.endpoint).concat(sub);
+    const r=await ghPut("subs.json",list,cur.sha,"subscribe");
+    if(r.ok)return true;
+    if(r.status!==409&&r.status!==422)return false;
+  }
+  return false;
+}
+async function enablePush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){toast("Browser ini belum mendukung notifikasi push");return}
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){toast("Izin notifikasi ditolak. Aktifkan di pengaturan browser.");return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg().vapid)});
+    if(!(await addSub(sub.toJSON())))throw 0;
+    setCfg({push:true});toast("Notifikasi aktif");syncSheet();
+  }catch(e){toast("Gagal mengaktifkan notifikasi. Cek kunci publik dan izin token.")}
+}
+async function testPush(){
+  try{
+    const r=await gh("/actions/workflows/remind.yml/dispatches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref:"main",inputs:{test:"true"}})});
+    toast(r.status===204?"Tes dijadwalkan, notifikasi tiba sekitar 1 menit":r.status===404?"Workflow remind.yml belum ada di repo":r.status===401||r.status===403?"Token belum punya izin Actions (Read and write)":"Gagal menjadwalkan tes");
+  }catch(e){toast("Tidak bisa terhubung ke GitHub")}
+}
+async function disconnect(){
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){try{const cur=await ghGet("subs.json");if(cur.json)await ghPut("subs.json",cur.json.filter(x=>x.endpoint!==sub.endpoint),cur.sha,"unsubscribe")}catch(e){}await sub.unsubscribe()}}catch(e){}
+  try{localStorage.removeItem(SYNC)}catch(e){}
+  dlg.close();toast("Terputus dari GitHub. Data di HP ini tetap ada.");render();
 }
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
@@ -437,6 +531,7 @@ document.addEventListener("click",ev=>{
   preset:()=>{if($("sl"))readDraft();const p=d.p.split(",").map(Number);draft={d:p[0],w:p[1],m:p[2],lead:draft?draft.lead:0};render()},
   stedit:()=>{stEdit=true;draft=null;render()},
   rmset:()=>rmForm(e),ics:()=>ics(e),
+  sync:()=>syncSheet(),sconnect:()=>sConnect(),sup:()=>sUp(),sdown:()=>sDown(),spush:()=>enablePush(),stest:()=>testPush(),sdisc:()=>disconnect(),
   stcancel:()=>{stEdit=false;draft=null;render()},
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total persentase harus 100%");if(dd(end)<1)return toast("Tanggal selesai sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
@@ -459,7 +554,9 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{}));
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dlg.open)render()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+{const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0}
+if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
 render();
 </script>
 </body>
