@@ -151,6 +151,10 @@ nav button{position:relative}
 .pip{position:absolute;top:5px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--deep);box-sizing:content-box}
 .pip2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
 /* ---- visual v2 ---- */
+.ni-pengaturan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E")}
+.rw.go::after{content:"›";font-size:24px;line-height:1;color:var(--mute);margin-left:2px}
+.back{margin-bottom:12px}
+
 .sh>div{flex:1 1 150px;min-width:0}
 .tile{min-height:104px}
 .tile .tr{flex-direction:column;align-items:flex-start;gap:0}
@@ -224,7 +228,7 @@ const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){r
 const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
 const hasData=()=>EV.some(k=>S[k].items.length||S[k].buys.length||S[k].log.length);
 const backupAge=()=>{const b=meta().backup;return b?Math.floor((Date.now()-b)/864e5):null};
-function bk(){const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-bottom:12px"><span>${a===null?"Data belum pernah dibackup.":`Backup terakhir ${a} hari lalu.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
+function bk(){const c=cfg();if(c.repo)return c.dirty&&Date.now()-(c.ts||0)>60000?`<div class="note w bk" style="margin-bottom:12px"><span>Ada perubahan yang belum tersinkron ke GitHub.</span><button class="btn s" data-a="resync">Sinkron sekarang</button></div>`:"";const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-bottom:12px"><span>${a===null?"Data belum pernah dibackup.":`Backup terakhir ${a} hari lalu.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
 async function backup(){
   const text=JSON.stringify(S,null,2),name="backup-tabungan-nikah-"+today()+".json";
   try{const f=new File([text],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup Tabungan Nikah"});setMeta({backup:Date.now()});render();toast("Backup tersimpan");return}}catch(e){if(e&&e.name==="AbortError")return}
@@ -247,7 +251,7 @@ const R=n=>'<span class="cu">Rp</span>'+Math.round(n||0).toLocaleString("id-ID")
 function hero(e,c){
   const full=view==="ringkasan";
   const cd=c.days>0?`<div class="cd"><b>${c.days}</b><span>hari lagi</span></div>`:c.days===0?'<div class="cd"><b>Hari H</b><span>hari ini</span></div>':c.days<0?`<div class="cd"><b>+${-c.days}</b><span>hari berlalu</span></div>`:"";
-  let h=KW+`<div class="in"><div class="tb"><div class="sw" role="tablist">${EV.map(k=>`<button role="tab" data-e="${k}" aria-selected="${k===cur}">${NM[k]}${k!==cur&&remList(S[k]).some(r=>r.urgent)?'<b class="pip2"></b>':""}</button>`).join("")}</div><button class="ic" data-a="theme" aria-label="Ganti tema terang atau gelap">◐</button></div>`;
+  let h=KW+`<div class="in"><div class="tb"><div class="sw" role="tablist">${EV.map(k=>`<button role="tab" data-e="${k}" aria-selected="${k===cur}">${NM[k]}${k!==cur&&remList(S[k]).some(r=>r.urgent)?'<b class="pip2"></b>':""}</button>`).join("")}</div><button class="ic" data-a="pref" aria-label="Pengaturan"><i class="ni ni-pengaturan" aria-hidden="true"></i></button></div>`;
   h+=`<div class="hl"><div><small>${esc(e.title||NM[cur])} · terkumpul</small><div class="big">${R(c.saved)}</div><small>${c.base?`dari ${e.target?"target":"kebutuhan"} ${rp(c.base)} · ${Math.round(c.pct)}%`:"Target belum diatur"}</small></div>${full?cd:""}</div>`;
   if(full){
     h+=`<div class="rb" role="progressbar" aria-valuenow="${Math.round(c.pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${c.pct}%"></i><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u><s style="left:${c.pct}%"></s></div>`
@@ -279,7 +283,7 @@ function vRingkasan(e,c){
   if(al.length)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al.join("")}</section>`;
   const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
   h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<div class="rw" style="cursor:default"><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
-  return h+`<section class="sec"><div class="sh"><h2>Data</h2></div><div class="ft"><button class="btn wide" data-a="exp">Backup sekarang</button><button class="btn g wide" data-a="sync">Sinkron &amp; notifikasi</button><button class="btn g" data-a="imp">Pulihkan</button><button class="btn g" data-a="csv">Ekspor CSV</button></div><p class="sub">Backup terakhir: ${(a=>a===null?"belum pernah":a===0?"hari ini":a+" hari lalu")(backupAge())}. Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}. Data hanya tersimpan di perangkat ini, jadi backup secara rutin.</p></section>`;
+  return h;
 }
 function row(e,i){
   const s=spentOf(e,i.id),st=status(e,i),pc=i.plan?Math.min(100,s/i.plan*100):0;
@@ -508,12 +512,32 @@ async function disconnect(){
   try{localStorage.removeItem(SYNC)}catch(e){}
   dlg.close();toast("Terputus dari GitHub. Data di HP ini tetap ada.");render();
 }
+const THEME="tabungan-nikah-theme";
+const themePref=()=>{try{return localStorage.getItem(THEME)||"auto"}catch(e){return"auto"}};
+function applyTheme(){const t=themePref(),r=document.documentElement;if(t==="auto")delete r.dataset.theme;else r.dataset.theme=t}
+function vPengaturan(e,c){
+  const st=e.strat,sc=cfg(),th=themePref(),rm=st?rmOf(st):null,a=backupAge();
+  const row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
+  const info=[e.target?"Target "+rpc(e.target):"Target belum diatur",e.date?"Hari H "+fd(e.date):"Hari H belum diatur","cadangan "+e.buf+"%"].join(" · ");
+  return`<button class="btn g s back" data-v="ringkasan">‹ Ringkasan</button>`
+   +`<section class="sec"><div class="sh"><div><h2>Acara: ${esc(e.title||NM[cur])}</h2><span class="sub">Berlaku untuk acara yang sedang dipilih. Ganti acara lewat tombol di bagian atas.</span></div></div>`
+   +row('data-a="set"',"Info acara",esc(info))
+   +row('data-v="strategi"',"Strategi nabung",st?"Aktif sampai "+fd(st.end):"Belum diatur")
+   +(st?row('data-a="rmset"',"Pengingat setoran",`Jam ${rm.t} · mingguan ${DAYS[rm.wd-1]} · bulanan tanggal ${rm.md}`):row('data-v="strategi"',"Pengingat setoran","Aktif setelah strategi diterapkan"))
+   +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p></section>`
+   +`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
+   +row('data-a="sync"',"Sinkron &amp; notifikasi",sc.repo?`Terhubung ke ${esc(sc.repo)} · notifikasi ${sc.push?"aktif":"belum aktif"}`:"Belum terhubung")
+   +row('data-a="exp"',"Backup ke file",sc.repo?"Salinan manual. Data sudah otomatis tersinkron ke GitHub.":`Backup terakhir: ${a===null?"belum pernah":a===0?"hari ini":a+" hari lalu"}`)
+   +row('data-a="imp"',"Pulihkan backup","Impor file backup (.json)")
+   +row('data-a="csv"',"Ekspor belanja (CSV)","Semua catatan belanja, siap dibuka di Excel")
+   +`<p class="sub" style="margin:12px 0 0">Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}.${sc.repo?" Data otomatis tersinkron ke GitHub.":" Data hanya tersimpan di perangkat ini, jadi backup secara rutin."}</p></section>`;
+}
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
   $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]}" aria-hidden="true"></i>${v[0]==="strategi"&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
-  hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi}[view](e,c);
+  hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi,pengaturan:vPengaturan}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
   try{const n=EV.reduce((t,k)=>t+remList(S[k]).filter(r=>r.urgent).length,0);if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(x){}
 }
@@ -575,7 +599,7 @@ document.addEventListener("click",ev=>{
   stcancel:()=>{stEdit=false;draft=null;render()},
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total persentase harus 100%");if(dd(end)<1)return toast("Tanggal selesai sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
-  theme:()=>{const r=document.documentElement,dk=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=dk?"light":"dark";render()},
+  pref:()=>{view="pengaturan";scrollTo(0,0);render()},settheme:()=>{try{localStorage.setItem(THEME,d.t)}catch(x){}applyTheme();render()},resync:()=>{syncUp().then(()=>{toast(cfg().dirty?"Belum berhasil, cek koneksi":"Tersinkron");render()})},
   starter:()=>{const have=e.items.map(i=>i.name);CATS[cur].filter(c=>c!=="Lainnya"&&!have.includes(c)).forEach(c=>e.items.push({id:uid(),name:c,cat:c,plan:0,prio:"Penting",vendor:"",due:"",note:""}));save();render()},
   exp:backup,
   imp:()=>$("file").click(),
@@ -595,6 +619,7 @@ if("serviceWorker" in navigator){
   }).catch(()=>{}));
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+applyTheme();
 {const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0}
 if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
 render();
