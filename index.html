@@ -223,6 +223,8 @@ function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.lo
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 let persisted=null,S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
+const UI="tabungan-nikah-ui";
+try{const u=JSON.parse(localStorage.getItem(UI)||"{}");if(EV.includes(u.cur))cur=u.cur;if(u.view==="pengaturan"||VIEWS.some(v=>v[0]===u.view))view=u.view;if(["semua","belum","berjalan","lunas"].includes(u.flt))flt=u.flt;if(["kategori","nominal","jatuh","prio"].includes(u.srt))srt=u.srt}catch(e){}
 const META="tabungan-nikah-meta";
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}};
 const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
@@ -533,6 +535,7 @@ function vPengaturan(e,c){
    +`<p class="sub" style="margin:12px 0 0">Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}.${sc.repo?" Data otomatis tersinkron ke GitHub.":" Data hanya tersimpan di perangkat ini, jadi backup secara rutin."}</p></section>`;
 }
 function render(){
+  try{localStorage.setItem(UI,JSON.stringify({view,cur,flt,srt}))}catch(x){}
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
   $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]}" aria-hidden="true"></i>${v[0]==="strategi"&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
@@ -619,8 +622,9 @@ if("serviceWorker" in navigator){
   }).catch(()=>{}));
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)){view=h;history.replaceState(null,"",location.pathname+location.search);render()}});
 applyTheme();
-{const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0}
+{const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
 if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
 render();
 </script>
