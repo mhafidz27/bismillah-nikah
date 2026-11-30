@@ -150,6 +150,42 @@ nav button:active{transform:scale(.95)}
 nav button{position:relative}
 .pip{position:absolute;top:5px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--deep);box-sizing:content-box}
 .pip2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
+/* ---- visual v2 ---- */
+.sh>div{flex:1 1 150px;min-width:0}
+.tile{min-height:104px}
+.tile .tr{flex-direction:column;align-items:flex-start;gap:0}
+.tile .tr b{font-size:20px}
+.tile .tr span{text-align:left;font-size:12px}
+.wrap{padding-top:16px}
+.sec{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,40,35,.05)}
+.sec:last-child{border-bottom:1px solid var(--line)}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.01em}
+.sh{flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sh>h2+.sub{flex:0 0 100%;margin-top:-6px}
+.sh .sub{display:block}
+.hs{grid-template-columns:1.3fr 1.1fr 1fr;gap:8px}
+.hs small{font-size:11.5px}
+.hs b{font-size:14px;font-weight:700}
+.tiles{gap:10px}
+.tile{min-height:92px;padding:13px 14px;border-radius:18px}
+.tile h3{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.tile .tr{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.tile .tr b{font-size:18px;font-weight:800}
+.tile .tr span{font-size:11.5px;color:var(--mute);text-align:right}
+.rem{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:16px 16px 6px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,40,35,.05)}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.rh b{font-size:16px;font-weight:800}
+.rr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.rr .m{flex:1;min-width:0;display:flex;flex-direction:column}
+.rr .m b{font-size:14.5px}
+.rr .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.rr.u .dot{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 22%,transparent)}
+nav{border-radius:30px;padding:7px 6px 6px;gap:0}
+nav button{gap:3px;padding:0;font-size:11px;font-weight:600;color:rgba(255,255,255,.72);background:none}
+nav button[aria-current=page]{background:none;color:#fff;font-weight:700}
+.nic{position:relative;display:grid;place-items:center;width:54px;height:30px;border-radius:99px;transition:background .2s}
+nav button[aria-current=page] .nic{background:var(--gold);color:#1a2a26}
+.pip{top:1px;right:9px;left:auto}
 </style>
 </head>
 <body>
@@ -172,7 +208,7 @@ const $=i=>document.getElementById(i);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rp=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID");
+const rp=n=>{n=Math.round(n||0);return(n<0?"-":"")+"Rp"+Math.abs(n).toLocaleString("id-ID")};
 const num=v=>parseInt(String(v).replace(/\D/g,""),10)||0;
 const sum=(a,k)=>a.reduce((t,x)=>t+(x[k]||0),0);
 const fd=d=>+d.slice(8)+" "+MON[+d.slice(5,7)-1]+" "+d.slice(0,4);
@@ -188,7 +224,7 @@ const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){r
 const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
 const hasData=()=>EV.some(k=>S[k].items.length||S[k].buys.length||S[k].log.length);
 const backupAge=()=>{const b=meta().backup;return b?Math.floor((Date.now()-b)/864e5):null};
-function bk(){const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-top:18px"><span>${a===null?"Data belum pernah dibackup.":`Backup terakhir ${a} hari lalu.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
+function bk(){const a=backupAge();if(!hasData()||(a!==null&&a<7))return"";return`<div class="note w bk" style="margin-bottom:12px"><span>${a===null?"Data belum pernah dibackup.":`Backup terakhir ${a} hari lalu.`}</span><button class="btn s" data-a="exp">Backup sekarang</button></div>`}
 async function backup(){
   const text=JSON.stringify(S,null,2),name="backup-tabungan-nikah-"+today()+".json";
   try{const f=new File([text],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Backup Tabungan Nikah"});setMeta({backup:Date.now()});render();toast("Backup tersimpan");return}}catch(e){if(e&&e.name==="AbortError")return}
@@ -219,13 +255,14 @@ function hero(e,c){
   }
   $("hd").innerHTML=h+"</div>";
 }
+const rpc=n=>{n=Math.round(n||0);return n>=1e9?"Rp"+(n/1e9).toFixed(1).replace(".",",").replace(",0","")+"M":n>=1e6?"Rp"+(n/1e6).toFixed(1).replace(".",",").replace(",0","")+"jt":n>=1e3?"Rp"+Math.round(n/1e3)+"rb":"Rp"+n};
 function tiles(e){
   const cats={};e.items.forEach(i=>{const k=i.cat||"Lainnya";cats[k]=cats[k]||{p:0,s:0};cats[k].p+=i.plan;cats[k].s+=spentOf(e,i.id)});
   const ex=e.buys.filter(b=>!itemOf(e,b.item)).reduce((t,b)=>t+b.amt,0);if(ex)cats["Di luar daftar"]={p:0,s:ex};
-  const ks=Object.keys(cats).sort((a,b)=>cats[b].p-cats[a].p),tot=sum(Object.values(cats),"p")||1;
-  if(!ks.length)return'<div class="empty">Tambahkan kebutuhan untuk melihat peta anggaran.</div>';
-  return'<div class="tiles">'+ks.map(k=>{const x=cats[k],w=Math.min(100,Math.max(30,x.p/tot*100)),o=x.s>x.p,f=x.p?Math.min(100,x.s/x.p*100):100;
-    return`<div class="tile${o?" o":""}" style="flex:1 1 calc(${w}% - 8px)"><u style="height:${f}%"></u><h3>${esc(k)}</h3><div class="sub">${rp(x.s)} dari ${rp(x.p)}</div></div>`}).join("")+"</div>";
+  const all=Object.keys(cats),ks=all.filter(k=>cats[k].p>0||cats[k].s>0).sort((a,b)=>cats[b].p-cats[a].p),rest=all.filter(k=>!ks.includes(k)),tot=sum(ks.map(k=>cats[k]),"p")||1;
+  if(!ks.length)return`<div class="empty">${all.length?"Kategori sudah ada, tapi belum ada nominal rencana. Isi nominalnya di tab Kebutuhan untuk melihat peta anggaran.":"Tambahkan kebutuhan untuk melihat peta anggaran."}</div>${all.length?'<div class="ft" style="margin-top:0"><button class="btn wide" data-v="kebutuhan">Isi nominal kebutuhan</button></div>':""}`;
+  return'<div class="tiles">'+ks.map(k=>{const x=cats[k],w=Math.min(100,Math.max(47,x.p/tot*100)),o=x.s>x.p,f=x.p?Math.min(100,x.s/x.p*100):100;
+    return`<div class="tile${o?" o":""}" style="flex:1 1 calc(${w}% - 8px)"><u style="height:${f}%"></u><h3>${esc(k)}</h3><div class="tr"><b>${x.p?Math.round(x.s/x.p*100)+"%":"-"}</b><span>${rpc(x.s)} / ${rpc(x.p)}</span></div></div>`}).join("")+"</div>"+(rest.length?`<p class="sub" style="margin:12px 0 0">${rest.length} kategori belum diberi nominal: ${rest.map(esc).join(", ")}.</p>`:"");
 }
 const led=(l,v,c)=>`<div class="led"><span>${l}</span><i></i><b class="${c||""}">${v}</b></div>`;
 function vRingkasan(e,c){
@@ -256,7 +293,7 @@ function vKebutuhan(e,c){
   h+=`<select id="so" aria-label="Urutkan">${[["kategori","Per kategori"],["nominal","Nominal terbesar"],["jatuh","Jatuh tempo"],["prio","Prioritas"]].map(o=>`<option value="${o[0]}"${srt===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>`;
   const its=e.items.filter(i=>{const s=status(e,i);return flt==="semua"||s===flt||(flt==="lunas"&&s==="lebih")});
   if(!its.length)return h+`<div class="empty">${e.items.length?"Tidak ada kebutuhan dengan status ini.":"Belum ada kebutuhan. Tambah manual atau mulai dari daftar awal."}</div></section>`;
-  if(srt==="kategori"){const g={};its.forEach(i=>(g[i.cat||"Lainnya"]=g[i.cat||"Lainnya"]||[]).push(i));Object.keys(g).forEach(k=>h+=`<div class="gh"><span>${esc(k)}</span><span>${rp(sum(g[k],"plan"))}</span></div>`+g[k].map(i=>row(e,i)).join(""))}
+  if(srt==="kategori"){const g={};its.forEach(i=>(g[i.cat||"Lainnya"]=g[i.cat||"Lainnya"]||[]).push(i));Object.keys(g).forEach(k=>h+=(g[k].length===1&&g[k][0].name===k?"":`<div class="gh"><span>${esc(k)}</span><span>${rp(sum(g[k],"plan"))}</span></div>`)+g[k].map(i=>row(e,i)).join(""))}
   else{const f={nominal:(a,b)=>b.plan-a.plan,jatuh:(a,b)=>(a.due||"9").localeCompare(b.due||"9"),prio:(a,b)=>PRIO.indexOf(a.prio)-PRIO.indexOf(b.prio)}[srt];h+=its.slice().sort(f).map(i=>row(e,i)).join("")}
   return h+"</section>";
 }
@@ -345,10 +382,13 @@ function remList(e){
   const defs=[["Harian","d","hari ini",today(),hm>=rm.t],["Mingguan","w","minggu ini",weekStart(),wd>=rm.wd],["Bulanan","m","bulan ini",today().slice(0,7)+"-01",n.getDate()>=rm.md]];
   return defs.filter(p=>st[p[1]]>0).map(p=>{const t=x.r[p[1]],got=x.since(p[0],p[3]);return got>=t?null:{part:p[0],label:p[2],need:t-got,urgent:p[4]}}).filter(Boolean);
 }
-function remBanner(e){return remList(e).map(r=>`<div class="note${r.urgent?" w":""} bk" style="margin-top:12px"><span>${r.urgent?"Belum setor":"Target"} ${r.part.toLowerCase()} ${r.label}: ${rp(r.need)}</span><button class="btn s add" data-a="save" data-part="${r.part}" data-amt="${r.need}">Setor</button></div>`).join("")}
+function remBanner(e){
+  const L=remList(e);if(!L.length)return"";
+  return`<div class="rem"><div class="rh"><b>Pengingat setoran</b><span class="sub">${L.some(r=>r.urgent)?"Perlu disetor":"Target periode ini"}</span></div>${L.map(r=>`<div class="rr${r.urgent?" u":""}"><span class="dot"></span><div class="m"><b>${r.part}</b><span class="sub">${r.label} · kurang ${rp(r.need)}</span></div><button class="btn s add" data-a="save" data-part="${r.part}" data-amt="${r.need}">Setor</button></div>`).join("")}</div>`;
+}
 function remSection(e,st){
   const rm=rmOf(st);
-  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Tambah ke Kalender</button><button class="btn g wide" data-a="sync">Notifikasi push</button></div><p class="sub">Pengingat tampil di Ringkasan, sebagai titik merah di tab Strategi, dan sebagai angka di ikon app. Statusnya jadi mendesak setelah jam yang diatur, dan hilang saat setoran bagian itu cukup. Pekan dihitung Senin sampai Minggu. Untuk notifikasi saat app tertutup, aktifkan Notifikasi push (hanya bunyi jika belum setor, bisa tertunda sampai 30 menit) atau tambahkan ke Kalender. Jika strategi berubah, hapus jadwal lama di Kalender lalu tambahkan lagi.</p></section>`;
+  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Ke Kalender</button><button class="btn g wide" data-a="sync">Notifikasi push</button></div><p class="sub">Pengingat tampil di Ringkasan, sebagai titik merah di tab Strategi, dan sebagai angka di ikon app. Status mendesak muncul setelah jam yang diatur dan hilang saat setoran cukup. Pekan dihitung Senin sampai Minggu. Notifikasi push hanya bunyi jika belum setor dan bisa tertunda sampai 30 menit. Jika strategi berubah, hapus jadwal lama di Kalender sebelum menambahkannya lagi.</p></section>`;
 }
 function rmForm(e){
   const rm=rmOf(e.strat);
@@ -471,7 +511,7 @@ async function disconnect(){
 function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
-  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><i class="ni ni-${v[0]}" aria-hidden="true"></i><span>${v[1]}</span>${v[0]==="strategi"&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</button>`).join("");
+  $("nv").innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}"${v[0]===view?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]}" aria-hidden="true"></i>${v[0]==="strategi"&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
   hero(e,c);$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
