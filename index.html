@@ -150,6 +150,37 @@ nav button:active{transform:scale(.95)}
 nav button{position:relative}
 .pip{position:absolute;top:5px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--deep);box-sizing:content-box}
 .pip2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
+/* ---- kunci PIN ---- */
+.ni-lock{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+.ni-del{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 5H9l-6 7 6 7h12V5z'/%3E%3Cpath d='M13 9.5l5 5M18 9.5l-5 5'/%3E%3C/svg%3E")}
+a.btn{text-decoration:none}
+#lock{display:none;position:fixed;inset:0;z-index:100;background:var(--deep);color:#f1eee4;overflow:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html.locked #lock,#lock.on{display:flex}
+html.locked header#hd,html.locked .wrap,html.locked nav{visibility:hidden}
+.lk-in{position:relative;margin:auto;width:min(340px,100%);padding:24px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.lk-logo{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;margin-bottom:14px}
+.lk-logo .ni{width:26px;height:26px}
+#lock h1{font-size:22px;font-weight:800;margin:0 0 6px}
+.lk-sub{margin:0;min-height:44px;font-size:14px;opacity:.8}
+.lk-sub.w{color:#ffb48f;opacity:1}
+.lk-len{display:flex;gap:8px;margin-top:2px}
+.lk-len[hidden]{display:none}
+.lk-len button{border:1px solid rgba(255,255,255,.3);background:none;color:#f1eee4;border-radius:99px;min-height:34px;padding:0 14px;font-size:13px;font-weight:600}
+.lk-len button[aria-pressed=true]{background:var(--gold);color:#1a2a26;border-color:var(--gold)}
+.lk-dots{display:flex;gap:16px;margin:18px 0 26px;min-height:14px}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold)}
+.lk-dots i.f{background:var(--gold)}
+.lk-dots.err i{border-color:#ffb48f}
+.lk-dots.err{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.lk-pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px;justify-content:center}
+.lk-pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#f1eee4;font:700 26px "Plus Jakarta Sans",sans-serif;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s}
+.lk-pad button:active{transform:scale(.92);background:rgba(255,255,255,.22)}
+.lk-pad .x{background:none;pointer-events:none}
+.lk-pad .ni{width:26px;height:26px}
+.lk-link{margin-top:20px;background:none;border:0;color:var(--gold);font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer}
+.lk-link[hidden]{display:none}
+@media(max-height:640px){.lk-pad button{width:60px;height:60px}.lk-pad{grid-template-columns:repeat(3,60px);gap:10px 20px}.lk-dots{margin:12px 0 16px}}
 /* ---- visual v2 ---- */
 .ni-pengaturan{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E")}
 .rw.go::after{content:"›";font-size:24px;line-height:1;color:var(--mute);margin-left:2px}
@@ -191,12 +222,14 @@ nav button[aria-current=page]{background:none;color:#fff;font-weight:700}
 nav button[aria-current=page] .nic{background:var(--gold);color:#1a2a26}
 .pip{top:1px;right:9px;left:auto}
 </style>
+<script>try{if(localStorage.getItem("tabungan-nikah-pin"))document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
 <body>
 <header id="hd" class="hero"></header>
 <div class="wrap"><main id="v"></main></div>
 <nav id="nv"></nav>
 <dialog id="dlg"><form id="frm"></form></dialog>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Kunci aplikasi"><div class="lk-in"><div class="lk-logo"><i class="ni ni-lock" aria-hidden="true"></i></div><h1 id="lkT">Tabungan Nikah</h1><p id="lkS" class="lk-sub"></p><div id="lkL" class="lk-len" hidden></div><div id="lkD" class="lk-dots" aria-hidden="true"></div><div id="lkP" class="lk-pad"></div><button id="lkF" class="lk-link" hidden></button></div></div>
 <div id="toast" role="status"></div>
 <div id="upd" role="status" hidden><span>Versi baru tersedia</span><button class="btn s" id="updbtn">Muat ulang</button></div>
 <input type="file" id="file" accept="application/json" hidden>
@@ -219,7 +252,7 @@ const fd=d=>+d.slice(8)+" "+MON[+d.slice(5,7)-1]+" "+d.slice(0,4);
 const dd=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
 const money=n=>n?Number(n).toLocaleString("id-ID"):"";
 const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[],strat:null});
-function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",due:"",note:""},i)});d[k]=E});return d}
+function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",contact:"",due:"",note:""},i)});d[k]=E});return d}
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 let persisted=null,S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
@@ -527,12 +560,108 @@ function vPengaturan(e,c){
    +row('data-v="strategi"',"Strategi nabung",st?"Aktif sampai "+fd(st.end):"Belum diatur")
    +(st?row('data-a="rmset"',"Pengingat setoran",`Jam ${rm.t} · mingguan ${DAYS[rm.wd-1]} · bulanan tanggal ${rm.md}`):row('data-v="strategi"',"Pengingat setoran","Aktif setelah strategi diterapkan"))
    +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p></section>`
-   +`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
+   +secKeamanan()+`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
    +row('data-a="sync"',"Sinkron &amp; notifikasi",sc.repo?`Terhubung ke ${esc(sc.repo)} · notifikasi ${sc.push?"aktif":"belum aktif"}`:"Belum terhubung")
    +row('data-a="exp"',"Backup ke file",sc.repo?"Salinan manual. Data sudah otomatis tersinkron ke GitHub.":`Backup terakhir: ${a===null?"belum pernah":a===0?"hari ini":a+" hari lalu"}`)
    +row('data-a="imp"',"Pulihkan backup","Impor file backup (.json)")
    +row('data-a="csv"',"Ekspor belanja (CSV)","Semua catatan belanja, siap dibuka di Excel")
    +`<p class="sub" style="margin:12px 0 0">Penyimpanan: ${persisted===true?"terlindungi dari pembersihan otomatis":"belum terlindungi, pasang ke Home Screen untuk keamanan lebih"}.${sc.repo?" Data otomatis tersinkron ke GitHub.":" Data hanya tersimpan di perangkat ini, jadi backup secara rutin."}</p></section>`;
+}
+function waNum(t){let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="62"+d.slice(1);else if(d.startsWith("8"))d="62"+d;return d}
+function contactBtns(e,i){
+  const n=waNum(i.contact);if(n.length<9)return"";
+  const msg=encodeURIComponent(`Halo${i.vendor?" "+i.vendor:""}, saya ingin menanyakan ${i.name} untuk acara ${e.title||""}.`);
+  return`<div class="ft" style="margin-top:12px"><a class="btn" href="https://wa.me/${n}?text=${msg}" target="_blank" rel="noopener">Chat WhatsApp</a><a class="btn g" href="tel:+${n}">Telepon</a></div>`;
+}
+const PINK="tabungan-nikah-pin",PINF="tabungan-nikah-pinfail";
+let hiddenAt=0;
+const lk={mode:null,len:6,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,cb:null,busy:false,tm:null};
+const pinCfg=()=>{try{return JSON.parse(localStorage.getItem(PINK))||null}catch(e){return null}};
+const pinFail=()=>{try{return JSON.parse(localStorage.getItem(PINF))||{}}catch(e){return{}}};
+const lockedOut=()=>(pinFail().until||0)>Date.now();
+async function hashPin(pin,salt){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:u8(salt),iterations:150000},k,256);
+  return btoa(String.fromCharCode(...new Uint8Array(b)));
+}
+function padDraw(){
+  $("lkT").textContent=lk.title;
+  const s=$("lkS");s.textContent=lk.sub;s.className="lk-sub"+(lk.warn?" w":"");
+  const L=$("lkL");L.hidden=!lk.pick;L.innerHTML=lk.pick?[4,6].map(n=>`<button data-k="len${n}" aria-pressed="${lk.len===n}">${n} digit</button>`).join(""):"";
+  $("lkD").innerHTML=Array.from({length:lk.len},(_,i)=>`<i class="${i<lk.buf.length?"f":""}"></i>`).join("");
+  const f=$("lkF");f.hidden=!lk.foot;if(lk.foot){f.textContent=lk.foot[0];f.onclick=lk.foot[1]}
+}
+function padShow(o){clearInterval(lk.tm);Object.assign(lk,{mode:null,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,busy:false},o);$("lock").classList.add("on");padDraw()}
+function padClose(){clearInterval(lk.tm);$("lock").classList.remove("on");document.documentElement.classList.remove("locked");lk.buf="";render()}
+function padErr(msg){
+  lk.buf="";lk.warn=true;lk.sub=msg;padDraw();
+  const d=$("lkD");d.classList.remove("err");void d.offsetWidth;d.classList.add("err");
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+}
+function padKey(k){
+  if(lk.busy)return;
+  if(lk.mode==="unlock"&&lockedOut())return;
+  if(k==="len4"||k==="len6"){lk.len=+k.slice(3);lk.buf="";padDraw();return}
+  if(k==="del")lk.buf=lk.buf.slice(0,-1);else if(lk.buf.length<lk.len)lk.buf+=k;
+  padDraw();
+  if(lk.buf.length===lk.len){lk.busy=true;setTimeout(async()=>{let r;try{r=await lk.cb(lk.buf)}catch(e){r={err:"Terjadi kesalahan. Coba lagi."}}lk.busy=false;if(r&&r.err)padErr(r.err)},140)}
+}
+function lockMsg(){const s=Math.ceil(((pinFail().until||0)-Date.now())/1000);return s>=60?`Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(s/60)} menit.`:`Terlalu banyak percobaan. Coba lagi dalam ${Math.max(s,1)} detik.`}
+function tickLock(){clearInterval(lk.tm);lk.tm=setInterval(()=>{if(!lockedOut()){clearInterval(lk.tm);lk.warn=false;lk.sub="Masukkan PIN untuk membuka.";padDraw();return}lk.warn=true;lk.sub=lockMsg();padDraw()},1000)}
+async function unlockCb(pin){
+  if(lockedOut())return{err:lockMsg()};
+  const p=pinCfg();
+  if(await hashPin(pin,p.salt)===p.hash){try{localStorage.removeItem(PINF)}catch(e){}padClose();return{}}
+  const n=(pinFail().n||0)+1,delays=[30,60,300,900,1800];let until=0;
+  if(n%5===0)until=Date.now()+delays[Math.min(n/5-1,4)]*1000;
+  try{localStorage.setItem(PINF,JSON.stringify({n,until}))}catch(e){}
+  if(until){tickLock();return{err:lockMsg()}}
+  return{err:`PIN salah. Sisa ${5-(n%5)} percobaan sebelum dikunci sementara.`};
+}
+function lockNow(){
+  const p=pinCfg();if(!p)return;
+  if(dlg.open)dlg.close();
+  document.documentElement.classList.add("locked");
+  padShow({mode:"unlock",len:p.len,title:"Tabungan Nikah",sub:"Masukkan PIN untuk membuka.",foot:["Lupa PIN?",resetSheet],cb:unlockCb});
+  if(lockedOut()){lk.warn=true;lk.sub=lockMsg();padDraw();tickLock()}
+}
+function pinVerify(title,next){
+  const p=pinCfg();
+  padShow({mode:"verify",len:p.len,title,sub:"Masukkan PIN saat ini.",foot:["Batal",padClose],cb:async pin=>{
+    if(await hashPin(pin,p.salt)===p.hash){next();return{}}
+    return{err:"PIN salah. Coba lagi."};
+  }});
+}
+function pinCreate(){
+  const old=pinCfg(),auto=old&&old.auto!=null?old.auto:60;
+  padShow({mode:"new",len:old?old.len:6,pick:true,title:"Buat PIN baru",sub:"Pilih panjang PIN, lalu masukkan.",foot:["Batal",padClose],cb:async pin=>{
+    padShow({mode:"confirm",len:pin.length,title:"Ulangi PIN",sub:"Masukkan PIN yang sama sekali lagi.",foot:["Batal",padClose],cb:async pin2=>{
+      if(pin2!==pin)return{err:"PIN tidak sama. Ulangi, atau tekan Batal untuk mulai lagi."};
+      const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      localStorage.setItem(PINK,JSON.stringify({salt,hash:await hashPin(pin,salt),len:pin.length,auto}));
+      try{localStorage.removeItem(PINF)}catch(e){}
+      padClose();toast("PIN aktif");return{};
+    }});
+    return{};
+  }});
+}
+function resetSheet(){
+  sheet(`<h3>Lupa PIN?</h3><p class="sub">PIN tidak bisa dipulihkan. Jika lu reset, semua data di HP ini dihapus, termasuk PIN. ${cfg().repo?"Data lu masih tersimpan di GitHub dan bisa diambil lagi dengan menghubungkan ulang repo.":"Sinkron GitHub belum aktif, jadi data yang belum dibackup akan hilang."}</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="rst">Hapus data &amp; reset</button></div>`);
+  const b=$("rst");
+  b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}Object.keys(localStorage).filter(k=>k.startsWith("tabungan-nikah")).forEach(k=>localStorage.removeItem(k));location.reload()};
+}
+function secKeamanan(){
+  const p=pinCfg(),row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
+  let h=`<section class="sec"><div class="sh"><div><h2>Keamanan</h2><span class="sub">Kunci PIN menyembunyikan isi app dari orang lain yang memegang HP lu.</span></div></div>`;
+  if(!p)h+=row('data-a="pinnew"',"Aktifkan kunci PIN","PIN 4 atau 6 digit");
+  else h+=row('data-a="locknow"',"Kunci sekarang",`PIN aktif · ${p.len} digit`)+row('data-a="pinchg"',"Ubah PIN","Perlu PIN saat ini")+row('data-a="pinoff"',"Nonaktifkan PIN","Perlu PIN saat ini")+`<div class="sub" style="margin:14px 0 8px">Kunci otomatis setelah app ditinggalkan</div><div class="fl">${[[0,"Langsung"],[60,"1 menit"],[300,"5 menit"],[900,"15 menit"]].map(x=>`<button data-a="setauto" data-s="${x[0]}" aria-pressed="${p.auto===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  return h+`<p class="sub" style="margin:12px 0 0">PIN hanya mengunci tampilan. Data di HP dan di repo GitHub tidak dienkripsi.</p></section>`;
+}
+function buildLock(){
+  $("lkP").innerHTML=["1","2","3","4","5","6","7","8","9","","0","del"].map(k=>k===""?'<button class="x" tabindex="-1" aria-hidden="true"></button>':k==="del"?'<button data-k="del" aria-label="Hapus angka"><i class="ni ni-del" aria-hidden="true"></i></button>':`<button data-k="${k}" aria-label="${k}">${k}</button>`).join("");
+  $("lock").insertAdjacentHTML("afterbegin",KW.replace('id="kw"','id="kw2"').replace("url(#kw)","url(#kw2)"));
+  $("lock").addEventListener("click",ev=>{const b=ev.target.closest("[data-k]");if(b)padKey(b.dataset.k)});
+  document.addEventListener("keydown",ev=>{if(!$("lock").classList.contains("on"))return;if(/^\d$/.test(ev.key))padKey(ev.key);else if(ev.key==="Backspace")padKey("del")});
 }
 function render(){
   try{localStorage.setItem(UI,JSON.stringify({view,cur,flt,srt}))}catch(x){}
@@ -555,16 +684,16 @@ function form(title,body,ok,del){
   if(del){const b=$("rm");b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}del();save();dlg.close();render();toast("Dihapus")}}
 }
 function itemForm(id){
-  const e=S[cur],it=itemOf(e,id)||{name:"",cat:CATS[cur][0],plan:0,prio:"Penting",vendor:"",due:"",note:""};
-  form(id?"Ubah kebutuhan":"Tambah kebutuhan",`<label>Nama kebutuhan</label><input name="name" required value="${esc(it.name)}"><div class="two"><div><label>Kategori</label><input name="cat" list="cl" required value="${esc(it.cat)}"><datalist id="cl">${CATS[cur].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div><div><label>Prioritas</label><select name="prio">${sel(PRIO,it.prio)}</select></div></div><label>Rencana nominal (Rp)</label><input name="plan" inputmode="numeric" oninput="fm(this)" value="${money(it.plan)}"><div class="two"><div><label>Vendor atau toko</label><input name="vendor" value="${esc(it.vendor)}"></div><div><label>Jatuh tempo bayar</label><input type="date" name="due" value="${it.due}"></div></div><label>Catatan</label><input name="note" value="${esc(it.note)}">`,f=>{
-    const o={id:it.id||uid(),name:f.get("name").trim(),cat:f.get("cat").trim()||"Lainnya",plan:num(f.get("plan")),prio:f.get("prio"),vendor:f.get("vendor").trim(),due:f.get("due"),note:f.get("note").trim()};
+  const e=S[cur],it=itemOf(e,id)||{name:"",cat:CATS[cur][0],plan:0,prio:"Penting",vendor:"",contact:"",due:"",note:""};
+  form(id?"Ubah kebutuhan":"Tambah kebutuhan",`<label>Nama kebutuhan</label><input name="name" required value="${esc(it.name)}"><div class="two"><div><label>Kategori</label><input name="cat" list="cl" required value="${esc(it.cat)}"><datalist id="cl">${CATS[cur].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div><div><label>Prioritas</label><select name="prio">${sel(PRIO,it.prio)}</select></div></div><label>Rencana nominal (Rp)</label><input name="plan" inputmode="numeric" oninput="fm(this)" value="${money(it.plan)}"><div class="two"><div><label>Vendor atau toko</label><input name="vendor" value="${esc(it.vendor)}"></div><div><label>Jatuh tempo bayar</label><input type="date" name="due" value="${it.due}"></div></div><label>Kontak vendor (WhatsApp atau telepon)</label><input name="contact" type="tel" inputmode="tel" placeholder="0812 3456 7890" value="${esc(it.contact||"")}"><label>Catatan</label><input name="note" value="${esc(it.note)}">`,f=>{
+    const o={id:it.id||uid(),name:f.get("name").trim(),cat:f.get("cat").trim()||"Lainnya",plan:num(f.get("plan")),prio:f.get("prio"),vendor:f.get("vendor").trim(),due:f.get("due"),contact:f.get("contact").trim(),note:f.get("note").trim()};
     e.items=id?e.items.map(x=>x.id===id?o:x):e.items.concat(o);
   },id?()=>{e.items=e.items.filter(x=>x.id!==id);e.buys.forEach(b=>{if(b.item===id)b.item=""})}:null);
 }
 function itemView(id){
   const e=S[cur],i=itemOf(e,id);if(!i)return;
   const bs=e.buys.filter(b=>b.item===id).sort((a,b)=>b.date.localeCompare(a.date)),s=sum(bs,"amt"),pc=i.plan?Math.min(100,s/i.plan*100):0;
-  sheet(`<h3>${esc(i.name)}</h3><div class="sub">${esc(i.cat)} · ${i.prio}${i.vendor?" · "+esc(i.vendor):""}${i.due?" · "+fd(i.due):""}</div>${i.note?`<div class="sub">${esc(i.note)}</div>`:""}<div style="margin-top:14px">${led("Rencana",rp(i.plan))}${led("Terbayar",rp(s))}${led(i.plan>=s?"Sisa":"Lebih",rp(Math.abs(i.plan-s)),i.plan<s?"neg":"")}</div><div class="rb" style="background:var(--tint);margin:14px 0 6px"><i style="width:${pc}%;background:var(--acc)"></i></div><div style="margin-top:12px">${bs.length?bs.map(b=>`<button type="button" class="rw" data-a="buy" data-id="${b.id}"><div class="m"><div class="t">${esc(b.name)}</div><div class="s">${fd(b.date)} · ${b.type}</div></div><div class="v">${rp(b.amt)}</div></button>`).join(""):'<div class="empty">Belum ada pembayaran.</div>'}</div><div class="acts"><button type="button" class="btn g" data-a="item" data-id="${id}">Ubah</button><button type="button" class="btn" data-a="buy" data-pre="${id}">Catat pembayaran</button></div>`);
+  sheet(`<h3>${esc(i.name)}</h3><div class="sub">${esc(i.cat)} · ${i.prio}${i.vendor?" · "+esc(i.vendor):""}${i.due?" · "+fd(i.due):""}</div>${i.note?`<div class="sub">${esc(i.note)}</div>`:""}${contactBtns(e,i)}<div style="margin-top:14px">${led("Rencana",rp(i.plan))}${led("Terbayar",rp(s))}${led(i.plan>=s?"Sisa":"Lebih",rp(Math.abs(i.plan-s)),i.plan<s?"neg":"")}</div><div class="rb" style="background:var(--tint);margin:14px 0 6px"><i style="width:${pc}%;background:var(--acc)"></i></div><div style="margin-top:12px">${bs.length?bs.map(b=>`<button type="button" class="rw" data-a="buy" data-id="${b.id}"><div class="m"><div class="t">${esc(b.name)}</div><div class="s">${fd(b.date)} · ${b.type}</div></div><div class="v">${rp(b.amt)}</div></button>`).join(""):'<div class="empty">Belum ada pembayaran.</div>'}</div><div class="acts"><button type="button" class="btn g" data-a="item" data-id="${id}">Ubah</button><button type="button" class="btn" data-a="buy" data-pre="${id}">Catat bayar</button></div>`);
 }
 function buyForm(id,pre){
   const e=S[cur],b=e.buys.find(x=>x.id===id)||{date:today(),name:pre?itemOf(e,pre).name:"",item:pre||"",amt:0,type:"Beli",note:""};
@@ -603,6 +732,10 @@ document.addEventListener("click",ev=>{
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total persentase harus 100%");if(dd(end)<1)return toast("Tanggal selesai sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
   pref:()=>{view="pengaturan";scrollTo(0,0);render()},settheme:()=>{try{localStorage.setItem(THEME,d.t)}catch(x){}applyTheme();render()},resync:()=>{syncUp().then(()=>{toast(cfg().dirty?"Belum berhasil, cek koneksi":"Tersinkron");render()})},
+  pinnew:()=>pinCreate(),pinchg:()=>pinVerify("Ubah PIN",()=>pinCreate()),
+  pinoff:()=>pinVerify("Nonaktifkan PIN",()=>{try{localStorage.removeItem(PINK);localStorage.removeItem(PINF)}catch(x){}padClose();toast("PIN dinonaktifkan")}),
+  setauto:()=>{const p=pinCfg();if(!p)return;p.auto=+d.s;try{localStorage.setItem(PINK,JSON.stringify(p))}catch(x){}render()},
+  locknow:()=>lockNow(),
   starter:()=>{const have=e.items.map(i=>i.name);CATS[cur].filter(c=>c!=="Lainnya"&&!have.includes(c)).forEach(c=>e.items.push({id:uid(),name:c,cat:c,plan:0,prio:"Penting",vendor:"",due:"",note:""}));save();render()},
   exp:backup,
   imp:()=>$("file").click(),
@@ -621,9 +754,10 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{}));
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)){view=h;history.replaceState(null,"",location.pathname+location.search);render()}});
 applyTheme();
+buildLock();if(pinCfg())lockNow();else document.documentElement.classList.remove("locked");
 {const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
 if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
 render();
