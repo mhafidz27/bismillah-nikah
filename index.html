@@ -287,6 +287,17 @@ html.locked .fab{visibility:hidden}
 .evs small{display:block;font-size:11.5px;color:var(--mute)}
 .evs b{font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
 .chip2{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--warn) 16%,var(--surf));color:var(--warn)}
+/* ---- calon vendor ---- */
+.rf-h{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+.rf-h b{font-size:15px;font-weight:800}
+.rf{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;background:var(--bg)}
+.rf.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--surf))}
+.rf-m{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0 0 10px;cursor:pointer}
+.rf-m b{font-weight:700}
+.rf-m .sub{flex:0 0 100%}
+.rf-b{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--acc)}
+.tag.l{background:var(--acc);color:var(--surf)}
 </style>
 <script>try{if(localStorage.getItem("tabungan-nikah-pin"))document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
@@ -322,7 +333,7 @@ const fd=d=>+d.slice(8)+" "+MON[+d.slice(5,7)-1]+" "+d.slice(0,4);
 const dd=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
 const money=n=>n?Number(n).toLocaleString("id-ID"):"";
 const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[],strat:null});
-function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",contact:"",due:"",note:""},i)});d[k]=E});return d}
+function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",contact:"",due:"",note:"",refs:[]},i)});d[k]=E});return d}
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 let persisted=null,S=load(),cur="lamaran",view="ringkasan",flt="semua",srt="kategori",q="";
@@ -418,7 +429,7 @@ function vRingkasan(e,c){
 function row(e,i){
   const s=spentOf(e,i.id),st=status(e,i),pc=i.plan?Math.min(100,s/i.plan*100):0;
   const pie=st==="lunas"?'<span class="pie f">✓</span>':st==="lebih"?'<span class="pie o">!</span>':`<span class="pie" style="background:conic-gradient(var(--acc) ${pc*3.6}deg,transparent 0)"></span>`;
-  const sub=[i.prio,i.vendor,i.due&&st!=="lunas"?dueLabel(i.due):""].filter(Boolean).map(esc).join(" · ");
+  const sub=[i.prio,i.vendor,i.due&&st!=="lunas"?dueLabel(i.due):"",(i.refs&&i.refs.length)?i.refs.length+" calon vendor":""].filter(Boolean).map(esc).join(" · ");
   return`<button class="rw" data-a="iv" data-id="${i.id}">${pie}<div class="m"><div class="t">${esc(i.name)}</div><div class="s">${sub}</div></div><div class="v">${rp(i.plan)}<div class="s" style="font-weight:400">${s?(i.plan>s?"sisa "+rp(i.plan-s):"terbayar "+rp(s)):""}</div></div></button>`;
 }
 function vKebutuhan(e,c){
@@ -810,6 +821,58 @@ function vGabungan(){
   h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.slice(0,8).map(x=>`<div class="rw" style="cursor:default"><span class="ico ${x.a>0?"ci":"co"}">${x.a>0?"+":"−"}</span><div class="m"><div class="t">${esc(x.t)}</div><div class="s">${fd(x.d)} · ${x.ev}</div></div><div class="v ${x.a>0?"pos":""}">${x.a>0?"+":"-"}${rp(Math.abs(x.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
   return h;
 }
+function normUrl(t){
+  t=String(t||"").trim();if(!t)return"";
+  if(/^@[\w.]{2,}$/.test(t))return"https://instagram.com/"+t.slice(1);
+  if(/^https?:\/\//i.test(t)){try{return new URL(t).href}catch(e){return""}}
+  if(/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(t)){try{return new URL("https://"+t).href}catch(e){return""}}
+  return"";
+}
+function linkLabel(u){
+  try{
+    const h=new URL(u).hostname.replace(/^www\./,"").replace(/^m\./,"");
+    const m={"instagram.com":"Instagram","tiktok.com":"TikTok","wa.me":"WhatsApp","tokopedia.com":"Tokopedia","shopee.co.id":"Shopee","facebook.com":"Facebook","youtube.com":"YouTube","youtu.be":"YouTube","pinterest.com":"Pinterest","maps.app.goo.gl":"Maps","linktr.ee":"Linktree"};
+    if(m[h])return"Buka "+m[h];
+    if(h==="google.com"&&/\/maps/.test(u))return"Buka Maps";
+    return"Buka "+(h.length>22?h.slice(0,22)+"…":h);
+  }catch(e){return"Buka link"}
+}
+function refsSection(e,i){
+  const L=i.refs||[];
+  let h=`<div class="rf-h"><b>Calon vendor</b><button type="button" class="btn g s add" data-a="refnew" data-id="${i.id}">Tambah</button></div>`;
+  if(!L.length)return h+'<p class="sub" style="margin:0">Simpan calon vendor beserta link-nya (Instagram, katalog, Maps) untuk dibandingkan.</p>';
+  const ps=L.map(r=>r.price).filter(x=>x>0);
+  if(ps.length>1)h+=`<div class="sub" style="margin:0 0 8px">Kisaran harga: ${rpc(Math.min(...ps))} sampai ${rpc(Math.max(...ps))}</div>`;
+  L.forEach(r=>{
+    const wa=waNum(r.contact),meta=[r.price?rp(r.price):"",r.note?esc(r.note):""].filter(Boolean).join(" · ");
+    h+=`<div class="rf${r.chosen?" on":""}"><button type="button" class="rf-m" data-a="refedit" data-id="${i.id}" data-rid="${r.id}"><b>${esc(r.name)}</b>${r.chosen?'<span class="tag l">Terpilih</span>':""}${meta?`<span class="sub">${meta}</span>`:""}</button><div class="rf-b">${r.url?`<a class="btn g s" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(linkLabel(r.url))}</a>`:""}${wa.length>=9?`<a class="btn g s" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`:""}${r.chosen?"":`<button type="button" class="btn s" data-a="refpick" data-id="${i.id}" data-rid="${r.id}">Pilih</button>`}</div></div>`;
+  });
+  return h;
+}
+function refForm(iid,rid){
+  const e=S[cur],i=itemOf(e,iid);if(!i)return;
+  const r=(i.refs||[]).find(x=>x.id===rid)||{name:"",url:"",price:0,contact:"",note:""},back=()=>itemView(iid);
+  form(rid?"Ubah calon vendor":"Tambah calon vendor",`<label>Nama vendor</label><input name="name" required value="${esc(r.name)}"><label>Link (Instagram, katalog, Maps, dan lainnya)</label><input name="url" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="instagram.com/nama atau @nama" value="${esc(r.url)}"><div class="two"><div><label>Harga penawaran (Rp)</label><input name="price" inputmode="numeric" oninput="fm(this)" value="${money(r.price)}"></div><div><label>WhatsApp atau telepon</label><input name="contact" type="tel" inputmode="tel" value="${esc(r.contact||"")}"></div></div><label>Catatan</label><input name="note" placeholder="Misal: sudah termasuk MC, DP 30%" value="${esc(r.note||"")}">`,f=>{
+    const raw=f.get("url").trim(),url=normUrl(raw);
+    if(raw&&!url){toast("Link tidak valid. Contoh: instagram.com/nama atau @nama");return false}
+    const o={id:r.id||uid(),name:f.get("name").trim(),url,price:num(f.get("price")),contact:f.get("contact").trim(),note:f.get("note").trim(),chosen:!!r.chosen};
+    i.refs=rid?(i.refs||[]).map(x=>x.id===rid?o:x):(i.refs||[]).concat(o);
+    if(o.chosen){i.vendor=o.name;if(o.contact)i.contact=o.contact}
+    setTimeout(back,0);
+  },rid?()=>{i.refs=i.refs.filter(x=>x.id!==rid);setTimeout(back,0)}:null,back);
+}
+function refPick(iid,rid){
+  const e=S[cur],i=itemOf(e,iid),r=i&&(i.refs||[]).find(x=>x.id===rid);if(!r)return;
+  i.refs=i.refs.map(x=>Object.assign({},x,{chosen:x.id===rid}));
+  i.vendor=r.name;if(r.contact)i.contact=r.contact;
+  save();
+  if(r.price>0&&r.price!==i.plan){
+    sheet(`<h3>${esc(r.name)} dipilih</h3><p class="sub">Harga penawaran ${rp(r.price)}, sedangkan rencana nominal sekarang ${rp(i.plan)}. Samakan rencana dengan harga penawaran?</p><div class="acts"><button type="button" class="btn g" id="rk">Biarkan</button><button type="button" class="btn" id="ry">Ya, samakan</button></div>`);
+    $("rk").onclick=()=>{render();itemView(iid)};
+    $("ry").onclick=()=>{i.plan=r.price;save();render();itemView(iid)};
+  }else{render();itemView(iid)}
+  toast("Vendor terpilih: "+r.name);
+}
 function render(){
   try{localStorage.setItem(UI,JSON.stringify({view,cur,flt,srt}))}catch(x){}
   document.documentElement.classList.toggle("nikahan",cur==="nikahan"&&view!=="gabungan");
@@ -825,22 +888,23 @@ const dlg=$("dlg"),frm=$("frm");
 const fm=el=>{const v=num(el.value);el.value=v?v.toLocaleString("id-ID"):""};
 const sel=(arr,v)=>arr.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("");
 function sheet(html){if(dlg.open)dlg.close();frm.innerHTML=html;frm.onsubmit=null;dlg.showModal()}
-function form(title,body,ok,del){
+function form(title,body,ok,del,back){
   sheet(`<h3>${title}</h3>${body}<div class="acts">${del?'<button type="button" class="btn del" id="rm">Hapus</button>':""}<button type="button" class="btn g" onclick="dlg.close()">Batal</button><button class="btn">Simpan</button></div>`);
   frm.onsubmit=ev=>{ev.preventDefault();if(ok(new FormData(frm))===false)return;save();dlg.close();render()};
+  if(back){const bb=frm.querySelector(".acts .btn.g");if(bb)bb.onclick=back}
   if(del){const b=$("rm");b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}del();save();dlg.close();render();toast("Dihapus")}}
 }
 function itemForm(id){
   const e=S[cur],it=itemOf(e,id)||{name:"",cat:CATS[cur][0],plan:0,prio:"Penting",vendor:"",contact:"",due:"",note:""};
   form(id?"Ubah kebutuhan":"Tambah kebutuhan",`<label>Nama kebutuhan</label><input name="name" required value="${esc(it.name)}"><div class="two"><div><label>Kategori</label><input name="cat" list="cl" required value="${esc(it.cat)}"><datalist id="cl">${CATS[cur].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div><div><label>Prioritas</label><select name="prio">${sel(PRIO,it.prio)}</select></div></div><label>Rencana nominal (Rp)</label><input name="plan" inputmode="numeric" oninput="fm(this)" value="${money(it.plan)}"><div class="two"><div><label>Vendor atau toko</label><input name="vendor" value="${esc(it.vendor)}"></div><div><label>Jatuh tempo bayar</label><input type="date" name="due" value="${it.due}"></div></div><label>Kontak vendor (WhatsApp atau telepon)</label><input name="contact" type="tel" inputmode="tel" placeholder="0812 3456 7890" value="${esc(it.contact||"")}"><label>Catatan</label><input name="note" value="${esc(it.note)}">`,f=>{
-    const o={id:it.id||uid(),name:f.get("name").trim(),cat:f.get("cat").trim()||"Lainnya",plan:num(f.get("plan")),prio:f.get("prio"),vendor:f.get("vendor").trim(),due:f.get("due"),contact:f.get("contact").trim(),note:f.get("note").trim()};
+    const o={id:it.id||uid(),name:f.get("name").trim(),cat:f.get("cat").trim()||"Lainnya",plan:num(f.get("plan")),prio:f.get("prio"),vendor:f.get("vendor").trim(),due:f.get("due"),contact:f.get("contact").trim(),note:f.get("note").trim(),refs:it.refs||[]};
     e.items=id?e.items.map(x=>x.id===id?o:x):e.items.concat(o);
   },id?()=>{e.items=e.items.filter(x=>x.id!==id);e.buys.forEach(b=>{if(b.item===id)b.item=""})}:null);
 }
 function itemView(id){
   const e=S[cur],i=itemOf(e,id);if(!i)return;
   const bs=e.buys.filter(b=>b.item===id).sort((a,b)=>b.date.localeCompare(a.date)),s=sum(bs,"amt"),pc=i.plan?Math.min(100,s/i.plan*100):0;
-  sheet(`<h3>${esc(i.name)}</h3><div class="sub">${esc(i.cat)} · ${i.prio}${i.vendor?" · "+esc(i.vendor):""}${i.due?" · "+fd(i.due):""}</div>${i.note?`<div class="sub">${esc(i.note)}</div>`:""}${contactBtns(e,i)}<div style="margin-top:14px">${led("Rencana",rp(i.plan))}${led("Terbayar",rp(s))}${led(i.plan>=s?"Sisa":"Lebih",rp(Math.abs(i.plan-s)),i.plan<s?"neg":"")}</div><div class="rb" style="background:var(--tint);margin:14px 0 6px"><i style="width:${pc}%;background:var(--acc)"></i></div><div style="margin-top:12px">${bs.length?bs.map(b=>`<button type="button" class="rw" data-a="buy" data-id="${b.id}"><div class="m"><div class="t">${esc(b.name)}</div><div class="s">${fd(b.date)} · ${b.type}</div></div><div class="v">${rp(b.amt)}</div></button>`).join(""):'<div class="empty">Belum ada pembayaran.</div>'}</div><div class="acts"><button type="button" class="btn g" data-a="item" data-id="${id}">Ubah</button><button type="button" class="btn" data-a="buy" data-pre="${id}">Catat bayar</button></div>`);
+  sheet(`<h3>${esc(i.name)}</h3><div class="sub">${esc(i.cat)} · ${i.prio}${i.vendor?" · "+esc(i.vendor):""}${i.due?" · "+fd(i.due):""}</div>${i.note?`<div class="sub">${esc(i.note)}</div>`:""}${contactBtns(e,i)}<div style="margin-top:14px">${led("Rencana",rp(i.plan))}${led("Terbayar",rp(s))}${led(i.plan>=s?"Sisa":"Lebih",rp(Math.abs(i.plan-s)),i.plan<s?"neg":"")}</div><div class="rb" style="background:var(--tint);margin:14px 0 6px"><i style="width:${pc}%;background:var(--acc)"></i></div><div style="margin-top:12px">${bs.length?bs.map(b=>`<button type="button" class="rw" data-a="buy" data-id="${b.id}"><div class="m"><div class="t">${esc(b.name)}</div><div class="s">${fd(b.date)} · ${b.type}</div></div><div class="v">${rp(b.amt)}</div></button>`).join(""):'<div class="empty">Belum ada pembayaran.</div>'}</div>${refsSection(e,i)}<div class="acts"><button type="button" class="btn g" data-a="item" data-id="${id}">Ubah</button><button type="button" class="btn" data-a="buy" data-pre="${id}">Catat bayar</button></div>`);
 }
 function buyForm(id,pre){
   const e=S[cur],b=e.buys.find(x=>x.id===id)||{date:today(),name:pre?itemOf(e,pre).name:"",item:pre||"",amt:0,type:"Beli",note:""};
@@ -885,6 +949,7 @@ document.addEventListener("click",ev=>{
   pinoff:()=>pinVerify("Nonaktifkan PIN",()=>{try{localStorage.removeItem(PINK);localStorage.removeItem(PINF)}catch(x){}padClose();toast("PIN dinonaktifkan")}),
   setauto:()=>{const p=pinCfg();if(!p)return;p.auto=+d.s;try{localStorage.setItem(PINK,JSON.stringify(p))}catch(x){}render()},
   locknow:()=>lockNow(),
+  refnew:()=>refForm(d.id),refedit:()=>refForm(d.id,d.rid),refpick:()=>refPick(d.id,d.rid),
   privat:()=>{privat=!privat;try{localStorage.setItem(PRIV,privat?"1":"0")}catch(x){}render()},
   setprivat:()=>{privat=d.p==="1";try{localStorage.setItem(PRIV,privat?"1":"0")}catch(x){}render()},
   goev:()=>{cur=d.ev;view="ringkasan";scrollTo(0,0);render()},fab:()=>fabSheet(),morelog:()=>{logAll=!logAll;render()},
