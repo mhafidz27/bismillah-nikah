@@ -401,8 +401,8 @@ function heroAll(){
 }
 function hero(e,c){
   if(partner){
-    const gc=e.items.reduce((t,i)=>t+goodsOf(i).length,0),dys=c.days;
-    $("hd").innerHTML=KW+`<div class="in">${topBar()}<div class="hl"><div><small>${esc(e.title||NM[cur])} · rencana kebutuhan</small><div class="big">${R(c.plan)}</div><small>${e.items.length} kebutuhan · ${gc} barang${dys>0?" · "+dys+" hari lagi":""}</small></div></div></div>`;
+    const gc=e.items.reduce((t,i)=>t+goodsOf(i).length,0);
+    $("hd").innerHTML=KW+`<div class="in">${topBar()}<div class="hl"><div><small>${esc(e.title||NM[cur])} · rencana kebutuhan</small><div class="big">${R(c.plan)}</div><small>${e.items.length} kebutuhan · ${gc} barang</small></div></div></div>`;
     return;
   }
   const full=view==="ringkasan";
@@ -716,6 +716,7 @@ function vPengaturan(e,c){
    +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p><div class="sub" style="margin:16px 0 8px">Angka di layar</div><div class="fl"><button data-a="setprivat" data-p="0" aria-pressed="${!privat}">Tampil</button><button data-a="setprivat" data-p="1" aria-pressed="${privat}">Samar</button></div><p class="sub" style="margin:10px 0 0">Mode privat menyamarkan semua nominal. Bisa juga diubah lewat ikon mata di bagian atas.</p></section>`
    +secKeamanan()+`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
    +row('data-a="sync"',"Sinkron &amp; notifikasi",sc.repo?`Terhubung ke ${esc(sc.repo)} · notifikasi ${sc.push?"aktif":"belum aktif"}`:"Belum terhubung")
+   +row('data-a="plink"',"Link untuk pasangan",sc.inbox?`Terhubung ke ${esc(sc.inbox.repo)}`:"Pasangan isi kebutuhan lewat link, tanpa lihat saldo")
    +row('data-a="exp"',"Backup ke file",sc.repo?"Salinan manual. Data sudah otomatis tersinkron ke GitHub.":`Backup terakhir: ${a===null?"belum pernah":a===0?"hari ini":a+" hari lalu"}`)
    +row('data-a="imp"',"Pulihkan backup","Impor file backup (.json)")
    +row('data-a="csv"',"Ekspor belanja (CSV)","Semua catatan belanja, siap dibuka di Excel")
@@ -946,7 +947,7 @@ function itemForm(id){
   form(id?"Ubah kebutuhan":"Tambah kebutuhan",`<label>Nama kebutuhan</label><input name="name" required value="${esc(it.name)}"><div class="two"><div><label>Kategori</label><input name="cat" list="cl" required value="${esc(it.cat)}"><datalist id="cl">${CATS[cur].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div><div><label>Prioritas</label><select name="prio">${sel(PRIO,it.prio)}</select></div></div><label>Rencana nominal (Rp)</label><input name="plan" inputmode="numeric" oninput="fm(this)" value="${money(it.plan)}"><div class="two"><div><label>Vendor atau toko</label><input name="vendor" value="${esc(it.vendor)}"></div><div><label>Jatuh tempo bayar</label><input type="date" name="due" value="${it.due}"></div></div><label>Kontak vendor (WhatsApp atau telepon)</label><input name="contact" type="tel" inputmode="tel" placeholder="0812 3456 7890" value="${esc(it.contact||"")}"><label>Catatan</label><input name="note" value="${esc(it.note)}">`,f=>{
     const o={id:it.id||uid(),name:f.get("name").trim(),cat:f.get("cat").trim()||"Lainnya",plan:num(f.get("plan")),prio:f.get("prio"),vendor:f.get("vendor").trim(),due:f.get("due"),contact:f.get("contact").trim(),note:f.get("note").trim(),refs:it.refs||[],goods:it.goods||[],by:it.by||(partner?"p":"")};
     e.items=id?e.items.map(x=>x.id===id?o:x):e.items.concat(o);
-  },id&&(!partner||it.by==="p")?()=>{e.items=e.items.filter(x=>x.id!==id);e.buys.forEach(b=>{if(b.item===id)b.item=""})}:null);
+  },id&&(!partner||it.by==="p")?()=>{e.dx=(e.dx||[]).concat(goodsOf(it).filter(g=>g.pts).map(g=>g.id));e.items=e.items.filter(x=>x.id!==id);e.buys.forEach(b=>{if(b.item===id)b.item=""})}:null);
 }
 function itemView(id){
   const e=S[cur],i=itemOf(e,id);if(!i)return;
@@ -985,7 +986,7 @@ const goodsOf=i=>i.goods||[],gTot=g=>(g.qty||1)*(g.budget||0);
 function vRekap(e,c){
   const gi=e.items.filter(i=>goodsOf(i).length),ni=e.items.filter(i=>!goodsOf(i).length);
   const all=e.items.flatMap(goodsOf),tot=all.reduce((t,g)=>t+gTot(g),0),done=all.filter(g=>g.done),dt=done.reduce((t,g)=>t+gTot(g),0),plan=sum(e.items,"plan"),pc=tot?dt/tot*100:0;
-  let h=`<section class="sec">${seg("rekap")}<div class="sh"><div><h2>Rekap barang</h2><span class="sub">Daftar barang dan budget per kebutuhan</span></div>${all.length?'<button class="btn g s" data-a="rekapshare">Bagikan</button>':""}</div>`;
+  let h=`<section class="sec">${seg("rekap")}<div class="sh"><div><h2>Rekap barang</h2><span class="sub">Daftar barang dan budget per kebutuhan</span></div><span class="bg">${partner?"":(cfg().inbox?'<button class="btn g s" data-a="ibpull">Tarik kiriman</button>':'<button class="btn g s" data-a="plink">Link pasangan</button>')}${all.length?'<button class="btn g s" data-a="rekapshare">Bagikan</button>':""}</span></div>`;
   if(!all.length)return h+`<div class="note">Belum ada barang. Pilih kebutuhan di bawah, lalu tambah barangnya. Contoh Seserahan: skincare, tas, sepatu, mukena.</div>${ni.map(gNoRow).join("")}</section>`;
   h+=`<div class="sg"><div class="k">Total budget barang</div><div class="n">${rp(tot)}</div><div class="of">${done.length} dari ${all.length} barang sudah dibeli · ${rp(dt)}</div><div class="bar"><i style="width:${pc}%"></i></div><span class="chip${tot>plan&&plan?" w":""}">${plan?(tot>plan?"Melebihi rencana "+rp(tot-plan):"Rencana kebutuhan "+rp(plan)):"Rencana nominal belum diisi"}</span></div></section>`;
   gi.forEach(i=>{
@@ -1005,7 +1006,7 @@ function goodForm(iid,gid){
     const o={id:g.id||uid(),name:f.get("name").trim(),qty:Math.max(1,parseInt(f.get("qty"),10)||1),budget:num(f.get("budget")),done:f.get("done")==="1",note:f.get("note").trim(),by:g.by||(partner?"p":"")};
     if(!o.name)return false;
     i.goods=gid?goodsOf(i).map(x=>x.id===gid?o:x):goodsOf(i).concat(o);
-  },gid&&(!partner||g.by==="p")?()=>{i.goods=goodsOf(i).filter(x=>x.id!==gid)}:null);
+  },gid&&(!partner||g.by==="p")?()=>{if(g.pts)e.dx=(e.dx||[]).concat(g.id);i.goods=goodsOf(i).filter(x=>x.id!==gid)}:null);
   if(!gid){
     const a=frm.querySelector(".acts"),b=document.createElement("button");b.type="button";b.className="btn g";b.textContent="Simpan & lagi";
     a.insertBefore(b,a.lastElementChild);
@@ -1029,6 +1030,71 @@ async function rekapShare(){
   try{if(navigator.share){await navigator.share({title:"Rekap "+(e.title||NM[cur]),text});return}}catch(x){if(x&&x.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);toast("Rekap disalin")}catch(x){download("rekap-"+cur+".txt","text/plain",text);toast("Rekap diunduh")}
 }
+
+/* ---- kiriman pasangan (inbox repo terpisah) ---- */
+const IBRE=/^[\w.-]+\/[\w.-]+$/;
+const ibGh=(ib,path,opt)=>fetch(GH+"/repos/"+ib.repo+path,Object.assign({cache:"no-store"},opt,{headers:Object.assign({"Authorization":"Bearer "+ib.token,"Accept":"application/vnd.github+json"},(opt&&opt.headers)||{})}));
+const inboxLink=ib=>new URL("isi.html",location.href).href.split("#")[0]+"#r="+encodeURIComponent(ib.repo)+"&t="+encodeURIComponent(ib.token);
+function mergeInbox(list){
+  let ch=0;const ids=new Set(list.map(x=>x&&x.id));
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,parseInt(v,10)||0));
+  list.forEach(x=>{
+    if(!x||!EV.includes(x.ev)||!x.id||!x.name)return;
+    const e=S[x.ev];e.dx=e.dx||[];if(e.dx.includes(x.id))return;
+    const cat=String(x.cat||"Lainnya").trim().slice(0,60)||"Lainnya",ts=+x.ts||1;
+    const f={name:String(x.name).trim().slice(0,120),qty:cl(x.qty,1,9999)||1,budget:cl(x.budget,0,1e10),note:String(x.note||"").trim().slice(0,200)};
+    let loc=null;e.items.forEach(i=>goodsOf(i).forEach(g=>{if(g.id===x.id)loc={i,g}}));
+    const target=()=>{let t=e.items.find(i=>String(i.name).toLowerCase()===cat.toLowerCase());if(!t){t={id:uid(),name:cat,cat:cat,plan:0,prio:"Penting",vendor:"",contact:"",due:"",note:"",refs:[],goods:[],by:"p"};e.items.push(t)}t.goods=t.goods||[];return t};
+    if(loc){
+      if(ts>(loc.g.pts||0)){
+        Object.assign(loc.g,f,{pts:ts});
+        if(String(loc.i.name).toLowerCase()!==cat.toLowerCase()){loc.i.goods=loc.i.goods.filter(g=>g.id!==x.id);target().goods.push(loc.g)}
+        ch++;
+      }
+    }else{target().goods.push(Object.assign({id:x.id,done:false,by:"p",pts:ts},f));ch++}
+  });
+  EV.forEach(k=>S[k].items.forEach(i=>{const b=goodsOf(i).length;i.goods=goodsOf(i).filter(g=>!g.pts||ids.has(g.id));ch+=b-i.goods.length}));
+  return ch;
+}
+async function pullInbox(silent){
+  const ib=cfg().inbox;if(!ib||!ib.repo||!ib.token||partner)return;
+  try{
+    const r=await ibGh(ib,"/contents/inbox.json");
+    if(r.status===404){if(!silent)toast("Belum ada kiriman dari pasangan");return}
+    if(!r.ok)throw 0;
+    const j=await r.json(),d=JSON.parse(fromB64(j.content)),n=mergeInbox(Array.isArray(d.entries)?d.entries:[]);
+    setCfg({inbox:Object.assign({},ib,{last:Date.now()})});
+    if(n){save();if(!dlg.open||!silent)render();toast("Ada "+n+" pembaruan dari pasangan")}else if(!silent)toast("Belum ada kiriman baru");
+  }catch(e){if(!silent)toast("Gagal menarik kiriman pasangan")}
+}
+function plinkSheet(){
+  const ib=cfg().inbox||{},link=ib.repo&&ib.token?inboxLink(ib):"";
+  sheet(`<h3>Link untuk pasangan</h3><p class="sub">Pasangan lu isi kebutuhan lewat halaman khusus tanpa bisa melihat saldo atau data tabungan. Isinya disimpan di repo GitHub terpisah, lalu ditarik otomatis ke Rekap barang.</p>${ib.repo?"":`<div class="note">Siapkan dulu: (1) buat repo GitHub <b>privat baru</b>, misal <i>nabung-inbox</i>. (2) Buat fine-grained token yang <b>hanya</b> punya akses ke repo itu dengan izin Contents: Read and write. Jangan pakai token repo data utama.</div>`}<label for="ibr">Repo kiriman (pemilik/nama)</label><input id="ibr" placeholder="username/nabung-inbox" autocapitalize="none" value="${esc(ib.repo||"")}"><label for="ibt">Token (khusus repo kiriman)</label><input id="ibt" type="password" autocomplete="off" value="${esc(ib.token||"")}">${link?`<label for="ibl">Link untuk pasangan</label><input id="ibl" readonly value="${esc(link)}"><p class="sub">Siapa pun yang punya link ini bisa menambah barang ke daftar, tapi tidak bisa membaca data tabungan lu. Kalau link bocor, hapus token itu di GitHub lalu buat link baru.</p>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="ibsave">${ib.repo?"Simpan ulang":"Hubungkan dan buat link"}</button>${link?`<button type="button" class="btn g" data-a="ibcopy">Salin link</button><button type="button" class="btn g" data-a="ibshare">Bagikan</button><button type="button" class="btn g" data-a="ibpull">Tarik sekarang</button><button type="button" class="btn g del wide" data-a="ibdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
+}
+async function ibSave(){
+  const repo=$("ibr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),token=$("ibt").value.trim();
+  if(!IBRE.test(repo)||!token)return toast("Isi repo (pemilik/nama) dan token");
+  if(cfg().repo&&repo.toLowerCase()===String(cfg().repo).toLowerCase())return toast("Pakai repo terpisah dari repo data utama");
+  const ib={repo,token};toast("Memeriksa…");
+  try{
+    const r0=await ibGh(ib,"");if(!r0.ok)return toast("Repo atau token tidak cocok");
+    const r1=await ibGh(ib,"/contents/inbox.json");
+    if(r1.status===404){
+      const w=await ibGh(ib,"/contents/inbox.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"init",content:toB64(JSON.stringify({v:1,entries:[]}))})});
+      if(!w.ok)return toast("Token belum punya izin menulis (Contents: Read and write)");
+    }else if(!r1.ok)return toast("Token tidak bisa membaca repo itu");
+    setCfg({inbox:{repo,token,last:Date.now()}});plinkSheet();toast("Terhubung. Link siap dibagikan");pullInbox(true);
+  }catch(e){toast("Tidak bisa terhubung. Cek koneksi")}
+}
+async function ibCopy(){
+  const t=$("ibl")&&$("ibl").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);toast("Link disalin")}catch(x){$("ibl").select();toast("Tekan lama lalu salin")}
+}
+async function ibShare(){
+  const ib=cfg().inbox;if(!ib)return;const url=inboxLink(ib);
+  try{if(navigator.share){await navigator.share({title:"Kebutuhan kita",text:"Isi kebutuhan dan perkiraan harganya di sini ya:",url});return}}catch(x){if(x&&x.name==="AbortError")return}
+  ibCopy();
+}
 function setForm(){
   const e=S[cur];
   form("Atur "+NM[cur],`<label>Judul acara</label><input name="title" value="${esc(e.title)}"><label>Target budget total (Rp)</label><input name="t" inputmode="numeric" oninput="fm(this)" value="${money(e.target)}"><div class="two"><div><label>Cadangan darurat (%)</label><input name="buf" type="number" min="0" max="50" value="${e.buf}"></div><div><label>Tanggal Hari H</label><input type="date" name="d" value="${e.date}"></div></div>`,f=>{e.title=f.get("title").trim()||NM[cur];e.target=num(f.get("t"));e.buf=Math.min(50,Math.max(0,+f.get("buf")||0));e.date=f.get("d")||""});
@@ -1043,7 +1109,7 @@ document.addEventListener("click",ev=>{
     cur=d.e;draft=null;stEdit=false;if(view==="gabungan")view=prevView&&prevView!=="gabungan"?prevView:"ringkasan";render();return}
   if(d.v){view=d.v;scrollTo(0,0);render();return}
   if(d.f){flt=d.f;render();return}
-  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
+  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),plink:()=>plinkSheet(),ibsave:()=>ibSave(),ibcopy:()=>ibCopy(),ibshare:()=>ibShare(),ibpull:()=>pullInbox(false),ibdisc:()=>{setCfg({inbox:null});plinkSheet();toast("Link diputuskan")},pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
   pstart:()=>{if(!pinCfg()){toast("Buat PIN dulu. PIN dipakai untuk keluar dari mode pasangan.");pinCreate();return}
     sheet(`<h3>Aktifkan mode pasangan?</h3><p class="sub">Yang terlihat hanya kebutuhan dan rekap barang beserta rencana nominalnya. Saldo tabungan, setoran, strategi, belanja, dan pengaturan disembunyikan. Keluar dari mode ini perlu PIN lu.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="pgo">Aktifkan</button></div>`);
     $("pgo").onclick=()=>{try{localStorage.setItem(PARTK,"1")}catch(x){}partner=true;view="kebutuhan";dlg.close();scrollTo(0,0);render();toast("Mode pasangan aktif")}},good:()=>goodForm(d.iid,d.id),gtog:()=>{const i=itemOf(e,d.iid),g=i&&goodsOf(i).find(x=>x.id===d.id);if(!g)return;g.done=!g.done;save();render()},gsync:()=>{const i=itemOf(e,d.iid);if(!i)return;i.plan=goodsOf(i).reduce((t,g)=>t+gTot(g),0);save();render();toast("Rencana diperbarui")},rekapshare:()=>rekapShare(),gopen:()=>{dlg.close();view="rekap";scrollTo(0,0);render()},set:setForm,
@@ -1081,14 +1147,14 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{}));
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();if(!$("lock").classList.contains("on"))touchUnl();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!partner&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();if(!$("lock").classList.contains("on"))touchUnl();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!partner&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}pullInbox(true);if(!dlg.open)render()});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(viewsNow().some(v=>v[0]===h)){view=h;history.replaceState(null,"",location.pathname+location.search);render()}});
 applyTheme();
 buildLock();
 $("dlg").addEventListener("click",ev=>{const r=$("dlg").getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)$("dlg").close()});if(pinCfg()&&!recentUnlock()&&!partner)lockNow();else document.documentElement.classList.remove("locked");
 {const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
 if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
-render();
+render();pullInbox(true);setInterval(()=>{if(!document.hidden)pullInbox(true)},120000);
 </script>
 </body>
 </html>
