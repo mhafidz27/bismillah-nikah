@@ -140,6 +140,8 @@ input,select{width:100%;font-size:15px;color:var(--ink);background:var(--bg);bor
 .fl button{min-height:36px;padding:0 15px;font-weight:500;-webkit-tap-highlight-color:transparent}
 .fl select{min-height:36px}
 .rw:active{background:var(--tint)}
+.rwx{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.rwx .rw{flex:1;min-width:0;width:auto;border-bottom:0}
+.xdel{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--warn);display:grid;place-items:center;cursor:pointer;padding:0}.xdel:active{background:var(--tint)}.xdel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 input,select{min-height:46px}
 nav{border-radius:30px;padding:6px;gap:2px}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:24px;font-size:11.5px;font-weight:600;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
@@ -422,8 +424,8 @@ function vRingkasan(e,c){
   e.items.filter(i=>status(e,i)==="lebih").forEach(i=>al.push(alr("w",esc(i.name)+" melebihi rencana","Lebih "+rp(spentOf(e,i.id)-i.plan))));
   e.items.filter(i=>i.due&&status(e,i)!=="lunas").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4).forEach(i=>{const n=dd(i.due);al.push(alr(n<=7?"w":"i",esc(i.name),`${dueLabel(i.due)} · sisa ${rp(Math.max(i.plan-spentOf(e,i.id),0))}`))});
   if(al.length)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al.join("")}</section>`;
-  const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
-  h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<div class="rw" style="cursor:default"><span class="ico ${a.a>0?"ci":"co"}">${a.a>0?"+":"−"}</span><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></div>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
+  const act=e.buys.map(b=>({d:b.date,t:(b.type==="Beli"?"Beli ":b.type+" ")+b.name,a:-b.amt})).concat(e.log.map(l=>({d:l.date,t:"Setoran"+(l.note?" · "+l.note:""),a:l.amt,id:l.id}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
+  h+=`<section class="sec"><div class="sh"><h2>Aktivitas terbaru</h2></div>`+(act.length?act.map(a=>`<${a.id?'button type="button" data-a="save" data-id="'+a.id+'"':'div style="cursor:default"'} class="rw"><span class="ico ${a.a>0?"ci":"co"}">${a.a>0?"+":"−"}</span><div class="m"><div class="t">${esc(a.t)}</div><div class="s">${fd(a.d)}</div></div><div class="v ${a.a>0?"pos":""}">${a.a>0?"+":"-"}${rp(Math.abs(a.a))}</div></${a.id?"button":"div"}>`).join(""):'<div class="empty">Belum ada aktivitas.</div>')+"</section>";
   return h;
 }
 function row(e,i){
@@ -470,7 +472,7 @@ function vTabungan(e,c){
     const k=l.date.slice(0,7);
     if(k!==mk){mk=k;h+=`<div class="gh"><span>${MONF[+k.slice(5)-1]} ${k.slice(0,4)}</span><span>${rp(sum(L.filter(x=>x.date.slice(0,7)===k),"amt"))}</span></div>`}
     const meta=[l.part&&l.part!=="Bebas"?l.part:"",l.note?esc(l.note):""].filter(Boolean).join(" · ");
-    h+=`<button class="rw" data-a="save" data-id="${l.id}"><span class="ico ci">+</span><div class="m"><div class="t">${fd(l.date)}</div>${meta?`<div class="s">${meta}</div>`:""}</div><div class="v pos">+${rp(l.amt)}</div></button>`;
+    h+=`<div class="rwx"><button class="rw" data-a="save" data-id="${l.id}"><span class="ico ci">+</span><div class="m"><div class="t">${fd(l.date)}</div>${meta?`<div class="s">${meta}</div>`:""}</div><div class="v pos">+${rp(l.amt)}</div></button><button type="button" class="xdel" data-a="delsave" data-id="${l.id}" aria-label="Hapus setoran"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>`;
   });
   if(!L.length)h+='<div class="empty">Belum ada setoran.</div>';
   if(L.length>12)h+=`<button class="btn g wide" style="margin-top:12px" data-a="morelog">${logAll?"Tampilkan lebih sedikit":"Lihat semua ("+L.length+")"}</button>`;
@@ -923,6 +925,12 @@ function saveForm(id,part,pa){
     e.log=id?e.log.map(x=>x.id===id?o:x):e.log.concat(o);
   },id?()=>{e.log=e.log.filter(x=>x.id!==id)}:null);
 }
+function delSave(id){
+  const e=S[cur],l=e.log.find(x=>x.id===id);if(!l)return;
+  sheet(`<h3>Hapus setoran ini?</h3><p class="sub">${fd(l.date)}${l.part&&l.part!=="Bebas"?" · "+esc(l.part):""}${l.note?" · "+esc(l.note):""}</p><div style="font-size:26px;font-weight:700;margin:4px 0 10px">${rp(l.amt)}</div><p class="sub">Total tabungan akan berkurang ${rp(l.amt)}. Kalau cuma salah nominal, lebih baik pakai Ubah supaya tanggalnya tetap.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn g" id="dsE">Ubah</button><button type="button" class="btn del" id="dsY" style="margin-right:0">Hapus</button></div>`);
+  $("dsE").onclick=()=>saveForm(id);
+  $("dsY").onclick=()=>{e.log=e.log.filter(x=>x.id!==id);save();dlg.close();render();toast("Setoran dihapus")};
+}
 function setForm(){
   const e=S[cur];
   form("Atur "+NM[cur],`<label>Judul acara</label><input name="title" value="${esc(e.title)}"><label>Target budget total (Rp)</label><input name="t" inputmode="numeric" oninput="fm(this)" value="${money(e.target)}"><div class="two"><div><label>Cadangan darurat (%)</label><input name="buf" type="number" min="0" max="50" value="${e.buf}"></div><div><label>Tanggal Hari H</label><input type="date" name="d" value="${e.date}"></div></div>`,f=>{e.title=f.get("title").trim()||NM[cur];e.target=num(f.get("t"));e.buf=Math.min(50,Math.max(0,+f.get("buf")||0));e.date=f.get("d")||""});
@@ -936,7 +944,7 @@ document.addEventListener("click",ev=>{
     cur=d.e;draft=null;stEdit=false;if(view==="gabungan")view=prevView&&prevView!=="gabungan"?prevView:"ringkasan";render();return}
   if(d.v){view=d.v;scrollTo(0,0);render();return}
   if(d.f){flt=d.f;render();return}
-  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),set:setForm,
+  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),set:setForm,
   preset:()=>{if($("sl"))readDraft();const p=d.p.split(",").map(Number);draft={d:p[0],w:p[1],m:p[2],lead:draft?draft.lead:0};render()},
   stedit:()=>{stEdit=true;draft=null;render()},
   rmset:()=>rmForm(e),ics:()=>ics(e),
