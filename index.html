@@ -693,6 +693,10 @@ function contactBtns(e,i){
 }
 const PINK="tabungan-nikah-pin",PINF="tabungan-nikah-pinfail";
 let hiddenAt=0;
+const UNL="tabungan-nikah-unlocked";
+const touchUnl=()=>{try{sessionStorage.setItem(UNL,String(Date.now()))}catch(e){}};
+const recentUnlock=()=>{const p=pinCfg();if(!p)return true;let t=0;try{t=+sessionStorage.getItem(UNL)||0}catch(e){}return t>0&&Date.now()-t<Math.max((p.auto!=null?p.auto:60)*1000,30000)};
+addEventListener("pagehide",()=>{if(!$("lock").classList.contains("on"))touchUnl()});
 const lk={mode:null,len:6,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,cb:null,busy:false,tm:null};
 const pinCfg=()=>{try{return JSON.parse(localStorage.getItem(PINK))||null}catch(e){return null}};
 const pinFail=()=>{try{return JSON.parse(localStorage.getItem(PINF))||{}}catch(e){return{}}};
@@ -710,7 +714,7 @@ function padDraw(){
   const f=$("lkF");f.hidden=!lk.foot;if(lk.foot){f.textContent=lk.foot[0];f.onclick=lk.foot[1]}
 }
 function padShow(o){clearInterval(lk.tm);Object.assign(lk,{mode:null,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,busy:false},o);$("lock").classList.add("on");padDraw()}
-function padClose(){clearInterval(lk.tm);$("lock").classList.remove("on");document.documentElement.classList.remove("locked");lk.buf="";render()}
+function padClose(){touchUnl();clearInterval(lk.tm);$("lock").classList.remove("on");document.documentElement.classList.remove("locked");lk.buf="";render()}
 function padErr(msg){
   lk.buf="";lk.warn=true;lk.sub=msg;padDraw();
   const d=$("lkD");d.classList.remove("err");void d.offsetWidth;d.classList.add("err");
@@ -738,6 +742,7 @@ async function unlockCb(pin){
 }
 function lockNow(){
   const p=pinCfg();if(!p)return;
+  try{sessionStorage.removeItem(UNL)}catch(e){}
   if(dlg.open)dlg.close();
   document.documentElement.classList.add("locked");
   padShow({mode:"unlock",len:p.len,title:"Bismillah Nikah",sub:"Masukkan PIN untuk membuka.",foot:["Lupa PIN?",resetSheet],cb:unlockCb});
@@ -979,11 +984,11 @@ if("serviceWorker" in navigator){
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{}));
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();if(!$("lock").classList.contains("on"))touchUnl();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}if(!dlg.open)render()});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)){view=h;history.replaceState(null,"",location.pathname+location.search);render()}});
 applyTheme();
 buildLock();
-$("dlg").addEventListener("click",ev=>{const r=$("dlg").getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)$("dlg").close()});if(pinCfg())lockNow();else document.documentElement.classList.remove("locked");
+$("dlg").addEventListener("click",ev=>{const r=$("dlg").getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)$("dlg").close()});if(pinCfg()&&!recentUnlock())lockNow();else document.documentElement.classList.remove("locked");
 {const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
 if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}
 render();
