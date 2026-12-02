@@ -330,7 +330,7 @@ html.locked .fab{visibility:hidden}
 .tag.l{background:var(--acc);color:var(--surf)}
 nav a.nl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;font-size:11px;font-weight:600;color:rgba(255,255,255,.72);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}nav a.nl:active{transform:scale(.95)}
 /* ---- rapih: nav, tombol, hero ---- */
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:2px;padding:6px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:2px;padding:6px}
 nav>button,nav>a.nl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;height:58px;margin:0;padding:0;border:0;border-radius:24px;background:none;font:600 11px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:rgba(255,255,255,.72);text-decoration:none;text-align:center;white-space:nowrap}
 nav>[aria-current=page]{color:#fff;font-weight:700}
 nav .nic{width:56px;height:30px;flex:none}
@@ -352,6 +352,7 @@ nav .nic .ni{width:22px;height:22px}
 .rr .btn{flex:none;min-width:92px}
 .rh{margin-bottom:4px}
 .bk{gap:14px}.bk span{min-width:0}.bk .btn{flex:none;white-space:nowrap}
+a.ic{text-decoration:none;color:#f1eee4}.tb .ic{width:38px;height:38px}.tbr{gap:6px}.sw button{padding:0 6px;font-size:13px}
 </style>
 <script>try{if(localStorage.getItem("tabungan-nikah-pin"))document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
@@ -423,7 +424,7 @@ function dueLabel(d){const n=dd(d);return n<0?`Terlambat ${-n} hari`:n===0?"Jatu
 const KW='<svg class="kw" aria-hidden="true"><defs><pattern id="kw" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d8b25c" stroke-width="1"><ellipse cx="22" cy="11" rx="6.5" ry="11"/><ellipse cx="22" cy="33" rx="6.5" ry="11"/><ellipse cx="11" cy="22" rx="11" ry="6.5"/><ellipse cx="33" cy="22" rx="11" ry="6.5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#kw)"/></svg>';
 const R=n=>'<span class="cu">Rp</span>'+(privat?MASK:Math.round(n||0).toLocaleString("id-ID"));
 const switchHtml=()=>`<div class="sw" role="tablist">${EV.map(k=>`<button role="tab" data-e="${k}" aria-selected="${view!=="gabungan"&&k===cur}">${NM[k]}${!partner&&(view==="gabungan"||k!==cur)&&remList(S[k]).some(r=>r.urgent)?'<b class="pip2"></b>':""}</button>`).join("")}${partner?"":`<button role="tab" data-e="semua" aria-selected="${view==="gabungan"}">Semua</button>`}</div>`;
-const topBar=()=>`<div class="tb">${switchHtml()}<div class="tbr">${partner?`<button class="ic" data-a="pexit" aria-label="Keluar mode pasangan"><i class="ni ni-lock" aria-hidden="true"></i></button>`:`<button class="ic" data-a="privat" aria-pressed="${privat}" aria-label="Mode privat"><i class="ni ni-${privat?"mata-off":"mata"}" aria-hidden="true"></i></button><button class="ic" data-a="pref" aria-label="Pengaturan"><i class="ni ni-pengaturan" aria-hidden="true"></i></button>`}</div></div>`;
+const topBar=()=>`<div class="tb">${switchHtml()}<div class="tbr">${partner?`<button class="ic" data-a="pexit" aria-label="Keluar mode pasangan"><i class="ni ni-lock" aria-hidden="true"></i></button>`:`<a class="ic" href="planner.html" aria-label="Wedding Planner" title="Wedding Planner"><i class="ni ni-planner" aria-hidden="true"></i></a><button class="ic" data-a="privat" aria-pressed="${privat}" aria-label="Mode privat"><i class="ni ni-${privat?"mata-off":"mata"}" aria-hidden="true"></i></button><button class="ic" data-a="pref" aria-label="Pengaturan"><i class="ni ni-pengaturan" aria-hidden="true"></i></button>`}</div></div>`;
 function allCalc(){
   const rows=EV.map(k=>({k,e:S[k],c:calc(S[k])})),t=f=>rows.reduce((x,r)=>x+f(r),0),saved=t(r=>r.c.saved),base=t(r=>r.c.base);
   return{rows,saved,base,spent:t(r=>r.c.spent),plan:t(r=>r.c.plan),gap:t(r=>r.c.gap),pct:base?Math.min(100,saved/base*100):0};
@@ -962,7 +963,7 @@ function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan"&&view!=="gabungan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
   $("nv").style.gridTemplateColumns=partner?"repeat("+PV.length+",1fr)":"";
-  $("nv").innerHTML=navNow().map(v=>`<button data-v="${v[0]}"${v[0]===tabOf(view)?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]==="rekap"?"belanja":v[0]}" aria-hidden="true"></i>${v[0]==="tabungan"&&!partner&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("")+(partner?"":`<a href="planner.html" class="nl"><span class="nic"><i class="ni ni-planner" aria-hidden="true"></i></span><span>Planner</span></a>`);
+  $("nv").innerHTML=navNow().map(v=>`<button data-v="${v[0]}"${v[0]===tabOf(view)?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]==="rekap"?"belanja":v[0]}" aria-hidden="true"></i>${v[0]==="tabungan"&&!partner&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
   view==="gabungan"?heroAll():hero(e,c);$("v").classList.toggle("anim",lastKey!==view+cur);lastKey=view+cur;$("fab").hidden=view==="pengaturan"||view==="gabungan"||view==="rekap";$("v").innerHTML=pageSeg(view)+{ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi,pengaturan:vPengaturan,gabungan:vGabungan,rekap:vRekap}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
