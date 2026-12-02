@@ -133,11 +133,11 @@ function render(){
   const L=list.filter(x=>x.ev===ev),tot=L.reduce((t,x)=>t+(x.qty||1)*(x.budget||0),0),g={};
   L.forEach(x=>(g[x.cat||"Lainnya"]=g[x.cat||"Lainnya"]||[]).push(x));
   let h=(busy?`<div class="st">Menyimpan…</div>`:err?`<div class="st e">${esc(err)}<button onclick="refresh()">Coba lagi</button></div>`:"")
-   +`<header class="hero"><div class="in"><h1>Kebutuhan Kami</h1><p>Tulis barang yang mau dibeli beserta perkiraan harganya. Otomatis masuk ke daftar rekap.</p>`
+   +`<header class="hero"><div class="in"><h1>Kebutuhan Kami</h1><p>Tulis barang dan perkiraan harganya.</p>`
    +`<div class="tabs" role="tablist">${EV.map(k=>`<button role="tab" aria-selected="${k===ev}" onclick="ev='${k}';render()">${NM[k]}</button>`).join("")}</div>`
    +`<div class="tot">Total perkiraan ${NM[ev]}<b>${rp(tot)}</b>${L.length} barang</div></div></header><main class="wrap">`;
   if(!loaded&&!err)h+=`<div class="empty">Memuat…</div>`;
-  else if(!L.length)h+=`<div class="card"><div class="empty"><b>Belum ada barang</b>Tap tombol di bawah untuk mulai menulis. Contoh: Skincare set, Mukena, Sepatu.</div></div>`;
+  else if(!L.length)h+=`<div class="card"><div class="empty"><b>Belum ada barang</b>Tap tombol di bawah untuk menambah barang.</div></div>`;
   Object.keys(g).forEach(k=>{
     const sum=g[k].reduce((t,x)=>t+(x.qty||1)*(x.budget||0),0);
     h+=`<section class="card"><div class="gh"><h2>${esc(k)}</h2><span>${rp(sum)}</span></div>`
