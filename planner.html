@@ -392,7 +392,7 @@ function load(){
 }
 const hadKey=(()=>{try{return localStorage.getItem(KEY)!==null}catch(e){return true}})();
 let P=load(),RO=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){toast("Gagal menyimpan. Penyimpanan perangkat mungkin penuh")}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){toast("Gagal menyimpan, penyimpanan penuh")}};
 if(!hadKey&&P.ss.length)save();
 
 /* ---- denah, rundown, ekspor, editor ---- */
@@ -415,7 +415,8 @@ function wpRoomsSvg(s,sw,sfx,lab){
   return o;
 }
 const wpSize=s=>{const R=RS(s);return R.length>1?R.map(a=>a.name+" "+Math.round(a.w*100)/100+"×"+Math.round(a.h*100)/100).join(" · ")+" m":s.w+" × "+s.h+" m"};
-const wpInfo=s=>(RS(s).length>1?s.rooms.length+" ruang":s.w+" × "+s.h+" m")+" · "+s.items.length+" elemen";
+const wpDim=s=>RS(s).length>1?s.rooms.length+" ruang":s.w+" × "+s.h+" m";
+const wpInfo=s=>wpDim(s)+" · "+s.items.length+" elemen";
 function wpItemSvg(it,rot,sfx){
   const t=WT[it.t]||WT.teks,w=it.w*WU,h=it.h*WU;let b=`<rect x="-6" y="-6" width="${w+12}" height="${h+12}" fill="transparent"/>`;
   if(t.sh==="c"){const r=w/2,n=it.seats||0;for(let i=0;i<n;i++){const a=i/n*2*Math.PI;b+=`<circle cx="${r+Math.cos(a)*(r+8)}" cy="${r+Math.sin(a)*(r+8)}" r="5" fill="#9a8b6d"/>`}b+=`<circle cx="${r}" cy="${r}" r="${r}" fill="${t.c}" stroke="#7a6a4f" stroke-width="1.5"/>`}
@@ -458,7 +459,7 @@ function wpCompare(s){
 }
 function wpVarNew(){
   const s=wpCur();if(!s)return;const vs=wpVars(s),cv=vs.find(v=>v.id===s.vid)||{name:""};
-  form("Denah alternatif",`<label>Nama</label><input name="name" required maxlength="30" value="${esc(wpNextName(vs))}"><label>Mulai dari</label><select name="src"><option value="copy">Salinan ${esc(cv.name)}</option><option value="blank">Kosong</option></select><p class="sub">Alternatif disimpan di acara yang sama. Pindah antar denah lewat tombol di atas, atau pakai Bandingkan untuk melihatnya berdampingan.</p>`,f=>{
+  form("Denah alternatif",`<label>Nama</label><input name="name" required maxlength="30" value="${esc(wpNextName(vs))}"><label>Mulai dari</label><select name="src"><option value="copy">Salinan ${esc(cv.name)}</option><option value="blank">Kosong</option></select>`,f=>{
     const name=f.get("name").trim().slice(0,30);if(!name)return false;
     const nv={id:uid(),name};nv.items=f.get("src")==="blank"?[]:JSON.parse(JSON.stringify(s.items)).map(it=>Object.assign(it,{id:uid()}));
     vs.push(nv);wpSwitch(s,nv.id);wpCmp=false;
@@ -466,7 +467,7 @@ function wpVarNew(){
 }
 function wpVarEdit(){
   const s=wpCur();if(!s)return;const vs=wpVars(s),v=vs.find(x=>x.id===s.vid);
-  form("Denah "+esc(v.name),`<label>Nama</label><input name="name" required maxlength="30" value="${esc(v.name)}">${vs.length>1?'<p class="sub">Hapus hanya menghapus denah ini. Denah alternatif lain tetap aman.</p>':""}`,f=>{const n=f.get("name").trim().slice(0,30);if(!n)return false;v.name=n},vs.length>1?()=>{const rest=vs.filter(x=>x.id!==v.id);wpSwitch(s,rest[0].id);s.vs=s.vs.filter(x=>x.id!==v.id);wpCmp=false}:null);
+  form("Denah "+esc(v.name),`<label>Nama</label><input name="name" required maxlength="30" value="${esc(v.name)}">${vs.length>1?'<p class="sub">Hanya denah ini yang dihapus.</p>':""}`,f=>{const n=f.get("name").trim().slice(0,30);if(!n)return false;v.name=n},vs.length>1?()=>{const rest=vs.filter(x=>x.id!==v.id);wpSwitch(s,rest[0].id);s.vs=s.vs.filter(x=>x.id!==v.id);wpCmp=false}:null);
 }
 /* ---- Ekspor denah dan rundown (gambar / PDF) ---- */
 const slug=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"acara";
@@ -558,13 +559,13 @@ let EXP=null;
 function wpExpSheet(kind){
   const s=wpCur();if(!s)return;const vs=wpVars(s);
   let h=`<h3>Ekspor ${kind==="denah"?"denah":"rundown"}</h3><p class="sub">${esc(s.name)}${s.date?" · "+fd(s.date):""}</p>`;
-  if(kind==="denah"&&vs.length>1)h+=`<label for="exv">Denah</label><select id="exv">${vs.map(v=>`<option value="${v.id}"${v.id===s.vid?" selected":""}>${esc(v.name)}</option>`).join("")}<option value="*">Semua alternatif (PDF, satu halaman tiap denah)</option></select>`;
+  if(kind==="denah"&&vs.length>1)h+=`<label for="exv">Denah</label><select id="exv">${vs.map(v=>`<option value="${v.id}"${v.id===s.vid?" selected":""}>${esc(v.name)}</option>`).join("")}<option value="*">Semua denah (PDF)</option></select>`;
   h+=`<label for="exf">Format</label><select id="exf"><option value="pdf">PDF</option><option value="png">Gambar (PNG)</option></select><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" data-a="expgo" data-k="${kind}" id="exgo">Buat file</button></div>`;
   sheet(h);
 }
 async function expGo(kind){
   const s=wpCur();if(!s)return;const f=$("exf").value,vid=$("exv")?$("exv").value:s.vid;
-  if(vid==="*"&&f==="png")return toast("Semua alternatif hanya tersedia sebagai PDF");
+  if(vid==="*"&&f==="png")return toast("Semua denah hanya bisa diekspor sebagai PDF");
   const gb=$("exgo");if(gb){gb.disabled=true;gb.textContent="Menyiapkan…"}
   try{
     const base=slug(s.name);let blob,name,prev;
@@ -584,13 +585,13 @@ async function expGo(kind){
     if(!blob)throw new Error("blob");
     EXP={blob,name};
     sheet(`<h3>File siap</h3><img alt="Pratinjau" src="${thumbUrl(prev,700)}" style="width:100%;max-height:44vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff"><p class="sub" style="margin:10px 0 0">${esc(name)} · ${Math.max(1,Math.round(blob.size/1024))} KB</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button><button type="button" class="btn g" data-a="expdl">Simpan</button><button type="button" class="btn" data-a="expshare">Bagikan</button></div>`);
-  }catch(e){const g=$("exgo");if(g){g.disabled=false;g.textContent="Buat file"}toast("Gagal membuat file. Coba lagi")}
+  }catch(e){const g=$("exgo");if(g){g.disabled=false;g.textContent="Buat file"}toast("Gagal membuat file")}
 }
 function expDl(){if(!EXP)return;const u=URL.createObjectURL(EXP.blob),a=document.createElement("a");a.href=u;a.download=EXP.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function expShare(){
   if(!EXP)return;const fl=new File([EXP.blob],EXP.name,{type:EXP.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:EXP.name});return}}catch(x){if(x&&x.name==="AbortError")return}
-  expDl();toast("Perangkat ini tidak bisa bagikan file langsung, jadi file disimpan");
+  expDl();toast("File disimpan ke perangkat");
 }
 
 /* ---- Editor denah layar penuh ---- */
@@ -647,14 +648,14 @@ function edRoomOv(s,k,rot){
 function edBarRm(s){
   const sel=s.rooms.find(a=>a.id===ed.rsel),bot=ed.el.querySelector("#wpebot"),A=[["rm_add","plus","Tambah ruang"]];
   if(sel){A.push(["rm_edit","edit","Ubah"]);A.push(["rm_del","trash","Hapus"])}
-  let h='<div class="wpe-ctx">'+(sel?`<div class="wpe-sel"><b>${esc(sel.name)}</b><span>${r2(sel.w)} × ${r2(sel.h)} m · ${s.rooms.length} ruang</span></div>`:`<div class="wpe-hint"><b>Mode ruang · ${s.rooms.length} ruang</b><span>Ketuk ruang untuk memilih. Seret untuk geser (elemen di dalamnya ikut), tarik sudut untuk ubah ukuran. Gabung beberapa persegi jadi bentuk L atau lainnya.</span></div>`)
+  let h='<div class="wpe-ctx">'+(sel?`<div class="wpe-sel"><b>${esc(sel.name)}</b><span>${r2(sel.w)} × ${r2(sel.h)} m · ${s.rooms.length} ruang</span></div>`:`<div class="wpe-hint"><b>Ruang · ${s.rooms.length}</b><span>Ketuk ruang untuk memilih</span></div>`)
    +`<div class="wpe-act" style="grid-template-columns:repeat(${A.length},1fr)">`+A.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="rm_del"?' class="del"':""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div></div>";
   bot.innerHTML=h;
   ed.el.querySelector('[data-k="undo"]').disabled=!ed.undo.length;ed.el.querySelector('[data-k="redo"]').disabled=!ed.redo.length;
   ed.el.querySelector('[data-k="multi"]').setAttribute("aria-pressed","false");
   const rb=ed.el.querySelector('[data-k="rooms"]');if(rb)rb.setAttribute("aria-pressed","true");
   ed.el.querySelector('[data-k="snap"]').textContent="Snap "+WSL[wpSnap];
-  ed.el.querySelector(".ttl b").textContent=s.name;ed.el.querySelector(".ttl span").textContent=wpInfo(s);
+  ed.el.querySelector(".ttl b").textContent=s.name;ed.el.querySelector(".ttl span").textContent=wpDim(s);
 }
 function edRmDone(refit){
   const s=edS();if(!s)return;const sh=wpFit(s),v=ed.v,a=sh[0]*WU*v.k,b=sh[1]*WU*v.k;
@@ -662,11 +663,11 @@ function edRmDone(refit){
   if(refit)edFit();save();edDraw();edBar();
 }
 function edRoomsToggle(){
-  ed.rm=!ed.rm;ed.multi=false;ed.mq=null;edSet([]);if(!ed.rm)ed.rsel="";edDraw();edBar();edToast(ed.rm?"Mode ruang aktif":"Mode ruang mati");
+  ed.rm=!ed.rm;ed.multi=false;ed.mq=null;edSet([]);if(!ed.rm)ed.rsel="";edDraw();edBar();
 }
 function edRmAdd(){
   const s=edS();if(!s)return;const ref=s.rooms.find(a=>a.id===ed.rsel)||s.rooms[s.rooms.length-1];
-  form("Tambah ruang",`<label>Nama</label><input name="name" required maxlength="30" value="${esc("Ruang "+(s.rooms.length+1))}"><div class="two"><div><label>Lebar (m)</label><input name="w" inputmode="decimal" value="${r2(ref.w)}"></div><div><label>Panjang (m)</label><input name="h" inputmode="decimal" value="${r2(ref.h)}"></div></div><label>Posisi</label><select name="pos"><option value="r">Di kanan ${esc(ref.name)}</option><option value="b">Di bawah ${esc(ref.name)}</option><option value="l">Di kiri ${esc(ref.name)}</option><option value="t">Di atas ${esc(ref.name)}</option></select><p class="sub">Ruang baru menempel di sisi ruang acuan, rata di sisi kiri atau atasnya. Setelah itu geser atau tarik sudutnya untuk menyesuaikan.</p>`,f=>{
+  form("Tambah ruang",`<label>Nama</label><input name="name" required maxlength="30" value="${esc("Ruang "+(s.rooms.length+1))}"><div class="two"><div><label>Lebar (m)</label><input name="w" inputmode="decimal" value="${r2(ref.w)}"></div><div><label>Panjang (m)</label><input name="h" inputmode="decimal" value="${r2(ref.h)}"></div></div><label>Posisi</label><select name="pos"><option value="r">Di kanan ${esc(ref.name)}</option><option value="b">Di bawah ${esc(ref.name)}</option><option value="l">Di kiri ${esc(ref.name)}</option><option value="t">Di atas ${esc(ref.name)}</option></select>`,f=>{
     const name=f.get("name").trim().slice(0,30);if(!name)return false;
     const w=Math.min(100,Math.max(1,dec(f.get("w"))||ref.w)),h=Math.min(100,Math.max(1,dec(f.get("h"))||ref.h)),pos=f.get("pos");
     const a={id:uid(),name,w:r2(w),h:r2(h),x:ref.x,y:ref.y};
@@ -699,7 +700,7 @@ function edBar(){
     if(s.items.filter(x=>x.t===it.t).length>1)A.push(["same","multi","Sejenis"]);A.push(["del","trash","Hapus"]);
     h+=`<div class="wpe-sel"><b>${esc(it.label||T.n)}</b><span>${T.n} · ${r2(it.w)} × ${r2(it.h)} m</span></div><div class="wpe-act" style="grid-template-columns:repeat(${A.length},1fr)">`+A.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&T.sh==="c"?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
   }
-  else h+=ed.multi?`<div class="wpe-hint"><b>Mode pilih banyak</b><span>Ketuk elemen atau seret di area kosong untuk memilih.</span><button type="button" class="btn g s" data-k="selall" style="align-self:center">Pilih semua</button></div>`:`<div class="wpe-hint"><b>Tambah elemen dari daftar di bawah</b><span>Geser kanvas dengan satu jari, cubit untuk zoom. Ketuk elemen untuk mengedit, atau pakai ikon kotak di atas untuk memilih banyak sekaligus. Ikon bentuk-L di atas untuk menambah atau mengubah ruang.</span></div>`;
+  else h+=ed.multi?`<div class="wpe-hint"><b>Pilih banyak</b><span>Ketuk elemen atau seret area kosong</span><button type="button" class="btn g s" data-k="selall" style="align-self:center">Pilih semua</button></div>`:`<div class="wpe-hint"><b>Ketuk elemen untuk mengedit</b><span>Tambah dari daftar di bawah</span></div>`;
   h+=`</div><div class="wpe-pal">${Object.keys(WT).map(k=>`<button type="button" data-k="add" data-t="${k}"><i style="background:${WT[k].c}"></i>${WT[k].n}</button>`).join("")}</div>`;
   bot.innerHTML=h;const p2=bot.querySelector(".wpe-pal");if(p2)p2.scrollLeft=sl;
   ed.el.querySelector('[data-k="undo"]').disabled=!ed.undo.length;ed.el.querySelector('[data-k="redo"]').disabled=!ed.redo.length;
@@ -707,7 +708,7 @@ function edBar(){
   const rb=ed.el.querySelector('[data-k="rooms"]');if(rb)rb.setAttribute("aria-pressed","false");
   ed.el.querySelector('[data-k="snap"]').textContent="Snap "+WSL[wpSnap];
   const vs=wpVars(s),vn=vs.length>1?(vs.find(v=>v.id===s.vid)||{}).name:"";
-  ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=wpInfo(s);
+  ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=wpDim(s);
 }
 function edFit(){
   const c=ed.cv.getBoundingClientRect(),s=edS();if(!s||!c.width)return;
@@ -784,7 +785,7 @@ function edAlign(m){
   save();edDraw();edBar();edToast("Elemen diratakan",true);
 }
 function edDist(ax){
-  const s=edS(),L=edItems();if(!s)return;if(L.length<3){edToast("Pilih minimal 3 elemen untuk disebar");return}
+  const s=edS(),L=edItems();if(!s)return;if(L.length<3){edToast("Pilih minimal 3 elemen");return}
   edPush();const H=ax==="h",P=H?"x":"y",Z=H?"w":"h",A=L.slice().sort((a,b)=>(a[P]+a[Z]/2)-(b[P]+b[Z]/2));
   const lo=A[0][P],hi=A[A.length-1][P]+A[A.length-1][Z],tot=A.reduce((t,a)=>t+a[Z],0),gap=(hi-lo-tot)/(A.length-1);let c=lo;
   A.forEach(a=>{a[P]=r2(c);c+=a[Z]+gap;edClamp(s,a)});
@@ -795,7 +796,7 @@ function edGrid(){
   const tol=Math.max(.4,Math.min(...L.map(a=>a.h))/2),rows=[];
   L.slice().sort((a,b)=>a.y-b.y||a.x-b.x).forEach(a=>{const r=rows.find(r=>Math.abs(r.y-a.y)<=tol);if(r)r.n++;else rows.push({y:a.y,n:1})});
   const rowOf=a=>rows.findIndex(r=>Math.abs(r.y-a.y)<=tol),def=Math.max(1,Math.max(...rows.map(r=>r.n)));
-  form("Susun grid",`<div class="two"><div><label>Jumlah kolom</label><input name="cols" type="number" min="1" max="30" inputmode="numeric" value="${def}"></div><div><label>Jarak antar elemen (m)</label><input name="gap" inputmode="decimal" value="0.8"></div></div><p class="sub">Disusun dari atas ke bawah, kiri ke kanan, mulai dari pojok kiri-atas pilihan.</p>`,f=>{
+  form("Susun grid",`<div class="two"><div><label>Jumlah kolom</label><input name="cols" type="number" min="1" max="30" inputmode="numeric" value="${def}"></div><div><label>Jarak antar elemen (m)</label><input name="gap" inputmode="decimal" value="0.8"></div></div>`,f=>{
     const cols=Math.min(30,Math.max(1,parseInt(f.get("cols"),10)||def)),gap=Math.max(0,dec(f.get("gap"))),bb=edBB(L);
     const A=L.slice().sort((a,b)=>rowOf(a)-rowOf(b)||a.x-b.x),cw=Math.max(...A.map(a=>a.w))+gap,ch=Math.max(...A.map(a=>a.h))+gap;
     const tw=cols*cw-gap,th=Math.ceil(A.length/cols)*ch-gap,ox=Math.max(0,Math.min(bb.x0,s.w-tw)),oy=Math.max(0,Math.min(bb.y0,s.h-th));
@@ -952,7 +953,7 @@ function edClick(ev){
    pen:()=>{ed.tool=ed.tool==="pen"?"":"pen";edBar()},erase:()=>{ed.tool=ed.tool==="erase"?"":"erase";edBar()},color:()=>{dCol=(dCol+1)%DCOL.length;ed.tool="pen";edBar()},size:()=>{dSz=(dSz+1)%DSZ.length;ed.tool="pen";edBar()},dclear:edDClear,north:()=>{ed.v.rot=0;edFit();edDraw()},zin:()=>{const m=edMid();edZoom(1.35,m[0],m[1])},zout:()=>{const m=edMid();edZoom(1/1.35,m[0],m[1])},
    fit:()=>{edFit();edDraw()},vrot:()=>{ed.v.rot=ed.ro?((Math.round(ed.v.rot/90)+1)*90)%360:(ed.v.rot?0:90);edFit();edDraw()},snap:()=>{wpSnap=WSN[(WSN.indexOf(wpSnap)+1)%WSN.length];try{localStorage.setItem(WEK,String(wpSnap))}catch(x){}edBar()},
    add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,dup:edDup,front:edFront,del:edDel,
-   multi:()=>{ed.rm=false;ed.rsel="";ed.multi=!ed.multi;edDraw();edBar();edToast(ed.multi?"Mode pilih banyak aktif":"Mode pilih banyak mati")},
+   multi:()=>{ed.rm=false;ed.rsel="";ed.multi=!ed.multi;edDraw();edBar()},
    same:edSame,selall:()=>{const s=edS();if(s){edSet(s.items.map(x=>x.id));edDraw();edBar()}},
    al_l:()=>edAlign("l"),al_c:()=>edAlign("c"),al_r:()=>edAlign("r"),al_t:()=>edAlign("t"),al_m:()=>edAlign("m"),al_b:()=>edAlign("b"),ds_h:()=>edDist("h"),ds_v:()=>edDist("v"),grid:edGrid,rooms:edRoomsToggle,rm_add:edRmAdd,rm_edit:edRmEdit,rm_del:edRmDel}[k]||(()=>{}))();
 }
@@ -986,7 +987,7 @@ function wpDelAsk(id){
 }
 function wpClearAsk(){
   const s=wpCur();if(!s||!s.items.length)return;
-  sheet(`<h3>Kosongkan denah?</h3><p class="sub">Semua ${s.items.length} elemen di denah ${esc(s.name)} akan dihapus. Ukuran ruang dan rundown tidak ikut terhapus.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="wcY">Kosongkan</button></div>`);
+  sheet(`<h3>Kosongkan denah?</h3><p class="sub">${s.items.length} elemen di denah ini akan dihapus.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="wcY">Kosongkan</button></div>`);
   $("wcY").onclick=()=>{s.items=[];save();dlg.close();render();toast("Denah dikosongkan")};
 }
 function edBarRo(s){
@@ -998,7 +999,7 @@ function edBarRo(s){
     return`<button type="button" data-k="${a[0]}"${pr}${a[0]==="dclear"?' class="del"'+(n?"":" disabled"):""}>${a[1]?ic(a[1]):`<i class="dcol" style="background:${col.c}"></i>`}<span>${a[2]}</span></button>`}).join("")+"</div></div>";
   ed.el.querySelector('[data-k="undo"]').disabled=!ed.dundo.length;ed.el.querySelector('[data-k="redo"]').disabled=!ed.dredo.length;
   ed.svg.style.cursor=ed.tool?"crosshair":"";
-  ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=wpInfo(s);
+  ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=wpDim(s);
 }
 function edDPush(){const s=edS();ed.dundo.push(JSON.stringify(wpStrokes(s)));if(ed.dundo.length>40)ed.dundo.shift();ed.dredo=[]}
 function edDHist(from,to){
@@ -1030,14 +1031,14 @@ try{const u=JSON.parse(localStorage.getItem(UIK)||"{}");if(typeof u.s==="string"
 function heroHtml(){
   const L=ordered(),up=L.find(x=>x.date&&dd(x.date)>=0);
   return KW+`<div class="in"><div class="tb"><a class="hb" href="./" aria-label="Kembali ke aplikasi tabungan">‹ Tabungan</a><div class="tbr"><button type="button" class="hb" data-a="mode" aria-pressed="${RO}">Mode WO</button><button type="button" class="hb" data-a="data">Data</button></div></div>`
-   +`<h1>Wedding Planner</h1><p class="lead">Denah, rundown, dan catatan tiap acara. Terpisah dari data tabungan, aman dibuka bareng WO.</p>`
+   +`<h1>Wedding Planner</h1>`
    +`<div class="hs"><div><small>Acara</small><b>${L.length}</b></div><div><small>Terdekat</small><b>${up?esc(up.name):"-"}</b></div><div><small>Hitung mundur</small><b>${up?cdTxt(up.date):"-"}</b></div></div></div>`;
 }
-const emptyHtml=()=>`<section class="sec"><div class="sh"><div><h2>Belum ada acara</h2><span class="sub">Mulai dari template, lalu geser dan sesuaikan denahnya.</span></div></div>${RO?"":`<div class="tplg">${[["lamaran","Lamaran","Denah ruang tamu dan rundown singkat"],["akad","Akad nikah","Pelaminan, meja akad, area keluarga"],["resepsi","Resepsi","Pelaminan, meja bulat, prasmanan"],["","Kosong","Mulai dari denah kosong"]].map(t=>`<button type="button" class="qb" data-a="wpnew" data-tpl="${t[0]}"><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join("")}</div>`}</section>`;
+const emptyHtml=()=>`<section class="sec"><div class="sh"><div><h2>Belum ada acara</h2><span class="sub">Pilih template untuk mulai.</span></div></div>${RO?"":`<div class="tplg">${[["lamaran","Lamaran","Denah ruang tamu dan rundown singkat"],["akad","Akad nikah","Pelaminan, meja akad, area keluarga"],["resepsi","Resepsi","Pelaminan, meja bulat, prasmanan"],["","Kosong","Denah kosong"]].map(t=>`<button type="button" class="qb" data-a="wpnew" data-tpl="${t[0]}"><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join("")}</div>`}</section>`;
 
 function vMain(){
   const L=ordered();
-  let h=RO?`<div class="note">Mode WO aktif. Tampilan hanya-lihat, tombol ubah dan hapus disembunyikan supaya tidak berubah tanpa sengaja saat diskusi.</div>`:"";
+  let h=RO?`<div class="note">Mode WO aktif, hanya bisa melihat.</div>`:"";
   if(!L.length)return h+emptyHtml();
   const s=wpCur();wpS=s.id;
   h+=`<div class="fl scr" style="margin-bottom:12px">${L.map(x=>`<button data-a="wpsel" data-id="${x.id}" aria-pressed="${x.id===s.id}">${esc(x.name)}</button>`).join("")}<button class="eo" data-a="wpnew">+ Acara</button></div>`
@@ -1046,14 +1047,14 @@ function vMain(){
   if(wpT==="denah"){
     h+=wpVarBar(s);
     if(wpCmp&&wpVars(s).length>1)return h+wpCompare(s)+"</section>";
-    h+=`<button type="button" class="wpv" data-a="wpopen" aria-label="${RO?"Buka denah layar penuh":"Buka editor denah layar penuh"}">${wpSvg(s)}<span class="wpv-hint">${ICW}${RO?"Ketuk untuk perbesar":"Ketuk untuk edit layar penuh"}</span></button>`
+    h+=`<button type="button" class="wpv" data-a="wpopen" aria-label="${RO?"Buka denah layar penuh":"Buka editor denah layar penuh"}">${wpSvg(s)}<span class="wpv-hint">${ICW}${RO?"Perbesar":"Layar penuh"}</span></button>`
      +`<div class="wpv-meta"><span class="sub">${wpInfo(s)}</span><button class="btn g s eo" data-a="wpinfo">Ukuran ruang</button></div>`
      +`<div style="display:flex;gap:8px;margin:6px 0 16px"><button class="btn" data-a="wpopen" style="flex:1">${RO?"Lihat layar penuh":"Edit denah"}</button><button class="btn g" data-a="wpexp" data-k="denah" style="flex:1">Ekspor</button></div>`
-     +(s.items.length?`<div class="sh" style="margin-bottom:4px"><h3 style="font-size:16px">Daftar elemen</h3><button class="btn g s del eo" data-a="wpclear">Kosongkan</button></div><div class="wpl">${s.items.map(it=>`<div class="rwx"><button type="button" class="rw" data-a="wpopen" data-id="${it.id}"><i class="wdot" style="background:${(WT[it.t]||WT.teks).c}"></i><div class="m"><div class="t">${esc(it.label||(WT[it.t]||WT.teks).n)}</div><div class="s">${(WT[it.t]||WT.teks).n} · ${it.w} × ${it.h} m</div></div></button><button type="button" class="trash eo" data-a="wpdelit" data-id="${it.id}" aria-label="Hapus ${esc(it.label||"elemen")}">${ic("trash")}</button></div>`).join("")}</div>`:`<div class="note">${RO?"Denah masih kosong.":"Denah masih kosong. Buka editor lalu tambah elemen dari daftar di bawah layar."}</div>`);
+     +(s.items.length?`<div class="sh" style="margin-bottom:4px"><h3 style="font-size:16px">Daftar elemen</h3><button class="btn g s del eo" data-a="wpclear">Kosongkan</button></div><div class="wpl">${s.items.map(it=>`<div class="rwx"><button type="button" class="rw" data-a="wpopen" data-id="${it.id}"><i class="wdot" style="background:${(WT[it.t]||WT.teks).c}"></i><div class="m"><div class="t">${esc(it.label||(WT[it.t]||WT.teks).n)}</div><div class="s">${(WT[it.t]||WT.teks).n} · ${it.w} × ${it.h} m</div></div></button><button type="button" class="trash eo" data-a="wpdelit" data-id="${it.id}" aria-label="Hapus ${esc(it.label||"elemen")}">${ic("trash")}</button></div>`).join("")}</div>`:`<div class="note">Denah masih kosong.</div>`);
   }else if(wpT==="rundown"){
     const R=(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
     h+=`<div class="bg" style="margin-bottom:8px;justify-content:flex-start"><button class="btn s add eo" data-a="wprun">Kegiatan</button>${R.length?'<button class="btn g s" data-a="wpexp" data-k="rundown">Ekspor</button><button class="btn g s" data-a="wpshare">Bagikan teks</button>':""}${!R.length&&WTPL[tplKey(s.name)]?'<button class="btn g s eo" data-a="wptpl">Isi template</button>':""}</div>`
-     +(R.length?R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join(""):`<div class="note">${RO?"Belum ada kegiatan.":"Belum ada kegiatan. Tambah satu per satu atau pakai template."}</div>`);
+     +(R.length?R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join(""):`<div class="note">Belum ada kegiatan.</div>`);
   }else{
     h+=`<div style="margin-bottom:10px">${led("Acara",esc(s.name))}${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",esc(wpSize(s)))}${led("Elemen denah",String(s.items.length))}${led("Denah alternatif",String(wpVars(s).length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div>`
      +(s.note?`<div class="nt"><b>Catatan untuk WO</b>${esc(s.note)}</div>`:"")
@@ -1065,7 +1066,7 @@ function vMain(){
 /* ---- form acara ---- */
 function wpForm(id,tpl){
   const ss=P.ss,s=ss.find(x=>x.id===id)||{name:tpl?TPN[tpl]:"",date:"",time:"",place:"",note:"",w:16,h:10};
-  form(id?"Info acara":"Acara baru",`<label>Nama acara</label><input name="name" required maxlength="60" placeholder="Lamaran / Akad / Resepsi" value="${esc(s.name)}">${id?"":`<label>Mulai dari denah</label><select name="tpl"><option value="">Kosong</option><option value="lamaran"${tpl==="lamaran"?" selected":""}>Template Lamaran</option><option value="akad"${tpl==="akad"?" selected":""}>Template Akad</option><option value="resepsi"${tpl==="resepsi"?" selected":""}>Template Resepsi</option></select>`}<div class="two"><div><label>Tanggal</label><input name="date" type="date" value="${s.date||""}"></div><div><label>Jam mulai</label><input name="time" type="time" value="${s.time||""}"></div></div><label>Lokasi</label><input name="place" maxlength="80" value="${esc(s.place||"")}"><label>Catatan untuk WO (opsional)</label><textarea name="note" rows="3" maxlength="800" placeholder="Hal yang perlu dibahas atau dikonfirmasi">${esc(s.note||"")}</textarea>${id&&RS(s).length>1?`<p class="sub">Ruang terdiri dari ${s.rooms.length} bagian. Tambah, geser, atau ubah ukurannya lewat Edit denah, ikon bentuk-L di atas.</p>`:""}${id&&RS(s).length<2?`<div class="two"><div><label>Lebar ruang (m)</label><input name="w" inputmode="decimal" value="${s.w}"></div><div><label>Panjang ruang (m)</label><input name="h" inputmode="decimal" value="${s.h}"></div></div>`:""}`,f=>{
+  form(id?"Info acara":"Acara baru",`<label>Nama acara</label><input name="name" required maxlength="60" placeholder="Lamaran / Akad / Resepsi" value="${esc(s.name)}">${id?"":`<label>Mulai dari denah</label><select name="tpl"><option value="">Kosong</option><option value="lamaran"${tpl==="lamaran"?" selected":""}>Template Lamaran</option><option value="akad"${tpl==="akad"?" selected":""}>Template Akad</option><option value="resepsi"${tpl==="resepsi"?" selected":""}>Template Resepsi</option></select>`}<div class="two"><div><label>Tanggal</label><input name="date" type="date" value="${s.date||""}"></div><div><label>Jam mulai</label><input name="time" type="time" value="${s.time||""}"></div></div><label>Lokasi</label><input name="place" maxlength="80" value="${esc(s.place||"")}"><label>Catatan untuk WO (opsional)</label><textarea name="note" rows="3" maxlength="800" placeholder="Hal yang perlu dibahas atau dikonfirmasi">${esc(s.note||"")}</textarea>${id&&RS(s).length>1?`<p class="sub">Ukuran ruang diatur dari Edit denah.</p>`:""}${id&&RS(s).length<2?`<div class="two"><div><label>Lebar ruang (m)</label><input name="w" inputmode="decimal" value="${s.w}"></div><div><label>Panjang ruang (m)</label><input name="h" inputmode="decimal" value="${s.h}"></div></div>`:""}`,f=>{
     const name=f.get("name").trim();if(!name)return false;
     const base={name,date:f.get("date")||"",time:f.get("time")||"",place:f.get("place").trim(),note:f.get("note").trim()};
     if(id&&RS(s).length>1)Object.assign(s,base);
@@ -1075,7 +1076,7 @@ function wpForm(id,tpl){
 }
 function wpDelEv(){
   const s=wpCur();if(!s)return;
-  sheet(`<h3>Hapus acara ini?</h3><p class="sub">${esc(s.name)} beserta denah dan rundown-nya akan dihapus permanen.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="weY">Hapus acara</button></div>`);
+  sheet(`<h3>Hapus acara ini?</h3><p class="sub">${esc(s.name)} dan seluruh isinya akan dihapus.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="weY">Hapus acara</button></div>`);
   $("weY").onclick=()=>{P.ss=P.ss.filter(x=>x.id!==s.id);wpS="";wpSel="";save();dlg.close();render();toast("Acara dihapus")};
 }
 
@@ -1083,7 +1084,7 @@ function wpDelEv(){
 const oldPending=()=>{const have=new Set(P.ss.map(s=>s.id));return oldActs().filter(s=>!have.has(s.id))};
 function dataSheet(){
   const np=RO?0:oldPending().length;
-  sheet(`<h3>Data planner</h3><p class="sub">Planner disimpan di perangkat ini dan terpisah dari data tabungan. Backup dulu sebelum ganti HP atau menghapus data browser.</p><div class="qa"><button type="button" class="qb" data-a="pbk"><span><b>Backup planner</b><small>Simpan semua acara, denah, dan rundown ke file</small></span></button>${RO?"":`<button type="button" class="qb" data-a="prs"><span><b>Pulihkan dari file</b><small>Ganti isi planner dengan file backup</small></span></button>`}${np?`<button type="button" class="qb" data-a="pold"><span><b>Ambil dari data tabungan</b><small>${np} acara planner lama belum dipindahkan</small></span></button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
+  sheet(`<h3>Data planner</h3><p class="sub">Data tersimpan di perangkat ini. Backup sebelum ganti HP atau menghapus data browser.</p><div class="qa"><button type="button" class="qb" data-a="pbk"><span><b>Backup planner</b><small>Simpan ke file</small></span></button>${RO?"":`<button type="button" class="qb" data-a="prs"><span><b>Pulihkan dari file</b><small>Ganti data dengan file backup</small></span></button>`}${np?`<button type="button" class="qb" data-a="pold"><span><b>Ambil dari data tabungan</b><small>${np} acara belum dipindahkan</small></span></button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
 }
 async function backupP(){
   const text=JSON.stringify({app:"bismillah-planner",v:1,ss:P.ss},null,2),name="backup-planner-"+today()+".json";
@@ -1099,8 +1100,8 @@ $("file").onchange=ev=>{
     try{
       const d=JSON.parse(r.result);if(!d||!Array.isArray(d.ss))throw 0;
       pendingRestore=normP(d);
-      sheet(`<h3>Ganti isi planner?</h3><p class="sub">File berisi ${pendingRestore.ss.length} acara. Isi planner di perangkat ini sekarang (${P.ss.length} acara) akan diganti.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="prY">Ganti</button></div>`);
-      $("prY").onclick=()=>{P=pendingRestore;pendingRestore=null;wpS="";save();dlg.close();render();toast("Planner dipulihkan")};
+      sheet(`<h3>Pulihkan dari backup?</h3><p class="sub">Backup berisi ${pendingRestore.ss.length} acara. Data saat ini (${P.ss.length} acara) akan diganti.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="prY">Ganti</button></div>`);
+      $("prY").onclick=()=>{P=pendingRestore;pendingRestore=null;wpS="";save();dlg.close();render();toast("Data dipulihkan")};
     }catch(e){toast("File backup tidak valid")}
   };
   r.readAsText(f);
@@ -1122,7 +1123,7 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-a]");if(!b)return;
   const d=b.dataset;if(RO&&EDITING.has(d.a))return;
   ({
-    mode:()=>{RO=!RO;render();toast(RO?"Mode WO aktif, hanya lihat":"Mode WO nonaktif, bisa edit")},
+    mode:()=>{RO=!RO;render();toast(RO?"Mode WO aktif":"Mode WO nonaktif")},
     data:()=>dataSheet(),pbk:()=>backupP(),prs:()=>{dlg.close();$("file").click()},pold:()=>importOld(),
     wpnew:()=>wpForm(null,d.tpl||""),wpinfo:()=>{const s=wpCur();if(s)wpForm(s.id)},
     wpsel:()=>{wpS=d.id;wpSel="";wpCmp=false;render()},wptab:()=>{wpT=d.t;wpSel="";render()},
