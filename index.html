@@ -364,6 +364,11 @@ html.wpe-on,html.wpe-on body{overflow:hidden}
 .wpe-pal{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.wpe-pal::-webkit-scrollbar{display:none}
 .wpe-pal button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;min-height:40px;padding:0 14px 0 10px;font:600 13px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
 .wpe-pal button i{width:14px;height:14px;border-radius:4px;border:1.5px solid #7a6a4f}
+.wpe-ib[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wpe-act.sc{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.wpe-act.sc::-webkit-scrollbar{display:none}.wpe-act.sc button{flex:none;min-width:66px}
+.wpe-sel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpc{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:12px}
+.wpcc{border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--surf)}.wpcc.on{border-color:var(--acc)}
 </style>
 <script>try{if(localStorage.getItem("tabungan-nikah-pin"))document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
@@ -1169,9 +1174,9 @@ function wpItemSvg(it,rot,sfx){
   b+=`<text x="${w/2}" y="${h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="600" fill="#2b2a24" font-family="system-ui,sans-serif" pointer-events="none" transform="rotate(${-(rot||0)} ${w/2} ${h/2})">${esc(lb)}</text>`;
   return`<g class="pi" data-id="${it.id}" transform="translate(${it.x*WU} ${it.y*WU})">${b}</g>`;
 }
-function wpSvg(s){
-  const W=s.w*WU,H=s.h*WU;
-  return`<svg class="wps" viewBox="-14 -14 ${W+28} ${H+28}" role="img" aria-label="Denah ${esc(s.name)}"><defs>${WDEF("")}</defs><rect width="${W}" height="${H}" fill="#fbfaf4" stroke="#8a7a5c" stroke-width="2"/><rect width="${W}" height="${H}" fill="url(#wpg)"/>${s.items.map(it=>wpItemSvg(it,0,"")).join("")}</svg>`;
+function wpSvg(s,items,sfx){
+  sfx=sfx||"";const W=s.w*WU,H=s.h*WU,L=items||s.items;
+  return`<svg class="wps" viewBox="-14 -14 ${W+28} ${H+28}" role="img" aria-label="Denah ${esc(s.name)}"><defs>${WDEF(sfx)}</defs><rect width="${W}" height="${H}" fill="#fbfaf4" stroke="#8a7a5c" stroke-width="2"/><rect width="${W}" height="${H}" fill="url(#wpg${sfx})"/>${L.map(it=>wpItemSvg(it,0,sfx)).join("")}</svg>`;
 }
 function vPlanner(e,c){
   const ss=wpOf(e);
@@ -1182,16 +1187,18 @@ function vPlanner(e,c){
    +`<div class="sub" style="margin-bottom:10px">${s.date?fd(s.date):"Tanggal belum diisi"}${s.time?" · "+esc(s.time):""}${s.place?" · "+esc(s.place):""}</div>`
    +`<div class="sgm" role="tablist" style="margin-bottom:12px">${[["denah","Denah"],["rundown","Rundown"],["info","Info"]].map(t=>`<button role="tab" data-a="wptab" data-t="${t[0]}" aria-selected="${wpT===t[0]}">${t[1]}</button>`).join("")}</div>`;
   if(wpT==="denah"){
+    h+=wpVarBar(s);
+    if(wpCmp&&wpVars(s).length>1)return h+wpCompare(s)+"</section>";
     h+=`<button type="button" class="wpv" data-a="wpopen" aria-label="Buka editor denah layar penuh">${wpSvg(s)}<span class="wpv-hint">${ICW}Ketuk untuk edit layar penuh</span></button>`
      +`<div class="wpv-meta"><span class="sub">Ruang ${s.w} × ${s.h} m · ${s.items.length} elemen</span><button class="btn g s" data-a="wpinfo">Ukuran ruang</button></div>`
-     +`<button class="btn wide" data-a="wpopen" style="margin:6px 0 16px">Edit denah</button>`
+     +`<div style="display:flex;gap:8px;margin:6px 0 16px"><button class="btn" data-a="wpopen" style="flex:1">Edit denah</button><button class="btn g" data-a="wpexp" data-k="denah" style="flex:1">Ekspor</button></div>`
      +(s.items.length?`<div class="sh" style="margin-bottom:4px"><h3 style="font-size:16px">Daftar elemen</h3><button class="btn g s del" data-a="wpclear">Kosongkan</button></div><div class="wpl">${s.items.map(it=>`<div class="rwx"><button type="button" class="rw" data-a="wpopen" data-id="${it.id}"><i class="wdot" style="background:${(WT[it.t]||WT.teks).c}"></i><div class="m"><div class="t">${esc(it.label||(WT[it.t]||WT.teks).n)}</div><div class="s">${(WT[it.t]||WT.teks).n} · ${it.w} × ${it.h} m</div></div></button><button type="button" class="trash" data-a="wpdelit" data-id="${it.id}" aria-label="Hapus ${esc(it.label||"elemen")}">${ic("trash")}</button></div>`).join("")}</div>`:`<div class="note">Denah masih kosong. Buka editor lalu tambah elemen dari daftar di bawah layar.</div>`);
 }else if(wpT==="rundown"){
     const R=(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
-    h+=`<div class="bg" style="margin-bottom:8px"><button class="btn s add" data-a="wprun">Kegiatan</button>${R.length?'<button class="btn g s" data-a="wpshare">Bagikan</button>':""}${!R.length&&WTPL[/akad/i.test(s.name)?"akad":/resepsi/i.test(s.name)?"resepsi":""]?'<button class="btn g s" data-a="wptpl">Isi template</button>':""}</div>`
+    h+=`<div class="bg" style="margin-bottom:8px"><button class="btn s add" data-a="wprun">Kegiatan</button>${R.length?'<button class="btn g s" data-a="wpexp" data-k="rundown">Ekspor</button><button class="btn g s" data-a="wpshare">Bagikan teks</button>':""}${!R.length&&WTPL[/akad/i.test(s.name)?"akad":/resepsi/i.test(s.name)?"resepsi":""]?'<button class="btn g s" data-a="wptpl">Isi template</button>':""}</div>`
      +(R.length?R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join(""):`<div class="note">Belum ada kegiatan. Tambah satu per satu atau pakai template.</div>`);
   }else{
-    h+=`<div style="margin-bottom:10px">${led("Acara",esc(s.name))}${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",s.w+" × "+s.h+" m")}${led("Elemen denah",String(s.items.length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div><div class="bg" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g s" data-a="wpinfo">Ubah info acara</button><button class="btn g s del" data-a="wpdelev">Hapus acara</button></div>`;
+    h+=`<div style="margin-bottom:10px">${led("Acara",esc(s.name))}${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",s.w+" × "+s.h+" m")}${led("Elemen denah",String(s.items.length))}${led("Denah alternatif",String(wpVars(s).length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div><div class="bg" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g s" data-a="wpinfo">Ubah info acara</button><button class="btn g s del" data-a="wpdelev">Hapus acara</button></div>`;
   }
   return h+"</section>";
 }
@@ -1200,7 +1207,7 @@ function wpForm(id,tpl){
   form(id?"Info acara":"Acara baru",`<label>Nama acara</label><input name="name" required placeholder="Akad / Resepsi" value="${esc(s.name)}">${id?"":`<label>Mulai dari denah</label><select name="tpl"><option value="">Kosong</option><option value="akad"${tpl==="akad"?" selected":""}>Template Akad</option><option value="resepsi"${tpl==="resepsi"?" selected":""}>Template Resepsi</option></select>`}<div class="two"><div><label>Tanggal</label><input name="date" type="date" value="${s.date||""}"></div><div><label>Jam mulai</label><input name="time" type="time" value="${s.time||""}"></div></div><label>Lokasi</label><input name="place" value="${esc(s.place||"")}">${id?`<div class="two"><div><label>Lebar ruang (m)</label><input name="w" inputmode="decimal" value="${s.w}"></div><div><label>Panjang ruang (m)</label><input name="h" inputmode="decimal" value="${s.h}"></div></div>`:""}`,f=>{
     const name=f.get("name").trim();if(!name)return false;
     const base={name,date:f.get("date")||"",time:f.get("time")||"",place:f.get("place").trim()};
-    if(id){const w=Math.min(100,Math.max(4,dec(f.get("w"))||s.w)),h=Math.min(100,Math.max(4,dec(f.get("h"))||s.h));Object.assign(s,base,{w,h});s.items.forEach(it=>wpClamp(s,it))}
+    if(id){const w=Math.min(100,Math.max(4,dec(f.get("w"))||s.w)),h=Math.min(100,Math.max(4,dec(f.get("h"))||s.h));Object.assign(s,base,{w,h});s.items.forEach(it=>wpClamp(s,it));wpVars(s).forEach(v=>{if(v.id!==s.vid&&v.items)v.items.forEach(it=>wpClamp(s,it))})}
     else{const T=WTPL[f.get("tpl")],n={id:uid(),w:T?T.w:16,h:T?T.h:10,items:T?T.items.map(a=>({id:uid(),t:a[0],x:a[1],y:a[2],w:a[3],h:a[4],label:a[5]||WT[a[0]].n,seats:WT[a[0]].seats||0})):[],run:T?T.run.map(a=>({id:uid(),time:a[0],title:a[1],pic:"",note:""})):[]};ss.push(Object.assign(n,base));wpS=n.id;wpT="denah";wpSel=""}
   },id?()=>{e.wp.ss=ss.filter(x=>x.id!==id);wpS="";wpSel=""}:null);
 }
@@ -1217,8 +1224,159 @@ async function wpShare(){
   try{if(navigator.share){await navigator.share({title:"Rundown "+s.name,text:t});return}}catch(x){if(x&&x.name==="AbortError")return}
   try{await navigator.clipboard.writeText(t);toast("Rundown disalin")}catch(x){toast("Gagal menyalin")}
 }
+/* ---- Denah alternatif ---- */
+let wpCmp=false;
+const wpVars=s=>{if(!Array.isArray(s.vs)||!s.vs.length){s.vs=[{id:uid(),name:"Denah A"}];s.vid=s.vs[0].id}if(!s.vs.some(v=>v.id===s.vid))s.vid=s.vs[0].id;return s.vs};
+const wpVItems=(s,v)=>v.id===s.vid?s.items:(v.items||[]);
+function wpSwitch(s,id){const vs=wpVars(s);if(id===s.vid)return;const a=vs.find(v=>v.id===s.vid),b=vs.find(v=>v.id===id);if(!a||!b)return;a.items=s.items;s.items=b.items||[];delete b.items;s.vid=id}
+const wpNextName=vs=>{for(let i=0;i<26;i++){const n="Denah "+String.fromCharCode(65+i);if(!vs.some(v=>v.name===n))return n}return"Denah "+(vs.length+1)};
+function wpVarBar(s){
+  const vs=wpVars(s);
+  return`<div class="fl" style="margin-bottom:10px">${vs.map(v=>`<button data-a="wpvsel" data-id="${v.id}" aria-pressed="${v.id===s.vid}">${esc(v.name)}</button>`).join("")}<button data-a="wpvnew">+ Alternatif</button>${vs.length>1?`<button data-a="wpcmp" aria-pressed="${wpCmp}">Bandingkan</button>`:""}<button data-a="wpvedit">Kelola</button></div>`;
+}
+function wpCompare(s){
+  const vs=wpVars(s);
+  return`<div class="wpc">${vs.map((v,i)=>{const it=wpVItems(s,v),tb=it.filter(x=>x.t==="meja_bulat"),seat=tb.reduce((a,x)=>a+(x.seats||0),0),on=v.id===s.vid;
+    return`<div class="wpcc${on?" on":""}"><div class="sh" style="margin-bottom:0"><h3 style="font-size:16px">${esc(v.name)}</h3>${on?'<span class="chip">Aktif</span>':""}</div>${wpSvg(s,it,"c"+i)}${led("Elemen",String(it.length))}${led("Meja bulat",String(tb.length))}${led("Kursi di meja",String(seat))}${led("Area kursi",String(it.filter(x=>x.t==="kursi").length))}<button type="button" class="btn${on?" g":""} s" style="margin-top:10px" data-a="wpuse" data-id="${v.id}">Pakai denah ini</button></div>`}).join("")}</div><button class="btn g wide" data-a="wpcmp">Tutup perbandingan</button>`;
+}
+function wpVarNew(){
+  const s=wpCur();if(!s)return;const vs=wpVars(s),cv=vs.find(v=>v.id===s.vid)||{name:""};
+  form("Denah alternatif",`<label>Nama</label><input name="name" required maxlength="30" value="${esc(wpNextName(vs))}"><label>Mulai dari</label><select name="src"><option value="copy">Salinan ${esc(cv.name)}</option><option value="blank">Kosong</option></select><p class="sub">Alternatif disimpan di acara yang sama. Pindah antar denah lewat tombol di atas, atau pakai Bandingkan untuk melihatnya berdampingan.</p>`,f=>{
+    const name=f.get("name").trim().slice(0,30);if(!name)return false;
+    const nv={id:uid(),name};nv.items=f.get("src")==="blank"?[]:JSON.parse(JSON.stringify(s.items)).map(it=>Object.assign(it,{id:uid()}));
+    vs.push(nv);wpSwitch(s,nv.id);wpCmp=false;
+  });
+}
+function wpVarEdit(){
+  const s=wpCur();if(!s)return;const vs=wpVars(s),v=vs.find(x=>x.id===s.vid);
+  form("Denah "+esc(v.name),`<label>Nama</label><input name="name" required maxlength="30" value="${esc(v.name)}">${vs.length>1?'<p class="sub">Hapus hanya menghapus denah ini. Denah alternatif lain tetap aman.</p>':""}`,f=>{const n=f.get("name").trim().slice(0,30);if(!n)return false;v.name=n},vs.length>1?()=>{const rest=vs.filter(x=>x.id!==v.id);wpSwitch(s,rest[0].id);s.vs=s.vs.filter(x=>x.id!==v.id);wpCmp=false}:null);
+}
+/* ---- Ekspor denah dan rundown (gambar / PDF) ---- */
+const slug=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"acara";
+function wpExpSvg(s,items,vn){
+  const U=WU,RW=s.w*U,RH=s.h*U,M=52,TW=Math.max(Math.round(RW+2*M),780),FF='font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"';
+  const tb=items.filter(x=>x.t==="meja_bulat"),seats=tb.reduce((a,x)=>a+(x.seats||0),0);
+  const ttl=s.name+(vn?" · "+vn:""),fs=Math.max(24,Math.min(40,(TW-2*M)/Math.max(8,ttl.length*.6)));
+  const sub=[s.date?fd(s.date):"",s.time||"",s.place||""].filter(Boolean).join("   ·   ");
+  const meta="Ruang "+s.w+" × "+s.h+" m   ·   "+items.length+" elemen"+(seats?"   ·   "+seats+" kursi di meja bulat":"");
+  let y=M,o=`<text x="${M}" y="${y+fs*.8}" font-size="${fs}" font-weight="700" fill="#1f2a26" ${FF}>${esc(ttl)}</text>`;y+=fs+14;
+  if(sub){o+=`<text x="${M}" y="${y+16}" font-size="22" fill="#44514b" ${FF}>${esc(sub)}</text>`;y+=34}
+  o+=`<text x="${M}" y="${y+14}" font-size="19" fill="#6b7570" ${FF}>${esc(meta)}</text>`;y+=34;
+  const rx=Math.round((TW-RW)/2),ry=Math.round(y+34);
+  o+=`<text x="${rx+RW/2}" y="${ry-14}" text-anchor="middle" font-size="18" font-weight="600" fill="#44514b" ${FF}>${s.w} m</text>`
+   +`<text transform="translate(${rx-14} ${ry+RH/2}) rotate(-90)" text-anchor="middle" font-size="18" font-weight="600" fill="#44514b" ${FF}>${s.h} m</text>`
+   +`<g transform="translate(${rx} ${ry})"><rect width="${RW}" height="${RH}" fill="#fbfaf4" stroke="#8a7a5c" stroke-width="2.5"/><rect width="${RW}" height="${RH}" fill="url(#wpgx)"/>${items.map(it=>wpItemSvg(it,0,"x")).join("")}</g>`;
+  y=ry+RH+28;
+  const sb=2*U;o+=`<g transform="translate(${rx} ${y+12})"><path d="M0 -6V0H${sb}V-6" fill="none" stroke="#44514b" stroke-width="2"/><text x="${sb+10}" y="5" font-size="16" fill="#44514b" ${FF}>2 m</text></g>`;y+=52;
+  const cnt={};items.forEach(x=>{cnt[x.t]=(cnt[x.t]||0)+1});const ks=Object.keys(cnt);
+  if(ks.length){
+    o+=`<text x="${M}" y="${y+18}" font-size="22" font-weight="700" fill="#1f2a26" ${FF}>Keterangan</text>`;y+=38;
+    const cols=Math.max(1,Math.floor((TW-2*M)/300)),cw=(TW-2*M)/cols;
+    ks.forEach((k,i)=>{const T=WT[k]||WT.teks,cx=M+(i%cols)*cw,cy=y+Math.floor(i/cols)*36;
+      o+=`<rect x="${cx}" y="${cy}" width="22" height="22" rx="5" fill="${T.c}" stroke="#7a6a4f" stroke-width="1.5"/><text x="${cx+32}" y="${cy+17}" font-size="19" fill="#1f2a26" ${FF}>${esc(T.n)} × ${cnt[k]}${k==="meja_bulat"&&seats?" ("+seats+" kursi)":""}</text>`});
+    y+=Math.ceil(ks.length/cols)*36;
+  }
+  const TH=Math.round(y+M);
+  return{TW,TH,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><defs>${WDEF("x")}</defs><rect width="${TW}" height="${TH}" fill="#fff"/>${o}</svg>`};
+}
+const svgToCanvas=(svg,W,H,sc)=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res(c)};img.onerror=()=>rej(new Error("svg"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+async function wpExpCanvas(s,v,showV){
+  const r=wpExpSvg(s,wpVItems(s,v),showV?v.name:""),sc=Math.max(1,Math.min(2600/r.TW,6000/r.TW,6000/r.TH));
+  return svgToCanvas(r.svg,r.TW,r.TH,sc);
+}
+function rdCanvases(s,PH){
+  const W=1240,M=84,FF='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',mc=document.createElement("canvas").getContext("2d");
+  const R=(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
+  const hasPic=R.some(r=>r.pic),cT=150,cP=hasPic?250:0,pad=18,gp=24,cA=W-2*M-cT-cP-(hasPic?2*gp:gp);
+  const fT="700 30px "+FF,fA="600 30px "+FF,fN="400 25px "+FF,fP="400 26px "+FF,fH="700 52px "+FF,fS="400 28px "+FF;
+  const wrap=(txt,f,mw)=>{mc.font=f;const out=[];String(txt||"").split("\n").forEach(par=>{const ws=par.split(/\s+/).filter(Boolean);if(!ws.length){out.push("");return}let ln="";ws.forEach(w0=>{let w=w0;const t2=ln?ln+" "+w:w;if(mc.measureText(t2).width<=mw){ln=t2;return}if(ln){out.push(ln);ln=""}while(mc.measureText(w).width>mw&&w.length>1){let i=w.length-1;while(i>1&&mc.measureText(w.slice(0,i)).width>mw)i--;out.push(w.slice(0,i));w=w.slice(i)}ln=w});out.push(ln)});return out};
+  const rows=R.map(r=>{const a=wrap(r.title,fA,cA),n=r.note?wrap(r.note,fN,cA):[],p=r.pic?wrap(r.pic,fP,cP):[];const ha=a.length*40+(n.length?6+n.length*34:0),hp=p.length*36;return{r,a,n,p,h:Math.max(ha,hp,40)+2*pad}});
+  const tl=wrap("Rundown "+s.name,fH,W-2*M),sub=[s.date?fd(s.date):"",s.time?"Mulai "+s.time:"",s.place||""].filter(Boolean).join("   ·   "),sl=sub?wrap(sub,fS,W-2*M):[];
+  const H1=tl.length*62+(sl.length?sl.length*38+8:0)+28,TH=52,yFirst=M+H1,yCont=M+64,bottom=PH?PH-M-44:Infinity,pages=[];
+  let pg={rows:[],end:yFirst+TH},y=yFirst+TH;pages.push(pg);
+  rows.forEach(r=>{if(y+r.h>bottom&&pg.rows.length){pg={rows:[],end:yCont+TH};pages.push(pg);y=yCont+TH}r.y=y;pg.rows.push(r);y+=r.h;pg.end=y});
+  return pages.map((p,pi)=>{
+    const c=document.createElement("canvas");c.width=W;c.height=PH||Math.ceil(p.end+M);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,c.height);x.textBaseline="top";
+    let hy;
+    if(pi===0){x.fillStyle="#17695a";x.font=fH;tl.forEach((ln,i)=>x.fillText(ln,M,M+i*62));x.font=fS;x.fillStyle="#44514b";sl.forEach((ln,i)=>x.fillText(ln,M,M+tl.length*62+4+i*38));hy=yFirst}
+    else{x.fillStyle="#17695a";x.font="700 30px "+FF;x.fillText("Rundown "+s.name+" (lanjutan)",M,M);hy=yCont}
+    x.font="700 21px "+FF;x.fillStyle="#6b7570";x.fillText("JAM",M+16,hy+14);x.fillText("KEGIATAN",M+cT+gp,hy+14);if(hasPic)x.fillText("PIC",M+cT+gp+cA+gp,hy+14);
+    x.fillStyle="#17695a";x.fillRect(M,hy+TH-4,W-2*M,3);
+    p.rows.forEach((r,ri)=>{
+      if(ri%2===0){x.fillStyle="#f6f4ec";x.fillRect(M,r.y,W-2*M,r.h)}
+      const ty=r.y+pad;
+      x.fillStyle="#1f2a26";x.font=fT;x.fillText(r.r.time||"--:--",M+16,ty);
+      x.font=fA;r.a.forEach((ln,i)=>x.fillText(ln,M+cT+gp,ty+i*40));
+      if(r.n.length){x.font=fN;x.fillStyle="#6b7570";r.n.forEach((ln,i)=>x.fillText(ln,M+cT+gp,ty+r.a.length*40+6+i*34))}
+      if(r.p.length){x.font=fP;x.fillStyle="#44514b";r.p.forEach((ln,i)=>x.fillText(ln,M+cT+gp+cA+gp,ty+i*36))}
+      x.fillStyle="#e3e0d2";x.fillRect(M,r.y+r.h-1,W-2*M,1);
+    });
+    if(pages.length>1){x.font="400 22px "+FF;x.fillStyle="#6b7570";x.textAlign="center";x.fillText("Halaman "+(pi+1)+" dari "+pages.length,W/2,c.height-M+8);x.textAlign="left"}
+    return c});
+}
+function pdfFromCanvases(cs,o){
+  o=o||{};const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=b=>{const u=typeof b==="string"?enc.encode(b):b;parts.push(u);len+=u.length};
+  const mk=(n,t)=>{offs[n]=len;add(n+" 0 obj\n"+t+"\nendobj\n")},N=cs.length;
+  add("%PDF-1.4\n");
+  mk(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  mk(2,"<< /Type /Pages /Kids ["+cs.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] /Count "+N+" >>");
+  cs.forEach((c,i)=>{
+    const jd=u8(c.toDataURL("image/jpeg",.92).split(",")[1]),W=c.width,H=c.height,land=W/H>1.05,pw=land?841.89:595.28,ph=land?595.28:841.89,m=o.margin||0;
+    const sc=Math.min((pw-2*m)/W,(ph-2*m)/H),dw=W*sc,dh=H*sc,px=(pw-dw)/2,py=ph-m-dh,pn=3+i*3,cn=pn+1,im=pn+2;
+    const ct="q "+dw.toFixed(2)+" 0 0 "+dh.toFixed(2)+" "+px.toFixed(2)+" "+py.toFixed(2)+" cm /Im0 Do Q";
+    mk(pn,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+cn+" 0 R >>");
+    mk(cn,"<< /Length "+ct.length+" >>\nstream\n"+ct+"\nendstream");
+    offs[im]=len;add(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+W+" /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jd.length+" >>\nstream\n");add(jd);add("\nendstream\nendobj\n");
+  });
+  const total=3+N*3,xr=len;let xt="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(let i=1;i<total;i++)xt+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  add(xt+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"});
+}
+const thumbUrl=(c,mw)=>{const k=Math.min(1,mw/c.width),t=document.createElement("canvas");t.width=Math.max(1,Math.round(c.width*k));t.height=Math.max(1,Math.round(c.height*k));t.getContext("2d").drawImage(c,0,0,t.width,t.height);return t.toDataURL("image/jpeg",.8)};
+let EXP=null;
+function wpExpSheet(kind){
+  const s=wpCur();if(!s)return;const vs=wpVars(s);
+  let h=`<h3>Ekspor ${kind==="denah"?"denah":"rundown"}</h3><p class="sub">${esc(s.name)}${s.date?" · "+fd(s.date):""}</p>`;
+  if(kind==="denah"&&vs.length>1)h+=`<label for="exv">Denah</label><select id="exv">${vs.map(v=>`<option value="${v.id}"${v.id===s.vid?" selected":""}>${esc(v.name)}</option>`).join("")}<option value="*">Semua alternatif (PDF, satu halaman tiap denah)</option></select>`;
+  h+=`<label for="exf">Format</label><select id="exf"><option value="pdf">PDF</option><option value="png">Gambar (PNG)</option></select><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" data-a="expgo" data-k="${kind}" id="exgo">Buat file</button></div>`;
+  sheet(h);
+}
+async function expGo(kind){
+  const s=wpCur();if(!s)return;const f=$("exf").value,vid=$("exv")?$("exv").value:s.vid;
+  if(vid==="*"&&f==="png")return toast("Semua alternatif hanya tersedia sebagai PDF");
+  const gb=$("exgo");if(gb){gb.disabled=true;gb.textContent="Menyiapkan…"}
+  try{
+    const base=slug(s.name);let blob,name,prev;
+    if(kind==="denah"){
+      const vs=wpVars(s),L=vid==="*"?vs:vs.filter(v=>v.id===vid),cs=[];
+      for(const v of L)cs.push(await wpExpCanvas(s,v,vs.length>1));
+      const nm=vs.length>1&&L.length===1?"-"+slug(L[0].name):vid==="*"?"-semua":"";
+      if(f==="png"){blob=await new Promise(r=>cs[0].toBlob(r,"image/png"));name="denah-"+base+nm+".png"}
+      else{blob=pdfFromCanvases(cs,{margin:18});name="denah-"+base+nm+".pdf"}
+      prev=cs[0];
+    }else{
+      const cs=rdCanvases(s,f==="pdf"?1754:0);
+      if(f==="png"){blob=await new Promise(r=>cs[0].toBlob(r,"image/png"));name="rundown-"+base+".png"}
+      else{blob=pdfFromCanvases(cs,{margin:0});name="rundown-"+base+".pdf"}
+      prev=cs[0];
+    }
+    if(!blob)throw new Error("blob");
+    EXP={blob,name};
+    sheet(`<h3>File siap</h3><img alt="Pratinjau" src="${thumbUrl(prev,700)}" style="width:100%;max-height:44vh;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff"><p class="sub" style="margin:10px 0 0">${esc(name)} · ${Math.max(1,Math.round(blob.size/1024))} KB</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button><button type="button" class="btn g" data-a="expdl">Simpan</button><button type="button" class="btn" data-a="expshare">Bagikan</button></div>`);
+  }catch(e){const g=$("exgo");if(g){g.disabled=false;g.textContent="Buat file"}toast("Gagal membuat file. Coba lagi")}
+}
+function expDl(){if(!EXP)return;const u=URL.createObjectURL(EXP.blob),a=document.createElement("a");a.href=u;a.download=EXP.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function expShare(){
+  if(!EXP)return;const fl=new File([EXP.blob],EXP.name,{type:EXP.blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:EXP.name});return}}catch(x){if(x&&x.name==="AbortError")return}
+  expDl();toast("Perangkat ini tidak bisa bagikan file langsung, jadi file disimpan");
+}
+
 /* ---- Editor denah layar penuh ---- */
-const IC={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};
+const IC={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',multi:'<rect x="3" y="3" width="9" height="9" rx="1.5" stroke-dasharray="3 2.5"/><rect x="12" y="12" width="9" height="9" rx="1.5"/>',grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',alL:'<path d="M4 3v18"/><rect x="8" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="7" height="4" rx="1"/>',alC:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',alR:'<path d="M20 3v18"/><rect x="4" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="7" height="4" rx="1"/>',alT:'<path d="M3 4h18"/><rect x="6" y="8" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="7" rx="1"/>',alM:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',alB:'<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="7" rx="1"/>',dH:'<path d="M4 3v18M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',dV:'<path d="M3 4h18M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ICW=ic("fit");
 const WEK="tabungan-nikah-wpsnap",WSN=[.25,.5,1],WSL={.25:"25 cm",.5:"50 cm",1:"1 m"};
@@ -1239,19 +1397,32 @@ function edDraw(){
     o+=wpItemSvg(sel,v.rot,"2")+`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="${-pad}" y="${-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="${7/k}" fill="none" stroke="#17695a" stroke-width="${2.5/k}" stroke-dasharray="${7/k} ${5/k}"/><text x="${w/2}" y="${-pad-8/k}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#17695a" transform="${rc}${w/2} ${-pad-8/k})">${r2(sel.w)} × ${r2(sel.h)} m</text></g>`
      +`<g transform="translate(${x} ${y})">`+[["nw",0,0],["ne",w,0],["se",w,h],["sw",0,h]].map(c=>`<g data-h="${c[0]}"><circle cx="${c[1]}" cy="${c[2]}" r="${hit}" fill="transparent"/><circle cx="${c[1]}" cy="${c[2]}" r="${hr}" fill="#fff" stroke="#17695a" stroke-width="${2.5/k}"/></g>`).join("")+"</g>";
   }
+  if(ed.ms&&ed.ms.length>1){const pd=4/k;s.items.filter(x=>ed.ms.indexOf(x.id)>=0).forEach(it=>{const q=(WT[it.t]||{}).sh==="c"?14:pd;o+=`<rect x="${it.x*WU-q}" y="${it.y*WU-q}" width="${it.w*WU+2*q}" height="${it.h*WU+2*q}" rx="${6/k}" fill="rgba(23,105,90,.12)" stroke="#17695a" stroke-width="${2/k}" stroke-dasharray="${6/k} ${4/k}" pointer-events="none"/>`})}
+  if(ed.mq){const m=ed.mq;o+=`<rect x="${m.x*WU}" y="${m.y*WU}" width="${m.w*WU}" height="${m.h*WU}" fill="rgba(23,105,90,.10)" stroke="#17695a" stroke-width="${1.5/k}" stroke-dasharray="${5/k} ${4/k}" pointer-events="none"/>`}
   const ch=ed.cv.getBoundingClientRect().height;let sm=1;for(const c of [1,2,5,10,20]){sm=c;if(c*WU*k>=64)break}const SL=sm*WU*k;
   ed.svg.innerHTML=o+"</g>"+`<g transform="translate(14 ${ch-16})" pointer-events="none"><path d="M0 -6V0H${SL}V-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="${SL/2}" y="-10" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${sm} m</text></g>`;
 }
 function edBar(){
-  const s=edS();if(!s)return;const it=edIt(),bot=ed.el.querySelector("#wpebot"),pl=bot.querySelector(".wpe-pal"),sl=pl?pl.scrollLeft:0,T=it&&(WT[it.t]||WT.teks);
+  const s=edS();if(!s)return;const it=edIt(),ids=edIds(),bot=ed.el.querySelector("#wpebot"),pl=bot.querySelector(".wpe-pal"),sl=pl?pl.scrollLeft:0,T=it&&(WT[it.t]||WT.teks);
   let h='<div class="wpe-ctx">';
-  if(it)h+=`<div class="wpe-sel"><b>${esc(it.label||T.n)}</b><span>${T.n} · ${r2(it.w)} × ${r2(it.h)} m</span></div><div class="wpe-act">`+[["edit","edit","Ubah"],["rot","rot","Putar"],["dup","copy","Salin"],["front","front","Depan"],["del","trash","Hapus"]].map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&T.sh==="c"?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
-  else h+=`<div class="wpe-hint"><b>Tambah elemen dari daftar di bawah</b><span>Geser kanvas dengan satu jari, cubit untuk zoom. Ikon putar di kanan memutar tampilan agar ruang yang melebar jadi lebih besar. Ketuk elemen, lalu geser atau tarik pojoknya.</span></div>`;
+  if(ids.length>1){
+    const L=edItems(),cnt={};L.forEach(x=>{cnt[x.t]=(cnt[x.t]||0)+1});
+    const sm=Object.keys(cnt).map(t=>(WT[t]||WT.teks).n+" ×"+cnt[t]).join(", "),allC=L.every(x=>(WT[x.t]||{}).sh==="c");
+    const B=[["al_l","alL","Kiri"],["al_c","alC","Tengah H"],["al_r","alR","Kanan"],["al_t","alT","Atas"],["al_m","alM","Tengah V"],["al_b","alB","Bawah"],["ds_h","dH","Sebar H"],["ds_v","dV","Sebar V"],["grid","grid","Grid"],["dup","copy","Salin"],["rot","rot","Putar"],["front","front","Depan"],["del","trash","Hapus"]];
+    h+=`<div class="wpe-sel"><b>${ids.length} elemen dipilih</b><span>${esc(sm)}</span></div><div class="wpe-act sc">`+B.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&allC?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
+  }else if(it){
+    const A=[["edit","edit","Ubah"],["rot","rot","Putar"],["dup","copy","Salin"],["front","front","Depan"]];
+    if(s.items.filter(x=>x.t===it.t).length>1)A.push(["same","multi","Sejenis"]);A.push(["del","trash","Hapus"]);
+    h+=`<div class="wpe-sel"><b>${esc(it.label||T.n)}</b><span>${T.n} · ${r2(it.w)} × ${r2(it.h)} m</span></div><div class="wpe-act" style="grid-template-columns:repeat(${A.length},1fr)">`+A.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&T.sh==="c"?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
+  }
+  else h+=ed.multi?`<div class="wpe-hint"><b>Mode pilih banyak</b><span>Ketuk elemen atau seret di area kosong untuk memilih.</span><button type="button" class="btn g s" data-k="selall" style="align-self:center">Pilih semua</button></div>`:`<div class="wpe-hint"><b>Tambah elemen dari daftar di bawah</b><span>Geser kanvas dengan satu jari, cubit untuk zoom. Ketuk elemen untuk mengedit, atau pakai ikon kotak di atas untuk memilih banyak sekaligus.</span></div>`;
   h+=`</div><div class="wpe-pal">${Object.keys(WT).map(k=>`<button type="button" data-k="add" data-t="${k}"><i style="background:${WT[k].c}"></i>${WT[k].n}</button>`).join("")}</div>`;
   bot.innerHTML=h;const p2=bot.querySelector(".wpe-pal");if(p2)p2.scrollLeft=sl;
   ed.el.querySelector('[data-k="undo"]').disabled=!ed.undo.length;ed.el.querySelector('[data-k="redo"]').disabled=!ed.redo.length;
+  ed.el.querySelector('[data-k="multi"]').setAttribute("aria-pressed",String(!!ed.multi));
   ed.el.querySelector('[data-k="snap"]').textContent="Snap "+WSL[wpSnap];
-  ed.el.querySelector(".ttl b").textContent=s.name;ed.el.querySelector(".ttl span").textContent=s.w+" × "+s.h+" m · "+s.items.length+" elemen";
+  const vs=wpVars(s),vn=vs.length>1?(vs.find(v=>v.id===s.vid)||{}).name:"";
+  ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=s.w+" × "+s.h+" m · "+s.items.length+" elemen";
 }
 function edFit(){
   const c=ed.cv.getBoundingClientRect(),s=edS();if(!s||!c.width)return;
@@ -1266,7 +1437,7 @@ const edMid=()=>{const c=ed.cv.getBoundingClientRect();return[c.width/2,c.height
 function edPush(){ed.undo.push(JSON.stringify(edS().items));if(ed.undo.length>60)ed.undo.shift();ed.redo=[]}
 function edHist(from,to){
   const s=edS();if(!s||!from.length)return;to.push(JSON.stringify(s.items));s.items=JSON.parse(from.pop());
-  if(!s.items.some(x=>x.id===ed.sel))ed.sel="";save();edDraw();edBar();
+  edSet(edIds().filter(id=>s.items.some(x=>x.id===id)));save();edDraw();edBar();
 }
 function edToast(m,undo){
   const t=ed.el.querySelector("#wpe-toast");t.innerHTML=esc(m)+(undo?'<button type="button" data-k="undo">Urungkan</button>':"");t.style.display="flex";clearTimeout(edToast.t);edToast.t=setTimeout(()=>{t.style.display="none"},4000);
@@ -1280,24 +1451,64 @@ function edAdd(t){
   const w=p.matrixTransform(g.getScreenCTM().inverse());
   it.x=snp(w.x/WU-it.w/2);it.y=snp(w.y/WU-it.h/2);
   s.items.forEach(o=>{if(Math.abs(o.x-it.x)<.01&&Math.abs(o.y-it.y)<.01){it.x+=wpSnap;it.y+=wpSnap}});
-  edClamp(s,it);s.items.push(it);ed.sel=it.id;save();edDraw();edBar();
+  edClamp(s,it);s.items.push(it);edSet([it.id]);save();edDraw();edBar();
 }
+const edIds=()=>ed.ms&&ed.ms.length>1?ed.ms:(ed.sel?[ed.sel]:[]);
+const edSet=ids=>{ids=Array.from(new Set(ids));if(ids.length>1){ed.ms=ids;ed.sel=""}else{ed.ms=[];ed.sel=ids[0]||""}};
+const edItems=()=>{const s=edS();if(!s)return[];const ids=edIds();return s.items.filter(x=>ids.indexOf(x.id)>=0)};
+const edBB=L=>({x0:Math.min(...L.map(a=>a.x)),y0:Math.min(...L.map(a=>a.y)),x1:Math.max(...L.map(a=>a.x+a.w)),y1:Math.max(...L.map(a=>a.y+a.h))});
+function edNextLabel(s,label,extra){const m=/^(.*?)(\d+)$/.exec(label||"");if(!m)return label;let mx=0;s.items.concat(extra||[]).forEach(o=>{const q=/^(.*?)(\d+)$/.exec(o.label||"");if(q&&q[1]===m[1])mx=Math.max(mx,+q[2])});return m[1]+(mx+1)}
 function edDel(){
-  const s=edS(),it=edIt();if(!s||!it)return;edPush();s.items=s.items.filter(x=>x.id!==it.id);ed.sel="";save();edDraw();edBar();edToast("Elemen dihapus",true);
+  const s=edS(),L=edItems();if(!s||!L.length)return;edPush();const ids=L.map(x=>x.id);
+  s.items=s.items.filter(x=>ids.indexOf(x.id)<0);edSet([]);save();edDraw();edBar();edToast(L.length>1?L.length+" elemen dihapus":"Elemen dihapus",true);
 }
 function edDup(){
-  const s=edS(),it=edIt();if(!s||!it)return;edPush();
-  const c=Object.assign({},it,{id:uid(),x:it.x+Math.max(wpSnap,.5),y:it.y+Math.max(wpSnap,.5)});
-  if(c.label)c.label=c.label.replace(/\d+$/,m=>+m+1);
-  edClamp(s,c);s.items.push(c);ed.sel=c.id;save();edDraw();edBar();
+  const s=edS(),L=edItems();if(!s||!L.length)return;edPush();
+  const d=Math.max(wpSnap,.5),N=[];
+  L.forEach(it=>{const c=Object.assign({},it,{id:uid(),x:it.x+d,y:it.y+d});if(c.label)c.label=edNextLabel(s,c.label,N);N.push(c)});
+  const bb=edBB(N),sx=Math.min(0,s.w-bb.x1),sy=Math.min(0,s.h-bb.y1);
+  N.forEach(c=>{c.x=r2(c.x+sx);c.y=r2(c.y+sy);edClamp(s,c);s.items.push(c)});
+  edSet(N.map(c=>c.id));save();edDraw();edBar();
 }
 function edRot(){
-  const s=edS(),it=edIt();if(!s||!it||(WT[it.t]||{}).sh==="c")return;edPush();
-  const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=cx-it.w/2;it.y=cy-it.h/2;edClamp(s,it);save();edDraw();edBar();
+  const s=edS(),L=edItems().filter(it=>(WT[it.t]||{}).sh!=="c");if(!s||!L.length)return;edPush();
+  L.forEach(it=>{const cx=it.x+it.w/2,cy=it.y+it.h/2;[it.w,it.h]=[it.h,it.w];it.x=cx-it.w/2;it.y=cy-it.h/2;edClamp(s,it)});save();edDraw();edBar();
 }
 function edFront(){
-  const s=edS(),it=edIt();if(!s||!it||s.items[s.items.length-1]===it)return;edPush();
-  s.items=s.items.filter(x=>x!==it).concat(it);save();edDraw();edToast("Dipindah ke depan");
+  const s=edS(),L=edItems();if(!s||!L.length)return;edPush();
+  s.items=s.items.filter(x=>L.indexOf(x)<0).concat(L);save();edDraw();edToast("Dipindah ke depan");
+}
+function edAlign(m){
+  const s=edS(),L=edItems();if(!s||L.length<2)return;edPush();const b=edBB(L);
+  L.forEach(a=>{
+    if(m==="l")a.x=b.x0;else if(m==="r")a.x=b.x1-a.w;else if(m==="c")a.x=(b.x0+b.x1)/2-a.w/2;
+    else if(m==="t")a.y=b.y0;else if(m==="b")a.y=b.y1-a.h;else if(m==="m")a.y=(b.y0+b.y1)/2-a.h/2;
+    a.x=r2(a.x);a.y=r2(a.y);edClamp(s,a)});
+  save();edDraw();edBar();edToast("Elemen diratakan",true);
+}
+function edDist(ax){
+  const s=edS(),L=edItems();if(!s)return;if(L.length<3){edToast("Pilih minimal 3 elemen untuk disebar");return}
+  edPush();const H=ax==="h",P=H?"x":"y",Z=H?"w":"h",A=L.slice().sort((a,b)=>(a[P]+a[Z]/2)-(b[P]+b[Z]/2));
+  const lo=A[0][P],hi=A[A.length-1][P]+A[A.length-1][Z],tot=A.reduce((t,a)=>t+a[Z],0),gap=(hi-lo-tot)/(A.length-1);let c=lo;
+  A.forEach(a=>{a[P]=r2(c);c+=a[Z]+gap;edClamp(s,a)});
+  save();edDraw();edBar();edToast("Jarak disamakan",true);
+}
+function edGrid(){
+  const s=edS(),L=edItems();if(!s||L.length<2)return;
+  const tol=Math.max(.4,Math.min(...L.map(a=>a.h))/2),rows=[];
+  L.slice().sort((a,b)=>a.y-b.y||a.x-b.x).forEach(a=>{const r=rows.find(r=>Math.abs(r.y-a.y)<=tol);if(r)r.n++;else rows.push({y:a.y,n:1})});
+  const rowOf=a=>rows.findIndex(r=>Math.abs(r.y-a.y)<=tol),def=Math.max(1,Math.max(...rows.map(r=>r.n)));
+  form("Susun grid",`<div class="two"><div><label>Jumlah kolom</label><input name="cols" type="number" min="1" max="30" inputmode="numeric" value="${def}"></div><div><label>Jarak antar elemen (m)</label><input name="gap" inputmode="decimal" value="0.8"></div></div><p class="sub">Disusun dari atas ke bawah, kiri ke kanan, mulai dari pojok kiri-atas pilihan.</p>`,f=>{
+    const cols=Math.min(30,Math.max(1,parseInt(f.get("cols"),10)||def)),gap=Math.max(0,dec(f.get("gap"))),bb=edBB(L);
+    const A=L.slice().sort((a,b)=>rowOf(a)-rowOf(b)||a.x-b.x),cw=Math.max(...A.map(a=>a.w))+gap,ch=Math.max(...A.map(a=>a.h))+gap;
+    const tw=cols*cw-gap,th=Math.ceil(A.length/cols)*ch-gap,ox=Math.max(0,Math.min(bb.x0,s.w-tw)),oy=Math.max(0,Math.min(bb.y0,s.h-th));
+    edPush();
+    A.forEach((a,i)=>{a.x=r2(ox+(i%cols)*cw+(cw-gap-a.w)/2);a.y=r2(oy+Math.floor(i/cols)*ch+(ch-gap-a.h)/2);edClamp(s,a)});
+    edDraw();edBar();
+  });
+}
+function edSame(){
+  const s=edS(),it=edIt();if(!s||!it)return;const L=s.items.filter(x=>x.t===it.t);edSet(L.map(x=>x.id));edDraw();edBar();edToast(L.length+" "+(WT[it.t]||WT.teks).n+" dipilih");
 }
 function edEdit(){
   const s=edS(),it=edIt();if(!s||!it)return;
@@ -1310,11 +1521,24 @@ function edDown(ev){
   if(ev.button>0)return;const E=ed,P=E.P;
   try{E.svg.setPointerCapture(ev.pointerId)}catch(x){}
   P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-  if(P.size===2){const[a,b]=[...P.values()],r=E.cv.getBoundingClientRect();E.gest=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
+  if(P.size===2){const[a,b]=[...P.values()],r=E.cv.getBoundingClientRect();E.gest=null;E.mq=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
   if(P.size>2)return;
   const hd=ev.target.closest&&ev.target.closest("[data-h]"),pi=ev.target.closest&&ev.target.closest(".pi"),s=edS();if(!s)return;
+  const multi=E.multi||ev.shiftKey;
   if(hd&&edIt()){const it=edIt(),p=edPt(ev);E.gest={m:"rs",h:hd.dataset.h,it,x0:it.x,y0:it.y,w0:it.w,h0:it.h,moved:false}}
-  else if(pi){const it=s.items.find(x=>x.id===pi.dataset.id);if(!it)return;const p=edPt(ev),was=E.sel===it.id;E.sel=it.id;E.gest={m:"mv",it,ox:p.x-it.x*WU,oy:p.y-it.y*WU,cx:ev.clientX,cy:ev.clientY,moved:false};if(!was){edDraw();edBar()}}
+  else if(pi){
+    const it=s.items.find(x=>x.id===pi.dataset.id);if(!it)return;
+    const p=edPt(ev),ids=edIds(),inSel=ids.indexOf(it.id)>=0;
+    if(multi||(inSel&&ids.length>1)){
+      if(!inSel)edSet(ids.concat(it.id));
+      E.gest={m:"gm",its:edItems().map(x=>({it:x,x0:x.x,y0:x.y})),p0:p,cx:ev.clientX,cy:ev.clientY,moved:false,tap:multi&&inSel?it.id:""};
+      if(!inSel){edDraw();edBar()}
+    }else{
+      const was=E.sel===it.id&&ids.length===1;edSet([it.id]);
+      E.gest={m:"mv",it,ox:p.x-it.x*WU,oy:p.y-it.y*WU,cx:ev.clientX,cy:ev.clientY,moved:false};if(!was){edDraw();edBar()}
+    }
+  }
+  else if(multi)E.gest={m:"mq",p0:edPt(ev),cx:ev.clientX,cy:ev.clientY,moved:false,base:edIds().slice()};
   else E.gest={m:"pan",cx:ev.clientX,cy:ev.clientY,tx:E.v.tx,ty:E.v.ty,moved:false};
 }
 function edMove(ev){
@@ -1329,6 +1553,19 @@ function edMove(ev){
     if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;
     const p=edPt(ev),it=g.it,x=r2(Math.min(Math.max(0,snp((p.x-g.ox)/WU)),s.w-it.w)),y=r2(Math.min(Math.max(0,snp((p.y-g.oy)/WU)),s.h-it.h));
     if(x===it.x&&y===it.y)return;if(!g.moved){edPush();g.moved=true}it.x=x;it.y=y;edDraw();return;
+  }
+  if(g.m==="gm"){
+    if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;
+    const p=edPt(ev),x0=Math.min(...g.its.map(a=>a.x0)),y0=Math.min(...g.its.map(a=>a.y0)),x1=Math.max(...g.its.map(a=>a.x0+a.it.w)),y1=Math.max(...g.its.map(a=>a.y0+a.it.h));
+    const dx=r2(Math.min(Math.max(snp((p.x-g.p0.x)/WU),-x0),s.w-x1)),dy=r2(Math.min(Math.max(snp((p.y-g.p0.y)/WU),-y0),s.h-y1));
+    if(g.its.every(a=>r2(a.x0+dx)===a.it.x&&r2(a.y0+dy)===a.it.y))return;
+    if(!g.moved){edPush();g.moved=true}
+    g.its.forEach(a=>{a.it.x=r2(a.x0+dx);a.it.y=r2(a.y0+dy)});edDraw();return;
+  }
+  if(g.m==="mq"){
+    if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;g.moved=true;
+    const p=edPt(ev),x=Math.min(g.p0.x,p.x)/WU,y=Math.min(g.p0.y,p.y)/WU,w=Math.abs(p.x-g.p0.x)/WU,h=Math.abs(p.y-g.p0.y)/WU;
+    E.mq={x,y,w,h};edSet(g.base.concat(s.items.filter(it=>it.x<x+w&&it.x+it.w>x&&it.y<y+h&&it.y+it.h>y).map(it=>it.id)));edDraw();return;
   }
   if(g.m==="rs"){
     const p=edPt(ev),it=g.it,px=Math.min(Math.max(0,p.x/WU),s.w),py=Math.min(Math.max(0,p.y/WU),s.h),mn=Math.max(.25,wpSnap),W=g.h.includes("w"),N=g.h.includes("n"),ax=W?g.x0+g.w0:g.x0,ay=N?g.y0+g.h0:g.y0;
@@ -1345,33 +1582,44 @@ function edUp(ev){
   const E=ed;if(!E||!E.P.has(ev.pointerId))return;E.P.delete(ev.pointerId);
   if(E.pinch){if(E.P.size<2)E.pinch=null;E.gest=null;return}
   const g=E.gest;E.gest=null;if(!g)return;
-  if(g.m==="pan"&&!g.moved&&ev.type==="pointerup"&&E.sel){E.sel="";edDraw();edBar()}
+  if(g.m==="pan"&&!g.moved&&ev.type==="pointerup"&&edIds().length){edSet([]);edDraw();edBar()}
+  else if(g.m==="gm"){if(g.moved){save();edBar()}else if(g.tap){edSet(edIds().filter(i=>i!==g.tap));edDraw();edBar()}}
+  else if(g.m==="mq"){E.mq=null;if(!g.moved&&ev.type==="pointerup")edSet([]);edDraw();edBar()}
   else if((g.m==="mv"||g.m==="rs")&&g.moved){save();edBar()}
 }
 function edKey(ev){
   if(!ed||(dlg&&dlg.open)||/INPUT|SELECT|TEXTAREA/.test((ev.target||{}).tagName||""))return;
   const k=ev.key,mod=ev.ctrlKey||ev.metaKey;
   if(k==="Escape"){edClose();return}
+  if(mod&&k.toLowerCase()==="a"){ev.preventDefault();const s0=edS();if(s0){edSet(s0.items.map(x=>x.id));edDraw();edBar()}return}
   if(mod&&k.toLowerCase()==="z"){ev.preventDefault();ev.shiftKey?edHist(ed.redo,ed.undo):edHist(ed.undo,ed.redo);return}
   if(mod&&k.toLowerCase()==="y"){ev.preventDefault();edHist(ed.redo,ed.undo);return}
-  if((k==="Delete"||k==="Backspace")&&ed.sel){ev.preventDefault();edDel();return}
-  const it=edIt(),s=edS();
-  if(it&&s&&k.startsWith("Arrow")){ev.preventDefault();edPush();const d=wpSnap;if(k==="ArrowLeft")it.x-=d;if(k==="ArrowRight")it.x+=d;if(k==="ArrowUp")it.y-=d;if(k==="ArrowDown")it.y+=d;edClamp(s,it);save();edDraw()}
+  if((k==="Delete"||k==="Backspace")&&edIds().length){ev.preventDefault();edDel();return}
+  const L=edItems(),s=edS();
+  if(L.length&&s&&k.startsWith("Arrow")){
+    ev.preventDefault();edPush();const d=wpSnap;let dx=0,dy=0;
+    if(k==="ArrowLeft")dx=-d;if(k==="ArrowRight")dx=d;if(k==="ArrowUp")dy=-d;if(k==="ArrowDown")dy=d;
+    const b=edBB(L);dx=Math.min(Math.max(dx,-b.x0),s.w-b.x1);dy=Math.min(Math.max(dy,-b.y0),s.h-b.y1);
+    L.forEach(a=>{a.x=r2(a.x+dx);a.y=r2(a.y+dy)});save();edDraw();
+  }
 }
 function edClick(ev){
   const b=ev.target.closest("[data-k]");if(!b||!ed)return;const k=b.dataset.k;
   ({close:()=>edClose(),undo:()=>edHist(ed.undo,ed.redo),redo:()=>edHist(ed.redo,ed.undo),zin:()=>{const m=edMid();edZoom(1.35,m[0],m[1])},zout:()=>{const m=edMid();edZoom(1/1.35,m[0],m[1])},
    fit:()=>{edFit();edDraw()},vrot:()=>{ed.v.rot=ed.v.rot?0:90;edFit();edDraw()},snap:()=>{wpSnap=WSN[(WSN.indexOf(wpSnap)+1)%WSN.length];try{localStorage.setItem(WEK,String(wpSnap))}catch(x){}edBar()},
-   add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,dup:edDup,front:edFront,del:edDel}[k]||(()=>{}))();
+   add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,dup:edDup,front:edFront,del:edDel,
+   multi:()=>{ed.multi=!ed.multi;edBar();edToast(ed.multi?"Mode pilih banyak aktif":"Mode pilih banyak mati")},
+   same:edSame,selall:()=>{const s=edS();if(s){edSet(s.items.map(x=>x.id));edDraw();edBar()}},
+   al_l:()=>edAlign("l"),al_c:()=>edAlign("c"),al_r:()=>edAlign("r"),al_t:()=>edAlign("t"),al_m:()=>edAlign("m"),al_b:()=>edAlign("b"),ds_h:()=>edDist("h"),ds_v:()=>edDist("v"),grid:edGrid}[k]||(()=>{}))();
 }
 function edPop(){if(ed)edClose(true)}
 function wpeOpen(id){
   const s=wpCur();if(!s||ed)return;
   const el=document.createElement("div");el.id="wped";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Editor denah");
-  el.innerHTML=`<div class="wpe-top"><button type="button" class="btn s" data-k="close">Selesai</button><div class="ttl"><b></b><span></span></div><button type="button" class="wpe-ib" data-k="undo" aria-label="Urungkan">${ic("undo")}</button><button type="button" class="wpe-ib" data-k="redo" aria-label="Ulangi">${ic("redo")}</button></div>`
+  el.innerHTML=`<div class="wpe-top"><button type="button" class="btn s" data-k="close">Selesai</button><div class="ttl"><b></b><span></span></div><button type="button" class="wpe-ib" data-k="multi" aria-label="Pilih banyak elemen" aria-pressed="false">${ic("multi")}</button><button type="button" class="wpe-ib" data-k="undo" aria-label="Urungkan">${ic("undo")}</button><button type="button" class="wpe-ib" data-k="redo" aria-label="Ulangi">${ic("redo")}</button></div>`
    +`<div class="wpe-cv"><svg id="wpesvg" role="img" aria-label="Denah ${esc(s.name)}"></svg><div class="wpe-zoom"><button type="button" class="wpe-ib" data-k="zin" aria-label="Perbesar">${ic("plus")}</button><button type="button" class="wpe-ib" data-k="zout" aria-label="Perkecil">${ic("minus")}</button><button type="button" class="wpe-ib" data-k="fit" aria-label="Pas ke layar">${ic("fit")}</button><button type="button" class="wpe-ib" data-k="vrot" aria-label="Putar tampilan">${ic("vrot")}</button></div><button type="button" class="wpe-snap" data-k="snap"></button><div id="wpe-toast"></div></div><div class="wpe-bot" id="wpebot"></div>`;
   document.body.appendChild(el);document.documentElement.classList.add("wpe-on");
-  ed={ev:cur,sid:s.id,sel:id&&s.items.some(x=>x.id===id)?id:"",undo:[],redo:[],v:{k:1,tx:0,ty:0,rot:0},fit:true,kfit:1,P:new Map(),gest:null,pinch:null,el,cv:el.querySelector(".wpe-cv"),svg:el.querySelector("#wpesvg")};
+  ed={ev:cur,sid:s.id,sel:id&&s.items.some(x=>x.id===id)?id:"",ms:[],multi:false,mq:null,undo:[],redo:[],v:{k:1,tx:0,ty:0,rot:0},fit:true,kfit:1,P:new Map(),gest:null,pinch:null,el,cv:el.querySelector(".wpe-cv"),svg:el.querySelector("#wpesvg")};
   const sv=ed.svg;
   sv.addEventListener("pointerdown",edDown);sv.addEventListener("pointermove",edMove);sv.addEventListener("pointerup",edUp);sv.addEventListener("pointercancel",edUp);
   sv.addEventListener("wheel",ev=>{ev.preventDefault();const r=ed.cv.getBoundingClientRect();edZoom(Math.exp(-ev.deltaY*.0015),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
@@ -1416,7 +1664,7 @@ document.addEventListener("click",ev=>{
     cur=d.e;draft=null;stEdit=false;if(view==="gabungan")view=prevView&&prevView!=="gabungan"?prevView:"ringkasan";render();return}
   if(d.v){view=d.v;scrollTo(0,0);render();return}
   if(d.f){flt=d.f;render();return}
-  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),wpnew:()=>wpForm(null,d.tpl),wpinfo:()=>wpForm(wpCur().id),wpsel:()=>{wpS=d.id;wpSel="";render()},wptab:()=>{wpT=d.t;wpSel="";render()},wpopen:()=>wpeOpen(d.id),wpdelit:()=>wpDelAsk(d.id),wpclear:()=>wpClearAsk(),wpdelev:()=>wpDelEv(),wprun:()=>wpRunForm(d.id),wpshare:()=>wpShare(),
+  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),wpnew:()=>wpForm(null,d.tpl),wpinfo:()=>wpForm(wpCur().id),wpsel:()=>{wpS=d.id;wpSel="";render()},wptab:()=>{wpT=d.t;wpSel="";render()},wpopen:()=>wpeOpen(d.id),wpdelit:()=>wpDelAsk(d.id),wpclear:()=>wpClearAsk(),wpdelev:()=>wpDelEv(),wprun:()=>wpRunForm(d.id),wpshare:()=>wpShare(),wpexp:()=>wpExpSheet(d.k),expgo:()=>expGo(d.k),expshare:()=>expShare(),expdl:()=>expDl(),wpvsel:()=>{wpCmp=false;wpSwitch(wpCur(),d.id);save();render()},wpvnew:()=>wpVarNew(),wpvedit:()=>wpVarEdit(),wpcmp:()=>{wpCmp=!wpCmp;render()},wpuse:()=>{wpSwitch(wpCur(),d.id);wpCmp=false;save();render()},
   wptpl:()=>{const s=wpCur(),T=WTPL[/akad/i.test(s.name)?"akad":"resepsi"];s.run=T.run.map(a=>({id:uid(),time:a[0],title:a[1],pic:"",note:""}));save();render()},plink:()=>plinkSheet(),ibsave:()=>ibSave(),ibcopy:()=>ibCopy(),ibshare:()=>ibShare(),ibpull:()=>pullInbox(false),ibdisc:()=>{setCfg({inbox:null});plinkSheet();toast("Link diputuskan")},pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
   pstart:()=>{if(!pinCfg()){toast("Buat PIN dulu. PIN dipakai untuk keluar dari mode pasangan.");pinCreate();return}
     sheet(`<h3>Aktifkan mode pasangan?</h3><p class="sub">Yang terlihat hanya kebutuhan dan rekap barang beserta rencana nominalnya. Saldo tabungan, setoran, strategi, belanja, dan pengaturan disembunyikan. Keluar dari mode ini perlu PIN lu.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="pgo">Aktifkan</button></div>`);
