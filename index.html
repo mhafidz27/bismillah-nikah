@@ -306,6 +306,10 @@ html.locked .fab{visibility:hidden}
 .ck{flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid var(--line);background:none;color:transparent;display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .rwx.gd{gap:10px}.rwx.gd .rw{padding:11px 0}.rwx.dn .t{text-decoration:line-through;color:var(--mute)}
+.wps{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:4px 0 10px;user-select:none;-webkit-user-select:none}.pi{cursor:grab;touch-action:none}
+.pal{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.pal .btn{flex:none;white-space:nowrap}
+.wsel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.wsel .bg{display:flex;gap:6px;flex-wrap:wrap}
+.tm{flex:none;min-width:54px;font-weight:800;color:var(--acc)}
 .ft+.dt{margin-top:16px}
 .dt summary{cursor:pointer;font-weight:700;padding:2px 0 10px;list-style:none}.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:"›";float:right;transition:transform .15s;font-size:20px;line-height:1;color:var(--mute)}.dt[open] summary::after{transform:rotate(90deg)}
 /* ---- calon vendor ---- */
@@ -353,7 +357,7 @@ const sum=(a,k)=>a.reduce((t,x)=>t+(x[k]||0),0);
 const fd=d=>+d.slice(8)+" "+MON[+d.slice(5,7)-1]+" "+d.slice(0,4);
 const dd=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
 const money=n=>n?Number(n).toLocaleString("id-ID"):"";
-const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[],strat:null});
+const blank=k=>({title:NM[k],date:"",target:0,buf:10,items:[],buys:[],log:[],strat:null,wp:{ss:[]}});
 function norm(d){EV.forEach(k=>{const E=Object.assign(blank(k),d[k]);E.log=(E.log||[]).map(l=>Object.assign({part:"Bebas"},l));E.buys=(E.buys||[]).map(b=>Object.assign({type:"Beli"},b));E.items=(E.items||[]).map(i=>{if(i.paid>0)E.buys.push({id:uid(),date:today(),name:"Pembayaran "+i.name,item:i.id,amt:i.paid,type:"Beli",note:"Dari data lama"});delete i.paid;return Object.assign({prio:"Penting",vendor:"",contact:"",due:"",note:"",refs:[],goods:[]},i)});d[k]=E});return d}
 function load(){try{const r=localStorage.getItem(KEY)||localStorage.getItem("tabungan-nikah-v2")||localStorage.getItem("tabungan-nikah-v1");if(r){const d=JSON.parse(r);if(d&&d.lamaran&&d.nikahan)return norm(d)}}catch(e){}return{lamaran:blank("lamaran"),nikahan:blank("nikahan")}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
@@ -363,7 +367,7 @@ const PARTK="tabungan-nikah-partner";let partner=(()=>{try{return localStorage.g
 const PV=[["kebutuhan","Kebutuhan"],["rekap","Rekap"]],viewsNow=()=>partner?PV:VIEWS;
 const PA=new Set(["iv","item","good","gtog","gsync","rekapshare","fab","pexit","gopen","starter","refnew","refedit","refpick"]);
 try{privat=localStorage.getItem(PRIV)==="1"}catch(e){}
-try{const u=JSON.parse(localStorage.getItem(UI)||"{}");if(EV.includes(u.cur))cur=u.cur;if(u.view==="pengaturan"||u.view==="gabungan"||u.view==="rekap"||VIEWS.some(v=>v[0]===u.view))view=u.view;if(["semua","belum","berjalan","lunas"].includes(u.flt))flt=u.flt;if(["kategori","nominal","jatuh","prio"].includes(u.srt))srt=u.srt}catch(e){}
+try{const u=JSON.parse(localStorage.getItem(UI)||"{}");if(EV.includes(u.cur))cur=u.cur;if(u.view==="pengaturan"||u.view==="gabungan"||u.view==="rekap"||u.view==="planner"||VIEWS.some(v=>v[0]===u.view))view=u.view;if(["semua","belum","berjalan","lunas"].includes(u.flt))flt=u.flt;if(["kategori","nominal","jatuh","prio"].includes(u.srt))srt=u.srt}catch(e){}
 const META="tabungan-nikah-meta";
 const meta=()=>{try{return JSON.parse(localStorage.getItem(META))||{}}catch(e){return{}}};
 const setMeta=o=>{try{localStorage.setItem(META,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
@@ -461,7 +465,7 @@ function row(e,i){
   const sub=[i.prio,i.vendor,i.due&&st!=="lunas"?dueLabel(i.due):"",(i.refs&&i.refs.length)?i.refs.length+" calon vendor":"",(i.goods&&i.goods.length)?i.goods.length+" barang":"",!partner&&i.by==="p"?"dari pasangan":""].filter(Boolean).map(esc).join(" · ");
   return`<button class="rw" data-a="iv" data-id="${i.id}">${pie}<div class="m"><div class="t">${esc(i.name)}</div><div class="s">${sub}</div></div><div class="v">${rp(i.plan)}<div class="s" style="font-weight:400">${s&&!partner?(i.plan>s?"sisa "+rp(i.plan-s):"terbayar "+rp(s)):""}</div></div></button>`;
 }
-const seg=a=>(partner?`<div class="note" style="margin-bottom:12px">Mode pasangan: tambah kebutuhan dan barang beserta nominalnya di sini.</div>`:"")+`<div class="fl" style="margin-bottom:12px">${[["kebutuhan","Daftar"],["rekap","Rekap barang"]].map(v=>`<button data-v="${v[0]}" aria-pressed="${a===v[0]}">${v[1]}</button>`).join("")}</div>`;
+const seg=a=>(partner?`<div class="note" style="margin-bottom:12px">Mode pasangan: tambah kebutuhan dan barang beserta nominalnya di sini.</div>`:"")+`<div class="fl" style="margin-bottom:12px">${[["kebutuhan","Daftar"],["rekap","Rekap barang"]].concat(partner?[]:[["planner","Planner"]]).map(v=>`<button data-v="${v[0]}" aria-pressed="${a===v[0]}">${v[1]}</button>`).join("")}</div>`;
 function vKebutuhan(e,c){
   let h=`<section class="sec">${seg("kebutuhan")}<div class="sh"><div><h2>Kebutuhan</h2><span class="sub">Rencana ${rp(c.plan)}${e.target&&!partner?" · target "+rp(e.target):""}</span></div><span class="bg"><button class="btn g s" data-a="starter">Daftar awal</button><button class="btn s add" data-a="item">Tambah</button></span></div><div class="fl">`;
   if(!partner)[["semua","Semua"],["belum","Belum"],["berjalan","Sebagian"],["lunas","Lunas"]].forEach(f=>h+=`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]}</button>`);
@@ -926,9 +930,9 @@ function render(){
   document.documentElement.classList.toggle("nikahan",cur==="nikahan"&&view!=="gabungan");
   {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--deep").trim()||"#0c3b34"}
   $("nv").style.gridTemplateColumns=partner?"repeat("+PV.length+",1fr)":"";
-  $("nv").innerHTML=viewsNow().map(v=>`<button data-v="${v[0]}"${v[0]===view||(view==="rekap"&&v[0]==="kebutuhan"&&!partner)?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]==="rekap"?"belanja":v[0]}" aria-hidden="true"></i>${v[0]==="strategi"&&!partner&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
+  $("nv").innerHTML=viewsNow().map(v=>`<button data-v="${v[0]}"${v[0]===view||(["rekap","planner"].includes(view)&&v[0]==="kebutuhan"&&!partner)?' aria-current="page"':""}><span class="nic"><i class="ni ni-${v[0]==="rekap"?"belanja":v[0]}" aria-hidden="true"></i>${v[0]==="strategi"&&!partner&&remList(S[cur]).some(r=>r.urgent)?'<b class="pip"></b>':""}</span><span>${v[1]}</span></button>`).join("");
   const e=S[cur],c=calc(e),qf=document.activeElement&&document.activeElement.id==="q";
-  view==="gabungan"?heroAll():hero(e,c);$("v").classList.toggle("anim",lastKey!==view+cur);lastKey=view+cur;$("fab").hidden=view==="pengaturan"||view==="gabungan"||view==="rekap";$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi,pengaturan:vPengaturan,gabungan:vGabungan,rekap:vRekap}[view](e,c);
+  view==="gabungan"?heroAll():hero(e,c);$("v").classList.toggle("anim",lastKey!==view+cur);lastKey=view+cur;$("fab").hidden=view==="pengaturan"||view==="gabungan"||view==="rekap"||view==="planner";$("v").innerHTML={ringkasan:vRingkasan,kebutuhan:vKebutuhan,belanja:vBelanja,tabungan:vTabungan,strategi:vStrategi,pengaturan:vPengaturan,gabungan:vGabungan,rekap:vRekap,planner:vPlanner}[view](e,c);
   if(qf){const el=$("q");el.focus();el.setSelectionRange(q.length,q.length)}
   try{const n=partner?0:EV.reduce((t,k)=>t+remList(S[k]).filter(r=>r.urgent).length,0);if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(x){}
 }
@@ -1100,6 +1104,104 @@ async function ibShare(){
   try{if(navigator.share){await navigator.share({title:"Kebutuhan kita",text:"Isi kebutuhan dan perkiraan harganya di sini ya:",url});return}}catch(x){if(x&&x.name==="AbortError")return}
   ibCopy();
 }
+/* ---- Wedding Planner ---- */
+const WU=40;let wpS="",wpT="denah",wpSel="";
+const WT={pelaminan:{n:"Pelaminan",w:4,h:2,c:"#e8c9a0"},meja_akad:{n:"Meja akad",w:2,h:1,c:"#d9b98a"},kursi:{n:"Area kursi",w:5,h:3,c:"#cfe0d8",pat:1},meja_bulat:{n:"Meja bulat",w:1.8,h:1.8,c:"#f0e2c8",sh:"c",seats:8},prasmanan:{n:"Prasmanan",w:4,h:1,c:"#e3d3b8"},panggung:{n:"Panggung",w:4,h:2.5,c:"#d6c6e8"},pintu:{n:"Pintu masuk",w:1.5,h:.5,c:"#a9d6b5"},foto:{n:"Photobooth",w:2,h:2,c:"#f2c6cf"},dok:{n:"Dokumentasi",w:1.5,h:1.5,c:"#c6d8f2"},teks:{n:"Catatan",w:3,h:1,c:"#fff3b0"}};
+const WTPL={
+  akad:{w:12,h:8,items:[["pelaminan",4,.5,4,2],["meja_akad",5,3,2,1,"Meja akad"],["kursi",1.5,4.5,4.5,3,"Keluarga L"],["kursi",6,4.5,4.5,3,"Keluarga P"],["pintu",5.25,7.5,1.5,.5]],run:[["08:00","Keluarga dan tamu hadir"],["09:00","Pembukaan dan sambutan"],["09:15","Akad nikah"],["09:45","Doa dan foto keluarga"],["10:30","Selesai"]]},
+  resepsi:{w:24,h:14,items:[["pelaminan",9.5,.5,5,2.5],["prasmanan",1,12,6,1],["foto",19,11,2,2],["pintu",11.25,13.5,1.5,.5]].concat([0,1].flatMap(r=>[0,1,2,3].map(c=>["meja_bulat",2+c*5.5,5+r*3.5,1.8,1.8,"Meja "+(r*4+c+1)]))),run:[["10:00","Tamu mulai hadir"],["11:00","Pengantin masuk"],["11:15","Sambutan dan doa"],["11:30","Makan dan foto bersama tamu"],["13:00","Penutup"]]}
+};
+const wpOf=e=>(e.wp&&Array.isArray(e.wp.ss))?e.wp.ss:((e.wp={ss:[]}).ss);
+const wpCur=()=>{const ss=wpOf(S[cur]);return ss.find(x=>x.id===wpS)||ss[0]};
+const dec=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+const sn=v=>Math.round(v*4)/4;
+function wpClamp(s,it){it.w=Math.min(it.w,s.w);it.h=Math.min(it.h,s.h);it.x=sn(Math.min(Math.max(0,it.x),s.w-it.w));it.y=sn(Math.min(Math.max(0,it.y),s.h-it.h))}
+function wpSvg(s){
+  const W=s.w*WU,H=s.h*WU;
+  let o=`<svg id="wpsvg" class="wps" viewBox="0 0 ${W} ${H}" role="img" aria-label="Denah ${esc(s.name)}"><defs><pattern id="wpg" width="${WU}" height="${WU}" patternUnits="userSpaceOnUse"><path d="M${WU} 0H0V${WU}" fill="none" stroke="#e3e0d2" stroke-width="1"/></pattern><pattern id="wpc" width="${WU/2}" height="${WU/2}" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="10" height="10" rx="2" fill="#7fa896" opacity=".55"/></pattern></defs><rect width="${W}" height="${H}" fill="#fbfaf4"/><rect width="${W}" height="${H}" fill="url(#wpg)"/>`;
+  s.items.forEach(it=>{
+    const t=WT[it.t]||WT.teks,w=it.w*WU,h=it.h*WU,sel=it.id===wpSel;let b="";
+    if(t.sh==="c"){const r=w/2,n=it.seats||0;for(let i=0;i<n;i++){const a=i/n*2*Math.PI;b+=`<circle cx="${r+Math.cos(a)*(r+8)}" cy="${r+Math.sin(a)*(r+8)}" r="5" fill="#9a8b6d"/>`}b+=`<circle cx="${r}" cy="${r}" r="${r}" fill="${t.c}" stroke="#7a6a4f" stroke-width="1.5"/>`}
+    else{b+=`<rect width="${w}" height="${h}" rx="5" fill="${t.c}" stroke="#7a6a4f" stroke-width="1.5"/>`;if(t.pat)b+=`<rect width="${w}" height="${h}" rx="5" fill="url(#wpc)"/>`}
+    if(sel)b+=`<rect x="-4" y="-4" width="${w+8}" height="${h+8}" rx="8" fill="none" stroke="#17695a" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    const lb=it.label||"",fs=Math.max(9,Math.min(14,w/Math.max(4,lb.length*.62)));
+    b+=`<text x="${w/2}" y="${h/2}" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="600" fill="#2b2a24" font-family="system-ui,sans-serif" pointer-events="none">${esc(lb)}</text>`;
+    o+=`<g class="pi" data-id="${it.id}" transform="translate(${it.x*WU} ${it.y*WU})">${b}</g>`;
+  });
+  return o+"</svg>";
+}
+function vPlanner(e,c){
+  const ss=wpOf(e);
+  let h=`<section class="sec">${seg("planner")}<div class="sh"><div><h2>Wedding planner</h2><span class="sub">Denah dan rundown per acara</span></div><button class="btn s add" data-a="wpnew">Acara</button></div>`;
+  if(!ss.length)return h+`<div class="note">Belum ada acara. Tap Acara untuk bikin denah dan rundown, misal Akad atau Resepsi. Ada template biar cepat mulai.</div></section>`;
+  const s=wpCur();wpS=s.id;
+  h+=`<div class="fl" style="margin-bottom:10px">${ss.map(x=>`<button data-a="wpsel" data-id="${x.id}" aria-pressed="${x.id===s.id}">${esc(x.name)}</button>`).join("")}</div>`
+   +`<div class="sub" style="margin-bottom:10px">${s.date?fd(s.date):"Tanggal belum diisi"}${s.time?" · "+esc(s.time):""}${s.place?" · "+esc(s.place):""}</div>`
+   +`<div class="fl" style="margin-bottom:12px">${[["denah","Denah"],["rundown","Rundown"],["info","Info"]].map(t=>`<button data-a="wptab" data-t="${t[0]}" aria-pressed="${wpT===t[0]}">${t[1]}</button>`).join("")}</div>`;
+  if(wpT==="denah"){
+    const it=s.items.find(x=>x.id===wpSel);
+    h+=`<div class="pal">${Object.keys(WT).map(k=>`<button class="btn g s" data-a="wpadd" data-t="${k}">+ ${WT[k].n}</button>`).join("")}</div>`+wpSvg(s)
+     +`<div class="sub" style="margin-bottom:8px">Ruang ${s.w} × ${s.h} m. Tap lalu geser untuk memindahkan elemen.</div>`
+     +(it?`<div class="wsel"><div><b>${esc(it.label||WT[it.t].n)}</b><div class="sub">${WT[it.t].n} · ${it.w} × ${it.h} m</div></div><div class="bg"><button class="btn g s" data-a="wpedit">Ubah</button><button class="btn g s" data-a="wprot">Putar</button><button class="btn g s" data-a="wpdup">Duplikat</button></div></div>`:`<div class="sub">${s.items.length} elemen di denah.</div>`);
+  }else if(wpT==="rundown"){
+    const R=(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
+    h+=`<div class="bg" style="margin-bottom:8px"><button class="btn s add" data-a="wprun">Kegiatan</button>${R.length?'<button class="btn g s" data-a="wpshare">Bagikan</button>':""}${!R.length&&WTPL[/akad/i.test(s.name)?"akad":/resepsi/i.test(s.name)?"resepsi":""]?'<button class="btn g s" data-a="wptpl">Isi template</button>':""}</div>`
+     +(R.length?R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join(""):`<div class="note">Belum ada kegiatan. Tambah satu per satu atau pakai template.</div>`);
+  }else{
+    h+=`<div style="margin-bottom:10px">${led("Acara",esc(s.name))}${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",s.w+" × "+s.h+" m")}${led("Elemen denah",String(s.items.length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div><button class="btn g s" data-a="wpinfo">Ubah info acara</button>`;
+  }
+  return h+"</section>";
+}
+function wpForm(id){
+  const e=S[cur],ss=wpOf(e),s=ss.find(x=>x.id===id)||{name:"",date:"",time:"",place:"",w:16,h:10};
+  form(id?"Info acara":"Acara baru",`<label>Nama acara</label><input name="name" required placeholder="Akad / Resepsi" value="${esc(s.name)}">${id?"":'<label>Mulai dari denah</label><select name="tpl"><option value="">Kosong</option><option value="akad">Template Akad</option><option value="resepsi">Template Resepsi</option></select>'}<div class="two"><div><label>Tanggal</label><input name="date" type="date" value="${s.date||""}"></div><div><label>Jam mulai</label><input name="time" type="time" value="${s.time||""}"></div></div><label>Lokasi</label><input name="place" value="${esc(s.place||"")}">${id?`<div class="two"><div><label>Lebar ruang (m)</label><input name="w" inputmode="decimal" value="${s.w}"></div><div><label>Panjang ruang (m)</label><input name="h" inputmode="decimal" value="${s.h}"></div></div>`:""}`,f=>{
+    const name=f.get("name").trim();if(!name)return false;
+    const base={name,date:f.get("date")||"",time:f.get("time")||"",place:f.get("place").trim()};
+    if(id){const w=Math.min(100,Math.max(4,dec(f.get("w"))||s.w)),h=Math.min(100,Math.max(4,dec(f.get("h"))||s.h));Object.assign(s,base,{w,h});s.items.forEach(it=>wpClamp(s,it))}
+    else{const T=WTPL[f.get("tpl")],n={id:uid(),w:T?T.w:16,h:T?T.h:10,items:T?T.items.map(a=>({id:uid(),t:a[0],x:a[1],y:a[2],w:a[3],h:a[4],label:a[5]||WT[a[0]].n,seats:WT[a[0]].seats||0})):[],run:T?T.run.map(a=>({id:uid(),time:a[0],title:a[1],pic:"",note:""})):[]};ss.push(Object.assign(n,base));wpS=n.id;wpT="denah";wpSel=""}
+  },id?()=>{e.wp.ss=ss.filter(x=>x.id!==id);wpS="";wpSel=""}:null);
+}
+function wpAdd(t){
+  const s=wpCur();if(!s)return;const T=WT[t],n=s.items.length%5*.5,it={id:uid(),t,w:T.w,h:T.h,x:0,y:0,label:T.n,seats:T.seats||0};
+  if(t==="meja_bulat")it.label="Meja "+(s.items.filter(x=>x.t===t).length+1);
+  it.x=(s.w-Math.min(it.w,s.w))/2+n;it.y=(s.h-Math.min(it.h,s.h))/2+n;wpClamp(s,it);s.items.push(it);wpSel=it.id;save();render();
+}
+function wpEdit(){
+  const s=wpCur(),it=s&&s.items.find(x=>x.id===wpSel);if(!it)return;
+  form("Ubah elemen",`<label>Label</label><input name="label" value="${esc(it.label||"")}"><div class="two"><div><label>Lebar (m)</label><input name="w" inputmode="decimal" value="${it.w}"></div><div><label>Panjang (m)</label><input name="h" inputmode="decimal" value="${it.h}"></div></div>${WT[it.t].sh==="c"?`<label>Jumlah kursi</label><input name="seats" type="number" min="0" max="16" inputmode="numeric" value="${it.seats||0}">`:""}`,f=>{
+    it.label=f.get("label").trim().slice(0,40);it.w=Math.min(s.w,Math.max(.25,dec(f.get("w"))||it.w));it.h=Math.min(s.h,Math.max(.25,dec(f.get("h"))||it.h));
+    if(WT[it.t].sh==="c"){it.h=it.w;it.seats=Math.min(16,Math.max(0,parseInt(f.get("seats"),10)||0))}wpClamp(s,it);
+  },()=>{s.items=s.items.filter(x=>x.id!==it.id);wpSel=""});
+}
+function wpRunForm(id){
+  const s=wpCur();if(!s)return;s.run=s.run||[];const r=s.run.find(x=>x.id===id)||{time:"",title:"",pic:"",note:""};
+  form(id?"Ubah kegiatan":"Tambah kegiatan",`<div class="two"><div><label>Jam</label><input name="time" type="time" value="${r.time||""}"></div><div><label>Kegiatan</label><input name="title" required value="${esc(r.title)}"></div></div><label>Penanggung jawab (opsional)</label><input name="pic" value="${esc(r.pic||"")}"><label>Catatan (opsional)</label><input name="note" value="${esc(r.note||"")}">`,f=>{
+    const o={id:r.id||uid(),time:f.get("time")||"",title:f.get("title").trim(),pic:f.get("pic").trim(),note:f.get("note").trim()};if(!o.title)return false;
+    s.run=id?s.run.map(x=>x.id===id?o:x):s.run.concat(o);
+  },id?()=>{s.run=s.run.filter(x=>x.id!==id)}:null);
+}
+async function wpShare(){
+  const s=wpCur();if(!s)return;
+  const t="RUNDOWN "+s.name.toUpperCase()+"\n"+[s.date?fd(s.date):"",s.place].filter(Boolean).join(" · ")+"\n\n"+(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99")).map(r=>(r.time||"--:--")+"  "+r.title+(r.pic?" (PIC "+r.pic+")":"")+(r.note?" - "+r.note:"")).join("\n");
+  try{if(navigator.share){await navigator.share({title:"Rundown "+s.name,text:t});return}}catch(x){if(x&&x.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("Rundown disalin")}catch(x){toast("Gagal menyalin")}
+}
+(function(){
+  let d=null;const pt=(svg,ev)=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  document.addEventListener("pointerdown",ev=>{
+    const svg=ev.target.closest&&ev.target.closest("#wpsvg");if(!svg)return;
+    const g=ev.target.closest(".pi");if(!g){if(wpSel){wpSel="";render()}return}
+    const s=wpCur(),it=s&&s.items.find(x=>x.id===g.dataset.id);if(!it)return;
+    const p=pt(svg,ev);d={g,it,s,svg,ox:p.x-it.x*WU,oy:p.y-it.y*WU,moved:false};ev.preventDefault();
+    try{g.setPointerCapture(ev.pointerId)}catch(x){}
+  });
+  document.addEventListener("pointermove",ev=>{
+    if(!d)return;const p=pt(d.svg,ev),x=sn(Math.min(Math.max(0,(p.x-d.ox)/WU),d.s.w-d.it.w)),y=sn(Math.min(Math.max(0,(p.y-d.oy)/WU),d.s.h-d.it.h));
+    if(x!==d.it.x||y!==d.it.y){d.it.x=x;d.it.y=y;d.moved=true;d.g.setAttribute("transform",`translate(${x*WU} ${y*WU})`)}
+  });
+  const end=()=>{if(!d)return;const m=d.moved,id=d.it.id;d=null;wpSel=id;if(m)save();render()};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+})();
 function setForm(){
   const e=S[cur];
   form("Atur "+NM[cur],`<label>Judul acara</label><input name="title" value="${esc(e.title)}"><label>Target budget total (Rp)</label><input name="t" inputmode="numeric" oninput="fm(this)" value="${money(e.target)}"><div class="two"><div><label>Cadangan darurat (%)</label><input name="buf" type="number" min="0" max="50" value="${e.buf}"></div><div><label>Tanggal Hari H</label><input type="date" name="d" value="${e.date}"></div></div>`,f=>{e.title=f.get("title").trim()||NM[cur];e.target=num(f.get("t"));e.buf=Math.min(50,Math.max(0,+f.get("buf")||0));e.date=f.get("d")||""});
@@ -1114,7 +1216,10 @@ document.addEventListener("click",ev=>{
     cur=d.e;draft=null;stEdit=false;if(view==="gabungan")view=prevView&&prevView!=="gabungan"?prevView:"ringkasan";render();return}
   if(d.v){view=d.v;scrollTo(0,0);render();return}
   if(d.f){flt=d.f;render();return}
-  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),plink:()=>plinkSheet(),ibsave:()=>ibSave(),ibcopy:()=>ibCopy(),ibshare:()=>ibShare(),ibpull:()=>pullInbox(false),ibdisc:()=>{setCfg({inbox:null});plinkSheet();toast("Link diputuskan")},pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
+  ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),wpnew:()=>wpForm(),wpinfo:()=>wpForm(wpCur().id),wpsel:()=>{wpS=d.id;wpSel="";render()},wptab:()=>{wpT=d.t;wpSel="";render()},wpadd:()=>wpAdd(d.t),wpedit:()=>wpEdit(),wprun:()=>wpRunForm(d.id),wpshare:()=>wpShare(),
+  wprot:()=>{const s=wpCur(),it=s&&s.items.find(x=>x.id===wpSel);if(!it)return;[it.w,it.h]=[it.h,it.w];wpClamp(s,it);save();render()},
+  wpdup:()=>{const s=wpCur(),it=s&&s.items.find(x=>x.id===wpSel);if(!it)return;const c=Object.assign({},it,{id:uid(),x:it.x+.5,y:it.y+.5});if(c.label)c.label=c.label.replace(/\d+$/,m=>+m+1)||c.label;wpClamp(s,c);s.items.push(c);wpSel=c.id;save();render()},
+  wptpl:()=>{const s=wpCur(),T=WTPL[/akad/i.test(s.name)?"akad":"resepsi"];s.run=T.run.map(a=>({id:uid(),time:a[0],title:a[1],pic:"",note:""}));save();render()},plink:()=>plinkSheet(),ibsave:()=>ibSave(),ibcopy:()=>ibCopy(),ibshare:()=>ibShare(),ibpull:()=>pullInbox(false),ibdisc:()=>{setCfg({inbox:null});plinkSheet();toast("Link diputuskan")},pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
   pstart:()=>{if(!pinCfg()){toast("Buat PIN dulu. PIN dipakai untuk keluar dari mode pasangan.");pinCreate();return}
     sheet(`<h3>Aktifkan mode pasangan?</h3><p class="sub">Yang terlihat hanya kebutuhan dan rekap barang beserta rencana nominalnya. Saldo tabungan, setoran, strategi, belanja, dan pengaturan disembunyikan. Keluar dari mode ini perlu PIN lu.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="pgo">Aktifkan</button></div>`);
     $("pgo").onclick=()=>{try{localStorage.setItem(PARTK,"1")}catch(x){}partner=true;view="kebutuhan";dlg.close();scrollTo(0,0);render();toast("Mode pasangan aktif")}},good:()=>goodForm(d.iid,d.id),gtog:()=>{const i=itemOf(e,d.iid),g=i&&goodsOf(i).find(x=>x.id===d.id);if(!g)return;g.done=!g.done;save();render()},gsync:()=>{const i=itemOf(e,d.iid);if(!i)return;i.plan=goodsOf(i).reduce((t,g)=>t+gTot(g),0);save();render();toast("Rencana diperbarui")},rekapshare:()=>rekapShare(),gopen:()=>{dlg.close();view="rekap";scrollTo(0,0);render()},set:setForm,
