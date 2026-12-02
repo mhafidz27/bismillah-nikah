@@ -154,6 +154,8 @@ nav button{position:relative}
 .pip2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
 /* ---- kunci PIN ---- */
 .ni-lock{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+.ni-finger{--m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%2010a2%202%200%200%200-2%202c0%201.02-.1%202.51-.26%204'/%3E%3Cpath%20d='M14%2013.12c0%202.38%200%206.38-1%208.88'/%3E%3Cpath%20d='M17.29%2021.02c.12-.6.43-2.3.5-3.02'/%3E%3Cpath%20d='M2%2012a10%2010%200%200%201%2018-6'/%3E%3Cpath%20d='M2%2016h.01'/%3E%3Cpath%20d='M21.8%2016c.2-2%20.131-5.354%200-6'/%3E%3Cpath%20d='M5%2019.5C5.5%2018%206%2015%206%2012a6%206%200%200%201%20.34-2'/%3E%3Cpath%20d='M8.65%2022c.21-.66.45-1.32.57-2'/%3E%3Cpath%20d='M9%206.8a6%206%200%200%201%209%205.2v2'/%3E%3C/svg%3E")}
+.lk-pad .x .ni{display:none}
 .ni-del{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 5H9l-6 7 6 7h12V5z'/%3E%3Cpath d='M13 9.5l5 5M18 9.5l-5 5'/%3E%3C/svg%3E")}
 a.btn{text-decoration:none}
 #lock{display:none;position:fixed;inset:0;z-index:100;background:var(--deep);color:#f1eee4;overflow:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -787,15 +789,17 @@ function padDraw(){
   const L=$("lkL");L.hidden=!lk.pick;L.innerHTML=lk.pick?[4,6].map(n=>`<button data-k="len${n}" aria-pressed="${lk.len===n}">${n} digit</button>`).join(""):"";
   $("lkD").innerHTML=Array.from({length:lk.len},(_,i)=>`<i class="${i<lk.buf.length?"f":""}"></i>`).join("");
   const f=$("lkF");f.hidden=!lk.foot;if(lk.foot){f.textContent=lk.foot[0];f.onclick=lk.foot[1]}
+  const B=$("lkB");if(B){const on=lk.mode==="unlock"&&!!(pinCfg()||{}).bio;B.classList.toggle("x",!on);B.tabIndex=on?0:-1;B.setAttribute("aria-hidden",on?"false":"true")}
 }
 function padShow(o){clearInterval(lk.tm);Object.assign(lk,{mode:null,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,busy:false},o);$("lock").classList.add("on");padDraw()}
-function padClose(){touchUnl();clearInterval(lk.tm);$("lock").classList.remove("on");document.documentElement.classList.remove("locked");lk.buf="";render()}
+function padClose(){try{bioAbort&&bioAbort.abort()}catch(e){}touchUnl();clearInterval(lk.tm);$("lock").classList.remove("on");document.documentElement.classList.remove("locked");lk.buf="";render()}
 function padErr(msg){
   lk.buf="";lk.warn=true;lk.sub=msg;padDraw();
   const d=$("lkD");d.classList.remove("err");void d.offsetWidth;d.classList.add("err");
   try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
 }
 function padKey(k){
+  if(k==="bio"){bioUnlock();return}
   if(lk.busy)return;
   if(lk.mode==="unlock"&&lockedOut())return;
   if(k==="len4"||k==="len6"){lk.len=+k.slice(3);lk.buf="";padDraw();return}
@@ -822,6 +826,7 @@ function lockNow(){
   document.documentElement.classList.add("locked");
   padShow({mode:"unlock",len:p.len,title:"Bismillah Nikah",sub:"Masukkan PIN untuk membuka.",foot:["Lupa PIN?",resetSheet],cb:unlockCb});
   if(lockedOut()){lk.warn=true;lk.sub=lockMsg();padDraw();tickLock()}
+  if(p.bio)setTimeout(bioUnlock,300);
 }
 function pinVerify(title,next){
   const p=pinCfg();
@@ -836,12 +841,33 @@ function pinCreate(){
     padShow({mode:"confirm",len:pin.length,title:"Ulangi PIN",sub:"Masukkan PIN yang sama sekali lagi.",foot:["Batal",padClose],cb:async pin2=>{
       if(pin2!==pin)return{err:"PIN tidak sama. Ulangi, atau tekan Batal untuk mulai lagi."};
       const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
-      localStorage.setItem(PINK,JSON.stringify({salt,hash:await hashPin(pin,salt),len:pin.length,auto}));
+      localStorage.setItem(PINK,JSON.stringify({salt,hash:await hashPin(pin,salt),len:pin.length,auto,bio:old&&old.bio}));
       try{localStorage.removeItem(PINF)}catch(e){}
       padClose();toast("PIN aktif");return{};
     }});
     return{};
   }});
+}
+/* ---- sidik jari: kunci perangkat (WebAuthn), PIN tetap jadi cadangan ---- */
+let bioOK=false,bioAbort=null,bioBusy=false;
+try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioOK=!!v;if(bioOK&&!dlg.open)render()}).catch(()=>{})}catch(e){}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function bioEnable(){
+  const p=pinCfg();if(!p||!navigator.credentials)return;
+  try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Bismillah Nikah"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"pemilik",displayName:"Pemilik"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},attestation:"none",timeout:60000}});
+    p.bio={id:b64u(c.rawId)};localStorage.setItem(PINK,JSON.stringify(p));toast("Sidik jari aktif");render();
+  }catch(e){toast(e&&e.name==="NotAllowedError"?"Dibatalkan":"Perangkat ini belum mendukung sidik jari")}
+}
+async function bioUnlock(){
+  const p=pinCfg();if(!p||!p.bio||bioBusy||!navigator.credentials)return;
+  bioBusy=true;bioAbort=new AbortController();
+  try{
+    const a=await navigator.credentials.get({signal:bioAbort.signal,publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:unb64u(p.bio.id),transports:["internal"]}],userVerification:"required",timeout:60000}});
+    if(a&&lk.mode==="unlock"&&$("lock").classList.contains("on")){try{localStorage.removeItem(PINF)}catch(e){}padClose()}
+  }catch(e){}
+  bioBusy=false;
 }
 function resetSheet(){
   sheet(`<h3>Lupa PIN?</h3><p class="sub">PIN tidak bisa dipulihkan. Kalau direset, semua data di HP ini dihapus. ${cfg().repo?"Data di GitHub tetap aman dan bisa diambil lagi.":"Sinkron GitHub belum aktif, jadi data yang belum dibackup akan hilang."}</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="rst">Hapus data &amp; reset</button></div>`);
@@ -852,12 +878,12 @@ function secKeamanan(){
   const p=pinCfg(),row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
   let h=`<section class="sec"><div class="sh"><div><h2>Keamanan</h2></div></div>`;
   if(!p)h+=row('data-a="pinnew"',"Aktifkan kunci PIN","PIN 4 atau 6 digit");
-  else h+=row('data-a="locknow"',"Kunci sekarang",`PIN aktif · ${p.len} digit`)+row('data-a="pinchg"',"Ubah PIN","Perlu PIN saat ini")+row('data-a="pinoff"',"Nonaktifkan PIN","Perlu PIN saat ini")+`<div class="sub" style="margin:14px 0 8px">Kunci otomatis</div><div class="fl">${[[0,"Langsung"],[60,"1 menit"],[300,"5 menit"],[900,"15 menit"]].map(x=>`<button data-a="setauto" data-s="${x[0]}" aria-pressed="${p.auto===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  else h+=row('data-a="locknow"',"Kunci sekarang",`PIN aktif · ${p.len} digit`)+(p.bio?row('data-a="bioff"',"Sidik jari","Aktif. Ketuk untuk mematikan"):bioOK?row('data-a="bion"',"Buka dengan sidik jari","Selain PIN"):"")+row('data-a="pinchg"',"Ubah PIN","Perlu PIN saat ini")+row('data-a="pinoff"',"Nonaktifkan PIN","Perlu PIN saat ini")+`<div class="sub" style="margin:14px 0 8px">Kunci otomatis</div><div class="fl">${[[0,"Langsung"],[60,"1 menit"],[300,"5 menit"],[900,"15 menit"]].map(x=>`<button data-a="setauto" data-s="${x[0]}" aria-pressed="${p.auto===x[0]}">${x[1]}</button>`).join("")}</div>`;
   h+=row('data-a="pstart"',"Mode pasangan",p?"Sembunyikan saldo dan tabungan. Keluar perlu PIN":"Perlu PIN dulu");
   return h+`<p class="sub" style="margin:12px 0 0">PIN hanya mengunci tampilan. Data di HP dan di repo GitHub tidak dienkripsi.</p></section>`;
 }
 function buildLock(){
-  $("lkP").innerHTML=["1","2","3","4","5","6","7","8","9","","0","del"].map(k=>k===""?'<button class="x" tabindex="-1" aria-hidden="true"></button>':k==="del"?'<button data-k="del" aria-label="Hapus angka"><i class="ni ni-del" aria-hidden="true"></i></button>':`<button data-k="${k}" aria-label="${k}">${k}</button>`).join("");
+  $("lkP").innerHTML=["1","2","3","4","5","6","7","8","9","","0","del"].map(k=>k===""?'<button class="x" id="lkB" data-k="bio" tabindex="-1" aria-hidden="true" aria-label="Buka dengan sidik jari"><i class="ni ni-finger" aria-hidden="true"></i></button>':k==="del"?'<button data-k="del" aria-label="Hapus angka"><i class="ni ni-del" aria-hidden="true"></i></button>':`<button data-k="${k}" aria-label="${k}">${k}</button>`).join("");
   $("lock").insertAdjacentHTML("afterbegin",KW.replace('id="kw"','id="kw2"').replace("url(#kw)","url(#kw2)"));
   $("lock").addEventListener("click",ev=>{const b=ev.target.closest("[data-k]");if(b)padKey(b.dataset.k)});
   document.addEventListener("keydown",ev=>{if(!$("lock").classList.contains("on"))return;if(/^\d$/.test(ev.key))padKey(ev.key);else if(ev.key==="Backspace")padKey("del")});
@@ -1163,7 +1189,7 @@ document.addEventListener("click",ev=>{
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total persentase harus 100%");if(dd(end)<1)return toast("Tanggal selesai sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
   pref:()=>{view="pengaturan";scrollTo(0,0);render()},settheme:()=>{try{localStorage.setItem(THEME,d.t)}catch(x){}applyTheme();render()},resync:()=>{syncUp().then(()=>{toast(cfg().dirty?"Belum berhasil, cek koneksi":"Tersinkron");render()})},
-  pinnew:()=>pinCreate(),pinchg:()=>pinVerify("Ubah PIN",()=>pinCreate()),
+  bion:bioEnable,bioff:()=>{const p=pinCfg();if(!p)return;delete p.bio;try{localStorage.setItem(PINK,JSON.stringify(p))}catch(x){}toast("Sidik jari dimatikan");render()},pinnew:()=>pinCreate(),pinchg:()=>pinVerify("Ubah PIN",()=>pinCreate()),
   pinoff:()=>pinVerify("Nonaktifkan PIN",()=>{try{localStorage.removeItem(PINK);localStorage.removeItem(PINF)}catch(x){}padClose();toast("PIN dinonaktifkan")}),
   setauto:()=>{const p=pinCfg();if(!p)return;p.auto=+d.s;try{localStorage.setItem(PINK,JSON.stringify(p))}catch(x){}render()},
   locknow:()=>lockNow(),
