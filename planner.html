@@ -265,10 +265,11 @@ html.wpe-on,html.wpe-on body{overflow:hidden}
 #wpe-toast button{border:0;background:var(--gold);color:#1a2a26;font-weight:700;border-radius:99px;padding:6px 14px;cursor:pointer;font-size:13px}
 .wpe-bot{background:var(--surf);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
 .wpe-ctx{height:96px;margin-bottom:8px;display:flex;flex-direction:column;justify-content:center}
-.wpe-sel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:14px}.wpe-sel span{font-size:12.5px;color:var(--mute)}
+.wpe-sel b{white-space:nowrap}.wpe-sel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:14px}.wpe-sel span{font-size:12.5px;color:var(--mute)}
 .wpe-act{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wpe-act button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11.5px inherit;font-family:inherit;min-height:56px;border:0;border-radius:14px;background:var(--tint);color:var(--ink);cursor:pointer;padding:4px 2px;-webkit-tap-highlight-color:transparent}
 .wpe-act button:disabled{opacity:.35}
+.wpe-act button[aria-pressed=true]{background:var(--acc);color:#fff}.dcol{width:20px;height:20px;border-radius:50%;border:2px solid var(--surf);box-shadow:0 0 0 1.5px var(--mute)}
 .wpe-act .del{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .wpe-hint{display:flex;flex-direction:column;gap:3px;text-align:center;font-size:13px;color:var(--mute);padding:0 6px}.wpe-hint b{color:var(--ink);font-size:14px}
 .wpe-pal{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.wpe-pal::-webkit-scrollbar{display:none}
@@ -301,7 +302,7 @@ html.ro .rw[data-a=wprun]{cursor:default}html.ro .rw[data-a=wprun]:active{backgr
 .rwm{display:block;margin-top:2px}
 .nt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
 .nt b{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:4px}
-#wped.ro .wpe-top .wpe-ib,#wped.ro .wpe-snap{display:none}
+#wped.ro .wpe-top [data-k=multi],#wped.ro .wpe-snap{display:none}
 .mode-note{display:flex;gap:10px;align-items:flex-start}
 </style>
 </head>
@@ -425,7 +426,7 @@ function wpItemSvg(it,rot,sfx){
 }
 function wpSvg(s,items,sfx){
   sfx=sfx||"";const W=s.w*WU,H=s.h*WU,L=items||s.items;
-  return`<svg class="wps" viewBox="-14 -14 ${W+28} ${H+28}" role="img" aria-label="Denah ${esc(s.name)}"><defs>${WDEF(sfx)}</defs>${wpRoomsSvg(s,1,sfx,11)}${L.map(it=>wpItemSvg(it,0,sfx)).join("")}</svg>`;
+  return`<svg class="wps" viewBox="-14 -14 ${W+28} ${H+28}" role="img" aria-label="Denah ${esc(s.name)}"><defs>${WDEF(sfx)}</defs>${wpRoomsSvg(s,1,sfx,11)}${L.map(it=>wpItemSvg(it,0,sfx)).join("")}${items?"":wpStrokesSvg(s)}</svg>`;
 }
 function wpRunForm(id){
   const s=wpCur();if(!s)return;s.run=s.run||[];const r=s.run.find(x=>x.id===id)||{time:"",title:"",pic:"",note:""};
@@ -593,9 +594,20 @@ async function expShare(){
 }
 
 /* ---- Editor denah layar penuh ---- */
-const IC={room:'<path d="M4 4h9v8h7v8H4Z"/><path d="M13 12v8M4 12h9" stroke-dasharray="2 2.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',multi:'<rect x="3" y="3" width="9" height="9" rx="1.5" stroke-dasharray="3 2.5"/><rect x="12" y="12" width="9" height="9" rx="1.5"/>',grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',alL:'<path d="M4 3v18"/><rect x="8" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="7" height="4" rx="1"/>',alC:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',alR:'<path d="M20 3v18"/><rect x="4" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="7" height="4" rx="1"/>',alT:'<path d="M3 4h18"/><rect x="6" y="8" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="7" rx="1"/>',alM:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',alB:'<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="7" rx="1"/>',dH:'<path d="M4 3v18M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',dV:'<path d="M3 4h18M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>'};
+const IC={north:'<path d="m12 3 5.5 12h-11Z"/><path d="M12 15v6"/>',eraser:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',sz1:'<path d="M4 12h16" stroke-width="1.5"/>',sz2:'<path d="M4 12h16" stroke-width="5"/>',room:'<path d="M4 4h9v8h7v8H4Z"/><path d="M13 12v8M4 12h9" stroke-dasharray="2 2.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',multi:'<rect x="3" y="3" width="9" height="9" rx="1.5" stroke-dasharray="3 2.5"/><rect x="12" y="12" width="9" height="9" rx="1.5"/>',grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',alL:'<path d="M4 3v18"/><rect x="8" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="7" height="4" rx="1"/>',alC:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',alR:'<path d="M20 3v18"/><rect x="4" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="7" height="4" rx="1"/>',alT:'<path d="M3 4h18"/><rect x="6" y="8" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="7" rx="1"/>',alM:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',alB:'<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="7" rx="1"/>',dH:'<path d="M4 3v18M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',dV:'<path d="M3 4h18M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ICW=ic("fit");
+/* ---- coretan (mode lihat): disimpan terpisah dari data planner, tidak ikut backup ---- */
+const DKEY="bismillah-planner-draw",DCOL=[{c:"#e5484d",n:"Merah"},{c:"#2f6fed",n:"Biru"},{c:"#1f2a26",n:"Hitam"},{c:"#f5c518",n:"Stabilo",o:.5,m:3.5}],DSZ=[{n:"Tipis",w:3},{n:"Tebal",w:6}];
+let DRW={},dCol=0,dSz=0;try{const d=JSON.parse(localStorage.getItem(DKEY)||"{}");if(d&&typeof d==="object"&&!Array.isArray(d))DRW=d}catch(e){}
+const dKey=s=>(wpVars(s),s.id+"|"+s.vid);
+const wpStrokes=s=>{const a=DRW[dKey(s)];return Array.isArray(a)?a:[]};
+function dList(s){const k=dKey(s);if(!Array.isArray(DRW[k]))DRW[k]=[];return DRW[k]}
+function dSave(){try{localStorage.setItem(DKEY,JSON.stringify(DRW))}catch(x){if(ed)edToast("Gagal menyimpan coretan")}}
+function wpStrokesSvg(s){
+  const L=wpStrokes(s);if(!L.length)return"";
+  return`<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">`+L.map(t=>`<path d="${t.p.length===1?"M"+t.p[0][0]+" "+t.p[0][1]+"h0":"M"+t.p.map(q=>q[0]+" "+q[1]).join("L")}" stroke="${esc(t.c)}" stroke-opacity="${t.o||1}" stroke-width="${t.w}"/>`).join("")+"</g>";
+}
 const WEK="tabungan-nikah-wpsnap",WSN=[.25,.5,1],WSL={.25:"25 cm",.5:"50 cm",1:"1 m"};
 let wpSnap=.25;try{const v=+localStorage.getItem(WEK);if(WSN.includes(v))wpSnap=v}catch(x){}
 let ed=null;
@@ -610,6 +622,7 @@ function edDraw(){
   let o=`<defs>${WDEF("2")}</defs><g id="wpeg" transform="translate(${v.tx} ${v.ty}) scale(${k}) rotate(${v.rot})">${wpRoomsSvg(s,2.5/k,"2",v.rot?0:11)}`;
   if(ed.rm)o+='<g opacity=".4" pointer-events="none">'+s.items.map(it=>wpItemSvg(it,v.rot,"2")).join("")+"</g>";
   else s.items.forEach(it=>{if(it.id!==ed.sel)o+=wpItemSvg(it,v.rot,"2")});
+  o+=wpStrokesSvg(s);
   if(sel&&!ed.rm){
     const x=sel.x*WU,y=sel.y*WU,w=sel.w*WU,h=sel.h*WU,pad=5/k,hr=10/k,hit=Math.min(22,Math.max(9,Math.min(w,h)*k*.35))/k;
     o+=wpItemSvg(sel,v.rot,"2")+`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="${-pad}" y="${-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="${7/k}" fill="none" stroke="#17695a" stroke-width="${2.5/k}" stroke-dasharray="${7/k} ${5/k}"/><text x="${w/2}" y="${-pad-8/k}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#17695a" transform="${rc}${w/2} ${-pad-8/k})">${r2(sel.w)} × ${r2(sel.h)} m</text></g>`
@@ -619,7 +632,7 @@ function edDraw(){
   if(ed.ms&&ed.ms.length>1&&!ed.rm){const pd=4/k;s.items.filter(x=>ed.ms.indexOf(x.id)>=0).forEach(it=>{const q=(WT[it.t]||{}).sh==="c"?14:pd;o+=`<rect x="${it.x*WU-q}" y="${it.y*WU-q}" width="${it.w*WU+2*q}" height="${it.h*WU+2*q}" rx="${6/k}" fill="rgba(23,105,90,.12)" stroke="#17695a" stroke-width="${2/k}" stroke-dasharray="${6/k} ${4/k}" pointer-events="none"/>`})}
   if(ed.mq){const m=ed.mq;o+=`<rect x="${m.x*WU}" y="${m.y*WU}" width="${m.w*WU}" height="${m.h*WU}" fill="rgba(23,105,90,.10)" stroke="#17695a" stroke-width="${1.5/k}" stroke-dasharray="${5/k} ${4/k}" pointer-events="none"/>`}
   const ch=ed.cv.getBoundingClientRect().height;let sm=1;for(const c of [1,2,5,10,20]){sm=c;if(c*WU*k>=64)break}const SL=sm*WU*k;
-  ed.svg.innerHTML=o+"</g>"+`<g transform="translate(14 ${ch-16})" pointer-events="none"><path d="M0 -6V0H${SL}V-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="${SL/2}" y="-10" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${sm} m</text></g>`;
+  edCompass();ed.svg.innerHTML=o+"</g>"+`<g transform="translate(14 ${ch-16})" pointer-events="none"><path d="M0 -6V0H${SL}V-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="${SL/2}" y="-10" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${sm} m</text></g>`;
 }
 function edRoomOv(s,k,rot){
   const sel=s.rooms.find(a=>a.id===ed.rsel);let o="";
@@ -698,8 +711,16 @@ function edBar(){
 }
 function edFit(){
   const c=ed.cv.getBoundingClientRect(),s=edS();if(!s||!c.width)return;
-  const W=s.w*WU,H=s.h*WU,rot=ed.v.rot,bw=rot?H:W,bh=rot?W:H,k=Math.max(.05,Math.min((c.width-40)/bw,(c.height-72)/bh));
-  Object.assign(ed.v,{k,tx:rot?c.width/2+k*H/2:(c.width-k*W)/2,ty:rot?(c.height-k*W)/2:(c.height-k*H)/2});ed.kfit=k;ed.fit=true;
+  const W=s.w*WU,H=s.h*WU,th=ed.v.rot*Math.PI/180,co=Math.cos(th),si=Math.sin(th),bw=Math.abs(W*co)+Math.abs(H*si),bh=Math.abs(W*si)+Math.abs(H*co),k=Math.max(.05,Math.min((c.width-40)/bw,(c.height-72)/bh));
+  Object.assign(ed.v,{k,tx:c.width/2-k*(co*W/2-si*H/2),ty:c.height/2-k*(si*W/2+co*H/2)});ed.kfit=k;ed.fit=true;
+}
+function edRotAt(deg,mx,my){
+  const v=ed.v,a=deg*Math.PI/180,c=Math.cos(a),n=Math.sin(a),dx=mx-v.tx,dy=my-v.ty;
+  v.tx=mx-(c*dx-n*dy);v.ty=my-(n*dx+c*dy);v.rot=((v.rot+deg)%360+360)%360;ed.fit=false;edDraw();
+}
+function edCompass(){
+  const nb=ed.el.querySelector('[data-k="north"]');if(!nb)return;
+  const r=((ed.v.rot%360)+360)%360;nb.style.display=r>.5&&r<359.5?"grid":"none";const sv=nb.firstElementChild;if(sv)sv.style.transform="rotate("+r+"deg)";
 }
 function edZoom(f,mx,my){
   const v=ed.v,k=Math.min(ed.kfit*10,Math.max(ed.kfit*.4,v.k*f)),q=k/v.k;
@@ -797,9 +818,17 @@ function edDown(ev){
   if(ev.button>0)return;const E=ed,P=E.P;
   try{E.svg.setPointerCapture(ev.pointerId)}catch(x){}
   P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-  if(P.size===2){const[a,b]=[...P.values()],r=E.cv.getBoundingClientRect();E.gest=null;E.mq=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
+  if(P.size===2){const[a,b]=[...P.values()],r=E.cv.getBoundingClientRect();
+    if(E.gest&&E.gest.m==="dr"&&E.gest.added){const L=dList(edS()),i=L.indexOf(E.gest.st);if(i>=0)L.splice(i,1);E.dundo.pop()}
+    E.gest=null;E.mq=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),rot:E.v.rot,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
   if(P.size>2)return;
   const hd=!E.ro&&ev.target.closest&&ev.target.closest("[data-h]"),pi=!E.ro&&ev.target.closest&&ev.target.closest(".pi"),s=edS();if(!s)return;
+  if(E.ro&&E.tool){
+    const p=edPt(ev);
+    if(E.tool==="pen"){const c=DCOL[dCol];E.gest={m:"dr",st:{c:c.c,o:c.o||1,w:Math.max(.5,Math.round(DSZ[dSz].w*(c.m||1)/E.v.k*10)/10),p:[[Math.round(p.x*10)/10,Math.round(p.y*10)/10]]},added:false,cx:ev.clientX,cy:ev.clientY}}
+    else{E.gest={m:"er",hit:false};edErase(E.gest,p)}
+    return;
+  }
   if(E.rm&&!E.ro){
     const rh=ev.target.closest&&ev.target.closest("[data-rh]"),rr=ev.target.closest&&ev.target.closest(".rm"),cur=s.rooms.find(a=>a.id===E.rsel);
     if(rh&&cur)E.gest={m:"rrs",h:rh.dataset.rh,r:cur,x0:cur.x,y0:cur.y,w0:cur.w,h0:cur.h,moved:false};
@@ -833,10 +862,19 @@ function edMove(ev){
   const E=ed;if(!E||!E.P.has(ev.pointerId))return;E.P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(E.pinch){
     const[a,b]=[...E.P.values()],r=E.cv.getBoundingClientRect(),pc=E.pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
-    const k=Math.min(E.kfit*10,Math.max(E.kfit*.4,pc.k*d/pc.d0)),q=k/pc.k;E.v.k=k;E.v.tx=mx-(pc.mx-pc.tx)*q;E.v.ty=my-(pc.my-pc.ty)*q;E.fit=false;edDraw();return;
+    const k=Math.min(E.kfit*10,Math.max(E.kfit*.4,pc.k*d/pc.d0));let rot=pc.rot;
+    if(E.ro){rot=pc.rot+(Math.atan2(b.y-a.y,b.x-a.x)-pc.a0)*180/Math.PI;const nr=Math.round(rot/90)*90;if(Math.abs(rot-nr)<4)rot=nr}
+    const t0=pc.rot*Math.PI/180,c0=Math.cos(t0),s0=Math.sin(t0),dx=(pc.mx-pc.tx)/pc.k,dy=(pc.my-pc.ty)/pc.k,Px=c0*dx+s0*dy,Py=-s0*dx+c0*dy,t1=rot*Math.PI/180,c1=Math.cos(t1),s1=Math.sin(t1);
+    E.v.k=k;E.v.rot=rot;E.v.tx=mx-k*(c1*Px-s1*Py);E.v.ty=my-k*(s1*Px+c1*Py);E.fit=false;edDraw();return;
   }
   const g=E.gest,s=edS();if(!g||!s)return;
   if(g.m==="pan"){const dx=ev.clientX-g.cx,dy=ev.clientY-g.cy;if(!g.moved&&Math.hypot(dx,dy)<4)return;g.moved=true;E.fit=false;E.v.tx=g.tx+dx;E.v.ty=g.ty+dy;E.svg.querySelector("#wpeg").setAttribute("transform",`translate(${E.v.tx} ${E.v.ty}) scale(${E.v.k}) rotate(${E.v.rot})`);return}
+  if(g.m==="dr"){
+    const p=edPt(ev),l=g.st.p[g.st.p.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])*E.v.k<2)return;
+    if(!g.added){if(Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<3)return;edDPush();dList(s).push(g.st);g.added=true}
+    if(g.st.p.length<3000)g.st.p.push([Math.round(p.x*10)/10,Math.round(p.y*10)/10]);edDraw();return;
+  }
+  if(g.m==="er"){edErase(g,edPt(ev));return}
   if(g.m==="rmv"){
     if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;
     const p=edPt(ev),r=g.r,nx=r2(snp((p.x-g.ox)/WU)),ny=r2(snp((p.y-g.oy)/WU));
@@ -880,8 +918,10 @@ function edMove(ev){
 }
 function edUp(ev){
   const E=ed;if(!E||!E.P.has(ev.pointerId))return;E.P.delete(ev.pointerId);
-  if(E.pinch){if(E.P.size<2)E.pinch=null;E.gest=null;return}
+  if(E.pinch){if(E.P.size<2){E.pinch=null;E.v.rot=((E.v.rot%360)+360)%360;edCompass()}E.gest=null;return}
   const g=E.gest;E.gest=null;if(!g)return;
+  if(g.m==="dr"){if(g.added)dSave();else if(ev.type==="pointerup"){edDPush();dList(edS()).push(g.st);dSave();edDraw()}edBar();return}
+  if(g.m==="er"){if(g.hit){dSave();edBar()}return}
   if((g.m==="rmv"||g.m==="rrs")){if(g.moved)edRmDone(false);else if(g.m==="rmv")edBar()}
   else if(g.m==="pan"&&!g.moved&&ev.type==="pointerup"&&E.rm){if(E.rsel){E.rsel="";edDraw();edBar()}}
   else if(g.m==="pan"&&!g.moved&&ev.type==="pointerup"&&edIds().length){edSet([]);edDraw();edBar()}
@@ -908,8 +948,9 @@ function edKey(ev){
 }
 function edClick(ev){
   const b=ev.target.closest("[data-k]");if(!b||!ed)return;const k=b.dataset.k;
-  ({close:()=>edClose(),undo:()=>edHist(ed.undo,ed.redo),redo:()=>edHist(ed.redo,ed.undo),zin:()=>{const m=edMid();edZoom(1.35,m[0],m[1])},zout:()=>{const m=edMid();edZoom(1/1.35,m[0],m[1])},
-   fit:()=>{edFit();edDraw()},vrot:()=>{ed.v.rot=ed.v.rot?0:90;edFit();edDraw()},snap:()=>{wpSnap=WSN[(WSN.indexOf(wpSnap)+1)%WSN.length];try{localStorage.setItem(WEK,String(wpSnap))}catch(x){}edBar()},
+  ({close:()=>edClose(),undo:()=>ed.ro?edDHist(ed.dundo,ed.dredo):edHist(ed.undo,ed.redo),redo:()=>ed.ro?edDHist(ed.dredo,ed.dundo):edHist(ed.redo,ed.undo),
+   pen:()=>{ed.tool=ed.tool==="pen"?"":"pen";edBar()},erase:()=>{ed.tool=ed.tool==="erase"?"":"erase";edBar()},color:()=>{dCol=(dCol+1)%DCOL.length;ed.tool="pen";edBar()},size:()=>{dSz=(dSz+1)%DSZ.length;ed.tool="pen";edBar()},dclear:edDClear,north:()=>{ed.v.rot=0;edFit();edDraw()},zin:()=>{const m=edMid();edZoom(1.35,m[0],m[1])},zout:()=>{const m=edMid();edZoom(1/1.35,m[0],m[1])},
+   fit:()=>{edFit();edDraw()},vrot:()=>{ed.v.rot=ed.ro?((Math.round(ed.v.rot/90)+1)*90)%360:(ed.v.rot?0:90);edFit();edDraw()},snap:()=>{wpSnap=WSN[(WSN.indexOf(wpSnap)+1)%WSN.length];try{localStorage.setItem(WEK,String(wpSnap))}catch(x){}edBar()},
    add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,dup:edDup,front:edFront,del:edDel,
    multi:()=>{ed.rm=false;ed.rsel="";ed.multi=!ed.multi;edDraw();edBar();edToast(ed.multi?"Mode pilih banyak aktif":"Mode pilih banyak mati")},
    same:edSame,selall:()=>{const s=edS();if(s){edSet(s.items.map(x=>x.id));edDraw();edBar()}},
@@ -920,12 +961,12 @@ function wpeOpen(id){
   const s=wpCur();if(!s||ed)return;wpFit(s);
   const el=document.createElement("div");el.id="wped";if(RO)el.className="ro";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Editor denah");
   el.innerHTML=`<div class="wpe-top"><button type="button" class="btn s" data-k="close">${RO?"Tutup":"Selesai"}</button><div class="ttl"><b></b><span></span></div>${RO?"":`<button type="button" class="wpe-ib" data-k="rooms" aria-label="Atur ruang (tambah kanvas)" aria-pressed="false">${ic("room")}</button>`}<button type="button" class="wpe-ib" data-k="multi" aria-label="Pilih banyak elemen" aria-pressed="false">${ic("multi")}</button><button type="button" class="wpe-ib" data-k="undo" aria-label="Urungkan">${ic("undo")}</button><button type="button" class="wpe-ib" data-k="redo" aria-label="Ulangi">${ic("redo")}</button></div>`
-   +`<div class="wpe-cv"><svg id="wpesvg" role="img" aria-label="Denah ${esc(s.name)}"></svg><div class="wpe-zoom"><button type="button" class="wpe-ib" data-k="zin" aria-label="Perbesar">${ic("plus")}</button><button type="button" class="wpe-ib" data-k="zout" aria-label="Perkecil">${ic("minus")}</button><button type="button" class="wpe-ib" data-k="fit" aria-label="Pas ke layar">${ic("fit")}</button><button type="button" class="wpe-ib" data-k="vrot" aria-label="Putar tampilan">${ic("vrot")}</button></div><button type="button" class="wpe-snap" data-k="snap"></button><div id="wpe-toast"></div></div><div class="wpe-bot" id="wpebot"></div>`;
+   +`<div class="wpe-cv"><svg id="wpesvg" role="img" aria-label="Denah ${esc(s.name)}"></svg><div class="wpe-zoom"><button type="button" class="wpe-ib" data-k="zin" aria-label="Perbesar">${ic("plus")}</button><button type="button" class="wpe-ib" data-k="zout" aria-label="Perkecil">${ic("minus")}</button><button type="button" class="wpe-ib" data-k="fit" aria-label="Pas ke layar">${ic("fit")}</button><button type="button" class="wpe-ib" data-k="vrot" aria-label="Putar tampilan">${ic("vrot")}</button>${RO?`<button type="button" class="wpe-ib" data-k="north" aria-label="Kembalikan arah putar" style="display:none">${ic("north")}</button>`:""}</div><button type="button" class="wpe-snap" data-k="snap"></button><div id="wpe-toast"></div></div><div class="wpe-bot" id="wpebot"></div>`;
   document.body.appendChild(el);document.documentElement.classList.add("wpe-on");
-  ed={ro:RO,rm:false,rsel:"",sid:s.id,sel:id&&s.items.some(x=>x.id===id)?id:"",ms:[],multi:false,mq:null,undo:[],redo:[],v:{k:1,tx:0,ty:0,rot:0},fit:true,kfit:1,P:new Map(),gest:null,pinch:null,el,cv:el.querySelector(".wpe-cv"),svg:el.querySelector("#wpesvg")};
+  ed={ro:RO,tool:"",dundo:[],dredo:[],rm:false,rsel:"",sid:s.id,sel:id&&s.items.some(x=>x.id===id)?id:"",ms:[],multi:false,mq:null,undo:[],redo:[],v:{k:1,tx:0,ty:0,rot:0},fit:true,kfit:1,P:new Map(),gest:null,pinch:null,el,cv:el.querySelector(".wpe-cv"),svg:el.querySelector("#wpesvg")};
   const sv=ed.svg;
   sv.addEventListener("pointerdown",edDown);sv.addEventListener("pointermove",edMove);sv.addEventListener("pointerup",edUp);sv.addEventListener("pointercancel",edUp);
-  sv.addEventListener("wheel",ev=>{ev.preventDefault();const r=ed.cv.getBoundingClientRect();edZoom(Math.exp(-ev.deltaY*.0015),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+  sv.addEventListener("wheel",ev=>{ev.preventDefault();const r=ed.cv.getBoundingClientRect();if(ed.ro&&ev.altKey){edRotAt(-(ev.deltaY||ev.deltaX)*.15,ev.clientX-r.left,ev.clientY-r.top);return}edZoom(Math.exp(-ev.deltaY*.0015),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
   el.addEventListener("click",edClick);document.addEventListener("keydown",edKey);addEventListener("popstate",edPop);
   ed.onResize=()=>{if(ed&&ed.fit){edFit();edDraw()}};addEventListener("resize",ed.onResize);
   edFit();edDraw();edBar();
@@ -949,11 +990,30 @@ function wpClearAsk(){
   $("wcY").onclick=()=>{s.items=[];save();dlg.close();render();toast("Denah dikosongkan")};
 }
 function edBarRo(s){
-  const bot=ed.el.querySelector("#wpebot"),vs=wpVars(s),vn=vs.length>1?(vs.find(v=>v.id===s.vid)||{}).name:"";
-  bot.innerHTML='<div class="wpe-ctx"><div class="wpe-hint"><b>Mode lihat</b><span>Geser dengan satu jari dan cubit untuk zoom. Tombol Mode WO di halaman utama mengatur ini.</span></div></div>';
+  const bot=ed.el.querySelector("#wpebot"),vs=wpVars(s),vn=vs.length>1?(vs.find(v=>v.id===s.vid)||{}).name:"",col=DCOL[dCol],n=wpStrokes(s).length;
+  const A=[["pen","edit","Pena"],["erase","eraser","Penghapus"],["color",null,col.n],["size",dSz?"sz2":"sz1",DSZ[dSz].n],["dclear","trash","Bersihkan"]];
+  const hint=ed.tool==="pen"?"1 jari coret, 2 jari putar":ed.tool==="erase"?"Gesek coretan untuk hapus":"2 jari untuk zoom dan putar";
+  bot.innerHTML=`<div class="wpe-ctx"><div class="wpe-sel"><b>Mode lihat</b><span>${hint}</span></div><div class="wpe-act">`+A.map(a=>{
+    const pr=a[0]==="pen"?` aria-pressed="${ed.tool==="pen"}"`:a[0]==="erase"?` aria-pressed="${ed.tool==="erase"}"`:"";
+    return`<button type="button" data-k="${a[0]}"${pr}${a[0]==="dclear"?' class="del"'+(n?"":" disabled"):""}>${a[1]?ic(a[1]):`<i class="dcol" style="background:${col.c}"></i>`}<span>${a[2]}</span></button>`}).join("")+"</div></div>";
+  ed.el.querySelector('[data-k="undo"]').disabled=!ed.dundo.length;ed.el.querySelector('[data-k="redo"]').disabled=!ed.dredo.length;
+  ed.svg.style.cursor=ed.tool?"crosshair":"";
   ed.el.querySelector(".ttl b").textContent=s.name+(vn?" · "+vn:"");ed.el.querySelector(".ttl span").textContent=wpInfo(s);
 }
-
+function edDPush(){const s=edS();ed.dundo.push(JSON.stringify(wpStrokes(s)));if(ed.dundo.length>40)ed.dundo.shift();ed.dredo=[]}
+function edDHist(from,to){
+  const s=edS();if(!s||!from.length)return;to.push(JSON.stringify(wpStrokes(s)));DRW[dKey(s)]=JSON.parse(from.pop());dSave();edDraw();edBar();
+}
+function edErase(g,p){
+  const s=edS(),L=wpStrokes(s),r=14/ed.v.k;
+  const hit=t=>{const R=r+t.w/2,P=t.p;if(P.length===1)return Math.hypot(p.x-P[0][0],p.y-P[0][1])<=R;
+    for(let i=1;i<P.length;i++){const ax=P[i-1][0],ay=P[i-1][1],bx=P[i][0],by=P[i][1],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,u=l2?Math.max(0,Math.min(1,((p.x-ax)*dx+(p.y-ay)*dy)/l2)):0;if(Math.hypot(p.x-ax-u*dx,p.y-ay-u*dy)<=R)return true}return false};
+  const keep=L.filter(t=>!hit(t));if(keep.length===L.length)return;
+  if(!g.hit){edDPush();g.hit=true}DRW[dKey(s)]=keep;edDraw();
+}
+function edDClear(){
+  const s=edS();if(!s||!wpStrokes(s).length)return;edDPush();DRW[dKey(s)]=[];dSave();edDraw();edBar();edToast("Coretan dihapus",true);
+}
 
 /* ---- template tambahan, urutan acara, state ---- */
 WTPL.lamaran={w:10,h:7,items:[["meja_kotak",3.5,.5,3,1,"Meja seserahan"],["kursi",.5,2.5,4,3,"Keluarga L"],["kursi",5.5,2.5,4,3,"Keluarga P"],["prasmanan",3,5.2,4,1],["pintu",4.25,6.5,1.5,.5]],run:[["10:00","Keluarga dan tamu hadir"],["10:15","Pembukaan dan sambutan"],["10:30","Penyampaian maksud lamaran"],["10:50","Penyerahan seserahan"],["11:05","Doa"],["11:15","Makan dan foto bersama"]]};
