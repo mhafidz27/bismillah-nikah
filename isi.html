@@ -33,6 +33,8 @@ h1,h2,h3{margin:0;line-height:1.2}
 .rw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 0;color:inherit;font:inherit;cursor:pointer}
 .rw:last-child{border-bottom:0}.rw:active{background:var(--tint)}
 .rw .m{flex:1;min-width:0}.rw .t{font-weight:600;overflow-wrap:anywhere}.rw .s{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}.rw .v{font-weight:700;white-space:nowrap}
+.rx{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.rx:last-child{border-bottom:0}.rx .rw{border-bottom:0;flex:1;min-width:0}
+.lk{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);color:var(--acc);text-decoration:none}.lk:active{background:var(--tint)}.lk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%)}
@@ -71,6 +73,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const rp=n=>"Rp"+Math.round(n||0).toLocaleString("id-ID");
 const num=v=>parseInt(String(v).replace(/\D/g,""),10)||0;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const normUrl=v=>{v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))v="https://"+v;try{const u=new URL(v);return/^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href.slice(0,500):null}catch(e){return null}};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
 const fm=el=>{const v=num(el.value);el.value=v?v.toLocaleString("id-ID"):""};
 
 function loadCfg(){
@@ -135,7 +139,7 @@ function render(){
   Object.keys(g).forEach(k=>{
     const sum=g[k].reduce((t,x)=>t+(x.qty||1)*(x.budget||0),0);
     h+=`<section class="card"><div class="gh"><h2>${esc(k)}</h2><span>${rp(sum)}</span></div>`
-     +g[k].map(x=>`<button class="rw" onclick="openForm('${esc(x.id)}')"><div class="m"><div class="t">${esc(x.name)}</div><div class="s">${(x.qty||1)>1?x.qty+" × "+rp(x.budget):rp(x.budget)}${x.note?" · "+esc(x.note):""}</div></div><div class="v">${rp((x.qty||1)*(x.budget||0))}</div></button>`).join("")+`</section>`;
+     +g[k].map(x=>`<div class="rx"><button class="rw" onclick="openForm('${esc(x.id)}')"><div class="m"><div class="t">${esc(x.name)}</div><div class="s">${(x.qty||1)>1?x.qty+" × "+rp(x.budget):rp(x.budget)}${x.note?" · "+esc(x.note):""}${x.url?" · "+esc(host(x.url)):""}</div></div><div class="v">${rp((x.qty||1)*(x.budget||0))}</div></button>${/^https?:\/\//i.test(x.url||"")?`<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="Buka link produk"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:""}</div>`).join("")+`</section>`;
   });
   h+=`</main><div class="bar"><button class="btn" onclick="openForm()">+ Tambah barang</button></div>`;
   app.innerHTML=h;
@@ -145,10 +149,10 @@ function openForm(id,keepCat){
   const x=list.find(y=>y.id===id)||{ev,cat:keepCat||"",name:"",qty:1,budget:0,note:""};
   const cats=[...new Set(CATS[x.ev||ev].concat(list.filter(y=>y.ev===(x.ev||ev)).map(y=>y.cat)))];
   const f=$("frm");
-  f.innerHTML=`<h3>${id?"Ubah barang":"Tambah barang"}</h3><label>Untuk kebutuhan</label><input name="cat" list="cl" required placeholder="Contoh: Seserahan" value="${esc(x.cat)}"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Nama barang</label><input name="name" required placeholder="Contoh: Skincare set" value="${esc(x.name)}"><div class="two"><div><label>Jumlah</label><input name="qty" type="number" min="1" inputmode="numeric" value="${x.qty||1}"></div><div><label>Harga satuan (Rp)</label><input name="budget" inputmode="numeric" placeholder="0" oninput="fm(this)" value="${x.budget?x.budget.toLocaleString("id-ID"):""}"></div></div><label>Catatan (merek, ukuran, warna)</label><input name="note" value="${esc(x.note||"")}"><div class="acts">${id?'<button type="button" class="btn del" id="bd">Hapus</button>':'<button type="button" class="btn g" onclick="dlg.close()">Batal</button>'}${id?"":'<button type="button" class="btn g" id="bm">Simpan &amp; lagi</button>'}<button class="btn">Simpan</button></div>`;
-  const read=()=>{const d=new FormData(f);return{cat:String(d.get("cat")).trim().slice(0,60)||"Lainnya",name:String(d.get("name")).trim().slice(0,120),qty:Math.min(9999,Math.max(1,parseInt(d.get("qty"),10)||1)),budget:Math.min(1e10,num(d.get("budget"))),note:String(d.get("note")).trim().slice(0,200)}};
+  f.innerHTML=`<h3>${id?"Ubah barang":"Tambah barang"}</h3><label>Untuk kebutuhan</label><input name="cat" list="cl" required placeholder="Contoh: Seserahan" value="${esc(x.cat)}"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Nama barang</label><input name="name" required placeholder="Contoh: Skincare set" value="${esc(x.name)}"><label>Link produk (opsional)</label><input name="url" inputmode="url" autocapitalize="none" placeholder="Tempel link Tokopedia, Shopee, dll" oninput="this.setCustomValidity('')" value="${esc(x.url||"")}"><div class="two"><div><label>Jumlah</label><input name="qty" type="number" min="1" inputmode="numeric" value="${x.qty||1}"></div><div><label>Harga satuan (Rp)</label><input name="budget" inputmode="numeric" placeholder="0" oninput="fm(this)" value="${x.budget?x.budget.toLocaleString("id-ID"):""}"></div></div><label>Catatan (merek, ukuran, warna)</label><input name="note" value="${esc(x.note||"")}"><div class="acts">${id?'<button type="button" class="btn del" id="bd">Hapus</button>':'<button type="button" class="btn g" onclick="dlg.close()">Batal</button>'}${id?"":'<button type="button" class="btn g" id="bm">Simpan &amp; lagi</button>'}<button class="btn">Simpan</button></div>`;
+  const read=()=>{const d=new FormData(f);return{cat:String(d.get("cat")).trim().slice(0,60)||"Lainnya",name:String(d.get("name")).trim().slice(0,120),qty:Math.min(9999,Math.max(1,parseInt(d.get("qty"),10)||1)),budget:Math.min(1e10,num(d.get("budget"))),note:String(d.get("note")).trim().slice(0,200),url:normUrl(d.get("url"))}};
   const save=(again)=>{
-    if(!f.reportValidity())return;const v=read();if(!v.name)return;
+    const ui=f.elements.url;ui.setCustomValidity("");if(normUrl(ui.value)===null)ui.setCustomValidity("Link tidak valid. Tempel alamat lengkap produk.");if(!f.reportValidity())return;const v=read();if(!v.name)return;
     if(list.length>=500&&!id){err="Daftar sudah penuh (maksimal 500 barang).";render();return}
     const eid=id||uid(),ts=Date.now(),e2=x.ev||ev;
     const put=arr=>{const o=Object.assign({id:eid,ev:e2,ts},v),i=arr.findIndex(y=>y.id===eid);if(i>=0)arr[i]=o;else arr.push(o)};
