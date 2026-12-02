@@ -302,6 +302,7 @@ html.locked .fab{visibility:hidden}
 .okc{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .one>.mn{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px}.mn .mi{flex:1;min-width:0}.mn>.btn{flex:none}.mn .mi .sub{display:block;margin-top:-4px}
 .mn .mv{font-size:16px;font-weight:700;margin:4px 0 8px}.mn .pb{height:7px;margin-bottom:10px}
+.lk{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);color:var(--acc);text-decoration:none}.lk:active{background:var(--tint)}.lk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ck{flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid var(--line);background:none;color:transparent;display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .rwx.gd{gap:10px}.rwx.gd .rw{padding:11px 0}.rwx.dn .t{text-decoration:line-through;color:var(--mute)}
@@ -983,6 +984,8 @@ function delSave(id){
   $("dsY").onclick=()=>{e.log=e.log.filter(x=>x.id!==id);save();dlg.close();render();toast("Setoran dihapus")};
 }
 const goodsOf=i=>i.goods||[],gTot=g=>(g.qty||1)*(g.budget||0);
+const prodUrl=v=>{v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))v="https://"+v;try{const u=new URL(v);return/^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href.slice(0,500):null}catch(e){return null}};
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
 function vRekap(e,c){
   const gi=e.items.filter(i=>goodsOf(i).length),ni=e.items.filter(i=>!goodsOf(i).length);
   const all=e.items.flatMap(goodsOf),tot=all.reduce((t,g)=>t+gTot(g),0),done=all.filter(g=>g.done),dt=done.reduce((t,g)=>t+gTot(g),0),plan=sum(e.items,"plan"),pc=tot?dt/tot*100:0;
@@ -992,7 +995,7 @@ function vRekap(e,c){
   gi.forEach(i=>{
     const G=goodsOf(i),t=G.reduce((a,g)=>a+gTot(g),0),d=G.filter(g=>g.done).length;
     h+=`<section class="sec"><div class="sh"><div><h2>${esc(i.name)}</h2><span class="sub">${d}/${G.length} dibeli · budget ${rp(t)}${i.plan&&i.plan!==t?" · rencana "+rp(i.plan):""}</span></div><button class="btn s add" data-a="good" data-iid="${i.id}">Barang</button></div>`
-     +G.map(g=>`<div class="rwx gd${g.done?" dn":""}"><button type="button" class="ck${g.done?" on":""}" data-a="gtog" data-iid="${i.id}" data-id="${g.id}" aria-label="${g.done?"Tandai belum dibeli":"Tandai sudah dibeli"}">✓</button><button type="button" class="rw" data-a="good" data-iid="${i.id}" data-id="${g.id}"><div class="m"><div class="t">${esc(g.name)}</div><div class="s">${g.qty>1?g.qty+" × "+rp(g.budget):rp(g.budget)}${g.note?" · "+esc(g.note):""}${!partner&&g.by==="p"?" · dari pasangan":""}</div></div><div class="v">${rp(gTot(g))}</div></button></div>`).join("")
+     +G.map(g=>`<div class="rwx gd${g.done?" dn":""}"><button type="button" class="ck${g.done?" on":""}" data-a="gtog" data-iid="${i.id}" data-id="${g.id}" aria-label="${g.done?"Tandai belum dibeli":"Tandai sudah dibeli"}">✓</button><button type="button" class="rw" data-a="good" data-iid="${i.id}" data-id="${g.id}"><div class="m"><div class="t">${esc(g.name)}</div><div class="s">${g.qty>1?g.qty+" × "+rp(g.budget):rp(g.budget)}${g.note?" · "+esc(g.note):""}${g.url?" · "+esc(hostOf(g.url)):""}${!partner&&g.by==="p"?" · dari pasangan":""}</div></div><div class="v">${rp(gTot(g))}</div></button>${g.url?`<a class="lk" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" aria-label="Buka link produk"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:""}</div>`).join("")
      +(t!==i.plan?`<button class="btn g s" style="margin-top:12px" data-a="gsync" data-iid="${i.id}">Jadikan rencana kebutuhan ${rp(t)}</button>`:"")+`</section>`;
   });
   if(ni.length)h+=`<section class="sec"><div class="sh"><div><h2>Belum ada barang</h2><span class="sub">Tambah barang ke kebutuhan ini kalau perlu</span></div></div>${ni.map(gNoRow).join("")}</section>`;
@@ -1002,16 +1005,18 @@ const gNoRow=i=>`<div class="rwx"><div class="rw" style="cursor:default"><div cl
 function goodForm(iid,gid){
   const e=S[cur],i=itemOf(e,iid);if(!i)return;
   const g=goodsOf(i).find(x=>x.id===gid)||{name:"",qty:1,budget:0,done:false,note:""};
-  form(gid?"Ubah barang":"Tambah barang · "+esc(i.name),`<label>Nama barang</label><input name="name" required value="${esc(g.name)}"><div class="two"><div><label>Jumlah</label><input name="qty" type="number" min="1" inputmode="numeric" value="${g.qty||1}"></div><div><label>Harga satuan (Rp)</label><input name="budget" inputmode="numeric" oninput="fm(this)" value="${money(g.budget)}"></div></div><label>Status</label><select name="done"><option value="0">Belum dibeli</option><option value="1"${g.done?" selected":""}>Sudah dibeli</option></select><label>Catatan (merek, ukuran, warna)</label><input name="note" value="${esc(g.note||"")}">`,f=>{
+  form(gid?"Ubah barang":"Tambah barang · "+esc(i.name),`<label>Nama barang</label><input name="name" required value="${esc(g.name)}"><label>Link produk (opsional)</label><input name="url" inputmode="url" autocapitalize="none" placeholder="Tempel link Tokopedia, Shopee, dll" value="${esc(g.url||"")}"><div class="two"><div><label>Jumlah</label><input name="qty" type="number" min="1" inputmode="numeric" value="${g.qty||1}"></div><div><label>Harga satuan (Rp)</label><input name="budget" inputmode="numeric" oninput="fm(this)" value="${money(g.budget)}"></div></div><label>Status</label><select name="done"><option value="0">Belum dibeli</option><option value="1"${g.done?" selected":""}>Sudah dibeli</option></select><label>Catatan (merek, ukuran, warna)</label><input name="note" value="${esc(g.note||"")}">`,f=>{
     const o={id:g.id||uid(),name:f.get("name").trim(),qty:Math.max(1,parseInt(f.get("qty"),10)||1),budget:num(f.get("budget")),done:f.get("done")==="1",note:f.get("note").trim(),by:g.by||(partner?"p":"")};
     if(!o.name)return false;
+    const u=prodUrl(f.get("url"));if(u===null){toast("Link tidak valid");return false}o.url=u;
     i.goods=gid?goodsOf(i).map(x=>x.id===gid?o:x):goodsOf(i).concat(o);
   },gid&&(!partner||g.by==="p")?()=>{if(g.pts)e.dx=(e.dx||[]).concat(g.id);i.goods=goodsOf(i).filter(x=>x.id!==gid)}:null);
   if(!gid){
     const a=frm.querySelector(".acts"),b=document.createElement("button");b.type="button";b.className="btn g";b.textContent="Simpan & lagi";
     a.insertBefore(b,a.lastElementChild);
     b.onclick=()=>{if(!frm.reportValidity())return;const f=new FormData(frm),n=(f.get("name")||"").trim();if(!n)return;
-      i.goods=goodsOf(i).concat({id:uid(),name:n,qty:Math.max(1,parseInt(f.get("qty"),10)||1),budget:num(f.get("budget")),done:f.get("done")==="1",note:(f.get("note")||"").trim(),by:partner?"p":""});
+      const u=prodUrl(f.get("url"));if(u===null)return toast("Link tidak valid");
+      i.goods=goodsOf(i).concat({id:uid(),url:u,name:n,qty:Math.max(1,parseInt(f.get("qty"),10)||1),budget:num(f.get("budget")),done:f.get("done")==="1",note:(f.get("note")||"").trim(),by:partner?"p":""});
       save();render();toast("Barang ditambahkan");goodForm(iid)};
   }
 }
@@ -1021,7 +1026,7 @@ function rekapText(e){
   e.items.filter(i=>goodsOf(i).length).forEach(i=>{
     const G=goodsOf(i),s2=G.reduce((a,g)=>a+gTot(g),0);tot+=s2;all+=G.length;dn+=G.filter(g=>g.done).length;
     t+="\n"+i.name+" · "+R(s2)+" ("+G.filter(g=>g.done).length+"/"+G.length+" dibeli)\n";
-    G.forEach(g=>{t+=(g.done?"✓ ":"○ ")+g.name+(g.qty>1?" ×"+g.qty:"")+" · "+R(gTot(g))+(g.note?" ("+g.note+")":"")+"\n"});
+    G.forEach(g=>{t+=(g.done?"✓ ":"○ ")+g.name+(g.qty>1?" ×"+g.qty:"")+" · "+R(gTot(g))+(g.note?" ("+g.note+")":"")+"\n"+(g.url?"   "+g.url+"\n":"")});
   });
   return t+"\nTOTAL BUDGET BARANG: "+R(tot)+"\nSudah dibeli: "+dn+" dari "+all+" barang";
 }
@@ -1042,7 +1047,7 @@ function mergeInbox(list){
     if(!x||!EV.includes(x.ev)||!x.id||!x.name)return;
     const e=S[x.ev];e.dx=e.dx||[];if(e.dx.includes(x.id))return;
     const cat=String(x.cat||"Lainnya").trim().slice(0,60)||"Lainnya",ts=+x.ts||1;
-    const f={name:String(x.name).trim().slice(0,120),qty:cl(x.qty,1,9999)||1,budget:cl(x.budget,0,1e10),note:String(x.note||"").trim().slice(0,200)};
+    const f={name:String(x.name).trim().slice(0,120),qty:cl(x.qty,1,9999)||1,budget:cl(x.budget,0,1e10),note:String(x.note||"").trim().slice(0,200),url:prodUrl(x.url)||""};
     let loc=null;e.items.forEach(i=>goodsOf(i).forEach(g=>{if(g.id===x.id)loc={i,g}}));
     const target=()=>{let t=e.items.find(i=>String(i.name).toLowerCase()===cat.toLowerCase());if(!t){t={id:uid(),name:cat,cat:cat,plan:0,prio:"Penting",vendor:"",contact:"",due:"",note:"",refs:[],goods:[],by:"p"};e.items.push(t)}t.goods=t.goods||[];return t};
     if(loc){
