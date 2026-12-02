@@ -458,7 +458,7 @@ function tiles(e){
   const cats={};e.items.forEach(i=>{const k=i.cat||"Lainnya";cats[k]=cats[k]||{p:0,s:0};cats[k].p+=i.plan;cats[k].s+=spentOf(e,i.id)});
   const ex=e.buys.filter(b=>!itemOf(e,b.item)).reduce((t,b)=>t+b.amt,0);if(ex)cats["Di luar daftar"]={p:0,s:ex};
   const all=Object.keys(cats),ks=all.filter(k=>cats[k].p>0||cats[k].s>0).sort((a,b)=>cats[b].p-cats[a].p),rest=all.filter(k=>!ks.includes(k)),tot=sum(ks.map(k=>cats[k]),"p")||1;
-  if(!ks.length)return`<div class="empty">${all.length?"Kategori sudah ada, tapi belum ada nominal rencana. Isi nominalnya di tab Kebutuhan untuk melihat peta anggaran.":"Tambahkan kebutuhan untuk melihat peta anggaran."}</div>${all.length?'<div class="ft" style="margin-top:0"><button class="btn wide" data-v="kebutuhan">Isi nominal kebutuhan</button></div>':""}`;
+  if(!ks.length)return`<div class="empty">${all.length?"Belum ada nominal rencana. Isi di tab Kebutuhan.":"Tambahkan kebutuhan untuk melihat peta anggaran."}</div>${all.length?'<div class="ft" style="margin-top:0"><button class="btn wide" data-v="kebutuhan">Isi nominal kebutuhan</button></div>':""}`;
   return'<div class="tiles">'+ks.map(k=>{const x=cats[k],w=Math.min(100,Math.max(47,x.p/tot*100)),o=x.p>0&&x.s>x.p,f=x.p?Math.min(100,x.s/x.p*100):0;
     return`<div class="tile${o?" o":""}" style="flex:1 1 calc(${w}% - 8px);--c:${catColor(k)}"><u style="height:${f}%"></u><h3>${esc(k)}</h3><div class="tr"><b>${x.p?Math.round(x.s/x.p*100)+"%":"-"}</b><span>${x.p?rpc(x.s)+" / "+rpc(x.p):rpc(x.s)+" di luar rencana"}</span></div></div>`}).join("")+"</div>"+(rest.length?`<p class="sub" style="margin:12px 0 0">${rest.length} kategori belum diberi nominal: ${rest.map(esc).join(", ")}.</p>`:"");
 }
@@ -497,7 +497,7 @@ function row(e,i){
   return`<button class="rw" data-a="iv" data-id="${i.id}">${pie}<div class="m"><div class="t">${esc(i.name)}</div><div class="s">${sub}</div></div><div class="v">${rp(i.plan)}<div class="s" style="font-weight:400">${s&&!partner?(i.plan>s?"sisa "+rp(i.plan-s):"terbayar "+rp(s)):""}</div></div></button>`;
 }
 const SEGS={kebutuhan:[["kebutuhan","Daftar"],["rekap","Rekap barang"]],tabungan:[["tabungan","Setoran"],["strategi","Strategi"]]};SEGS.rekap=SEGS.kebutuhan;SEGS.strategi=SEGS.tabungan;
-const pageSeg=a=>{if(partner)return["kebutuhan","rekap"].includes(a)?`<div class="note" style="margin-bottom:12px">Mode pasangan: tambah kebutuhan dan barang beserta nominalnya di sini.</div>`:"";const o=SEGS[a];return o?`<div class="sgm" role="tablist">${o.map(v=>`<button role="tab" data-v="${v[0]}" aria-selected="${a===v[0]}">${v[1]}</button>`).join("")}</div>`:""};
+const pageSeg=a=>{if(partner)return["kebutuhan","rekap"].includes(a)?"":"";const o=SEGS[a];return o?`<div class="sgm" role="tablist">${o.map(v=>`<button role="tab" data-v="${v[0]}" aria-selected="${a===v[0]}">${v[1]}</button>`).join("")}</div>`:""};
 function vKebutuhan(e,c){
   let h=`<section class="sec"><div class="sh"><div><h2>Kebutuhan</h2><span class="sub">Rencana ${rp(c.plan)}${e.target&&!partner?" · target "+rp(e.target):""}</span></div><span class="bg"><button class="btn g s" data-a="starter">Daftar awal</button><button class="btn s add" data-a="item">Tambah</button></span></div><div class="fl eq">`;
   if(!partner)[["semua","Semua"],["belum","Belum"],["berjalan","Sebagian"],["lunas","Lunas"]].forEach(f=>h+=`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]}</button>`);
@@ -512,7 +512,7 @@ function vKebutuhan(e,c){
 function vBelanja(e,c){
   let h=`<section class="sec"><div class="sh"><div><h2>Belanja</h2><span class="sub">Total ${rp(c.spent)} · ${e.buys.length} catatan</span></div><button class="btn s add" data-a="buy">Catat beli</button></div><input id="q" value="${esc(q)}" placeholder="Cari barang, toko, atau kebutuhan" aria-label="Cari belanja">`;
   const qq=q.toLowerCase(),bs=e.buys.filter(b=>!qq||(b.name+" "+(b.note||"")+" "+(itemOf(e,b.item)||{name:""}).name).toLowerCase().includes(qq)).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!bs.length)return h+`<div class="empty">${e.buys.length?"Tidak ada hasil untuk pencarian ini.":"Belum ada catatan belanja. Catat setiap pembelian, DP, atau pelunasan."}</div></section>`;
+  if(!bs.length)return h+`<div class="empty">${e.buys.length?"Tidak ada hasil untuk pencarian ini.":"Belum ada catatan belanja."}</div></section>`;
   let m="";
   bs.forEach(b=>{const k=b.date.slice(0,7);if(k!==m){m=k;const t=sum(bs.filter(x=>x.date.slice(0,7)===k),"amt");h+=`<div class="gh"><span>${MONF[+k.slice(5)-1]} ${k.slice(0,4)}</span><span>${rp(t)}</span></div>`}
     const it=itemOf(e,b.item);h+=`<button class="rw" data-a="buy" data-id="${b.id}"><span class="ico co">−</span><div class="m"><div class="t">${esc(b.name)}</div><div class="s">${fd(b.date)} · ${b.type} · untuk ${it?esc(it.name):"di luar daftar"}${b.note?" · "+esc(b.note):""}</div></div><div class="v">${rp(b.amt)}</div></button>`});
@@ -561,7 +561,7 @@ function stState(e){
 function readDraft(){draft={d:+$("sd").value||0,w:+$("sw").value||0,m:+$("sm").value||0,lead:Math.max(0,+$("sl").value||0)}}
 function pvHtml(e,c,dr){
   const sum=dr.d+dr.w+dr.m,end=endOf(e,dr.lead),days=dd(end);
-  if(days<1)return'<div class="note w">Tanggal selesai sudah lewat. Kurangi jumlah bulan atau ubah tanggal Hari H.</div>';
+  if(days<1)return'<div class="note w">Tanggal selesai sudah lewat. Ubah tanggal Hari H atau jumlah bulan.</div>';
   const r=split(c.gap,days,dr);
   return`<div class="note${sum===100?"":" w"}">Total ${sum}%${sum===100?"":" (harus 100%)"} · selesai ${fd(end)} · ${days} hari lagi</div>`
    +[["Harian",dr.d,r.d,"hari",r.n.d],["Mingguan",dr.w,r.w,"minggu",r.n.w],["Bulanan",dr.m,r.m,"bulan",r.n.m]].filter(x=>x[1]>0).map(x=>led(`${x[0]} (${x[1]}%) · ${x[4]} ${x[3]}`,rp(x[2])+" / "+x[3])).join("");
@@ -586,7 +586,7 @@ function vActive(e,c){
    +`<div class="sg"><div class="k">Terkumpul sejak mulai</div><div class="n">${rp(x.act)}</div><div class="of">dari total strategi ${rp(st.g0)} · ${Math.round(pAct)}%</div>`
    +`<div class="bar"><i style="width:${pAct}%"></i><u style="left:${pExp}%"></u></div>`
    +`<span class="chip ${behind?"w":"ok"}">${behind?"Tertinggal "+rp(-x.diff):"Sesuai target"}</span><span class="of" style="margin-left:8px">Seharusnya ${rp(x.exp)}</span>${tip?`<div class="tip">${tip}</div>`:""}</div></section>`
-   +`<section class="sec"><div class="sh"><div><h2>Setoran periode ini</h2><span class="sub">Garis putih di bar atas = posisi yang seharusnya hari ini</span></div></div>`;
+   +`<section class="sec"><div class="sh"><div><h2>Setoran periode ini</h2><span class="sub">Garis putih = target hari ini</span></div></div>`;
   const cell=(p,big)=>{const t=x.r[p[1]],got=x.since(p[0],win[p[1]]),pc=Math.min(100,got/t*100),ok=got>=t,left=Math.max(t-got,0);
     const btn=`<button class="btn add wide${ok?" g":""}${big?"":" s"}" data-a="save" data-part="${p[0]}" data-amt="${left}">${ok?"Setor lagi":"Setor "+rp(left)}</button>`;
     return big
@@ -598,7 +598,7 @@ function vActive(e,c){
    +parts.map(p=>led(p[0],rp(x.since(p[0]))+" / "+rp(st.g0*st[p[1]]/100*x.frac))).join("")
    +(x.since("Bebas")?led("Bebas",rp(x.since("Bebas"))):"")
    +led("Total",rp(x.act)+" / "+rp(x.exp),x.diff<0?"neg":"pos")
-   +'<p class="sub">Angka kanan adalah target sampai hari ini. Setoran dengan bagian "Bebas" hanya dihitung di total.</p></details>'+remSection(e,st);
+   +'<p class="sub">Angka kanan: target sampai hari ini. Setoran "Bebas" hanya masuk ke total.</p></details>'+remSection(e,st);
   return h;
 }
 function vStrategi(e,c){
@@ -619,7 +619,7 @@ function remBanner(e){
 }
 function remSection(e,st){
   const rm=rmOf(st);
-  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Ke Kalender</button><button class="btn g wide" data-a="sync">Notifikasi push</button></div><details class="dt"><summary>Cara kerja pengingat</summary><p class="sub">Pengingat tampil di Ringkasan, sebagai titik merah di tab Strategi, dan sebagai angka di ikon app. Status mendesak muncul setelah jam yang diatur dan hilang saat setoran cukup. Pekan dihitung Senin sampai Minggu. Notifikasi push hanya bunyi jika belum setor dan bisa tertunda sampai 30 menit. Jika strategi berubah, hapus jadwal lama di Kalender sebelum menambahkannya lagi.</p></details></section>`;
+  return`</section><section class="sec"><div class="sh"><div><h2>Pengingat</h2><span class="sub">Jam ${rm.t} · mingguan: ${DAYS[rm.wd-1]} · bulanan: tanggal ${rm.md}</span></div></div><div class="ft"><button class="btn g" data-a="rmset">Atur pengingat</button><button class="btn" data-a="ics">Ke Kalender</button><button class="btn g wide" data-a="sync">Notifikasi push</button></div><details class="dt"><summary>Cara kerja pengingat</summary><p class="sub">Pengingat tampil di Ringkasan, titik merah di tab Strategi, dan angka di ikon app. Notifikasi push hanya bunyi kalau belum setor dan bisa tertunda sampai 30 menit. Kalau strategi berubah, hapus jadwal lama di Kalender sebelum menambah lagi.</p></details></section>`;
 }
 function rmForm(e){
   const rm=rmOf(e.strat);
@@ -685,7 +685,7 @@ async function syncDown(silent){
 }
 function syncSheet(){
   const c=cfg();
-  sheet(`<h3>Sinkron &amp; notifikasi</h3><p class="sub">Data disimpan di repo GitHub privat milik lu, dan notifikasi push dikirim oleh GitHub Actions saat setoran belum sesuai strategi.</p><label for="sv">Repo data (pemilik/nama)</label><input id="sv" placeholder="username/nabung-data" autocapitalize="none" value="${esc(c.repo||"")}"><label for="stk">Token akses GitHub</label><input id="stk" type="password" autocomplete="off" value="${esc(c.token||"")}"><label for="svp">Kunci publik notifikasi</label><input id="svp" autocapitalize="none" value="${esc(c.vapid||"")}">${c.repo?`<div class="note" style="margin-top:14px">Terhubung · sinkron terakhir ${c.last?new Date(c.last).toLocaleString("id-ID"):"belum ada"} · notifikasi ${c.push?"aktif":"belum aktif"}</div>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="sconnect">${c.repo?"Simpan ulang":"Hubungkan"}</button>${c.repo?`<button type="button" class="btn g" data-a="spush">${c.push?"Daftar ulang notifikasi":"Aktifkan notifikasi"}</button><button type="button" class="btn g" data-a="stest">Tes notifikasi</button><button type="button" class="btn g del wide" data-a="sdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
+  sheet(`<h3>Sinkron &amp; notifikasi</h3><p class="sub">Data disimpan di repo GitHub privat lu. Notifikasi push dikirim lewat GitHub Actions.</p><label for="sv">Repo data (pemilik/nama)</label><input id="sv" placeholder="username/nabung-data" autocapitalize="none" value="${esc(c.repo||"")}"><label for="stk">Token akses GitHub</label><input id="stk" type="password" autocomplete="off" value="${esc(c.token||"")}"><label for="svp">Kunci publik notifikasi</label><input id="svp" autocapitalize="none" value="${esc(c.vapid||"")}">${c.repo?`<div class="note" style="margin-top:14px">Terhubung · sinkron terakhir ${c.last?new Date(c.last).toLocaleString("id-ID"):"belum ada"} · notifikasi ${c.push?"aktif":"belum aktif"}</div>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="sconnect">${c.repo?"Simpan ulang":"Hubungkan"}</button>${c.repo?`<button type="button" class="btn g" data-a="spush">${c.push?"Daftar ulang notifikasi":"Aktifkan notifikasi"}</button><button type="button" class="btn g" data-a="stest">Tes notifikasi</button><button type="button" class="btn g del wide" data-a="sdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
 }
 async function sConnect(){
   const repo=$("sv").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/\/$/,""),token=$("stk").value.trim(),vapid=$("svp").value.trim();
@@ -698,7 +698,7 @@ async function sConnect(){
     const cur=await ghGet("state.json");
     if(cur.missing){setCfg({ts:Date.now()});await syncUp(true);toast("Terhubung, data diunggah");syncSheet();return}
     if(!hasData()){S=norm(cur.json.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setCfg({ts:cur.json.ts,last:Date.now(),dirty:false});render();toast("Terhubung, data diambil dari GitHub");syncSheet();return}
-    sheet(`<h3>Pilih sumber data</h3><p class="sub">Repo dan HP ini sama-sama punya data. Pilih salah satu, data lainnya akan tertimpa. Backup dulu jika ragu.</p><div class="acts" style="grid-auto-flow:row"><button type="button" class="btn wide" data-a="sup">Pakai data di HP ini</button><button type="button" class="btn g wide" data-a="sdown">Pakai data di GitHub</button></div>`);
+    sheet(`<h3>Pilih sumber data</h3><p class="sub">Repo dan HP ini sama-sama punya data. Pilih satu, yang lain akan tertimpa.</p><div class="acts" style="grid-auto-flow:row"><button type="button" class="btn wide" data-a="sup">Pakai data di HP ini</button><button type="button" class="btn g wide" data-a="sdown">Pakai data di GitHub</button></div>`);
   }catch(e){toast(e.message==="auth"?"Token tidak valid atau tidak punya izin Contents":"Tidak bisa terhubung ke GitHub")}
 }
 async function sUp(){setCfg({ts:Date.now()});await syncUp(true);toast("Data HP ini diunggah ke GitHub");syncSheet()}
@@ -747,11 +747,11 @@ function vPengaturan(e,c){
   const row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
   const info=[e.target?"Target "+rpc(e.target):"Target belum diatur",e.date?"Hari H "+fd(e.date):"Hari H belum diatur","cadangan "+e.buf+"%"].join(" · ");
   return`<button class="btn g s back" data-v="ringkasan">‹ Ringkasan</button>`
-   +`<section class="sec"><div class="sh"><div><h2>Acara: ${esc(e.title||NM[cur])}</h2><span class="sub">Berlaku untuk acara yang sedang dipilih. Ganti acara lewat tombol di bagian atas.</span></div></div>`
+   +`<section class="sec"><div class="sh"><div><h2>Acara: ${esc(e.title||NM[cur])}</h2><span class="sub">Berlaku untuk acara yang dipilih.</span></div></div>`
    +row('data-a="set"',"Info acara",esc(info))
    +row('data-v="strategi"',"Strategi nabung",st?"Aktif sampai "+fd(st.end):"Belum diatur")
    +(st?row('data-a="rmset"',"Pengingat setoran",`Jam ${rm.t} · mingguan ${DAYS[rm.wd-1]} · bulanan tanggal ${rm.md}`):row('data-v="strategi"',"Pengingat setoran","Aktif setelah strategi diterapkan"))
-   +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p><div class="sub" style="margin:16px 0 8px">Angka di layar</div><div class="fl"><button data-a="setprivat" data-p="0" aria-pressed="${!privat}">Tampil</button><button data-a="setprivat" data-p="1" aria-pressed="${privat}">Samar</button></div><p class="sub" style="margin:10px 0 0">Mode privat menyamarkan semua nominal. Bisa juga diubah lewat ikon mata di bagian atas.</p></section>`
+   +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p><div class="sub" style="margin:16px 0 8px">Angka di layar</div><div class="fl"><button data-a="setprivat" data-p="0" aria-pressed="${!privat}">Tampil</button><button data-a="setprivat" data-p="1" aria-pressed="${privat}">Samar</button></div><p class="sub" style="margin:10px 0 0">Nominal disamarkan. Bisa juga lewat ikon mata di atas.</p></section>`
    +secKeamanan()+`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
    +row('data-a="sync"',"Sinkron &amp; notifikasi",sc.repo?`Terhubung ke ${esc(sc.repo)} · notifikasi ${sc.push?"aktif":"belum aktif"}`:"Belum terhubung")
    +row('data-a="plink"',"Link untuk pasangan",sc.inbox?`Terhubung ke ${esc(sc.inbox.repo)}`:"Pasangan isi kebutuhan lewat link, tanpa lihat saldo")
@@ -844,15 +844,15 @@ function pinCreate(){
   }});
 }
 function resetSheet(){
-  sheet(`<h3>Lupa PIN?</h3><p class="sub">PIN tidak bisa dipulihkan. Jika lu reset, semua data di HP ini dihapus, termasuk PIN. ${cfg().repo?"Data lu masih tersimpan di GitHub dan bisa diambil lagi dengan menghubungkan ulang repo.":"Sinkron GitHub belum aktif, jadi data yang belum dibackup akan hilang."}</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="rst">Hapus data &amp; reset</button></div>`);
+  sheet(`<h3>Lupa PIN?</h3><p class="sub">PIN tidak bisa dipulihkan. Kalau direset, semua data di HP ini dihapus. ${cfg().repo?"Data di GitHub tetap aman dan bisa diambil lagi.":"Sinkron GitHub belum aktif, jadi data yang belum dibackup akan hilang."}</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn del" id="rst">Hapus data &amp; reset</button></div>`);
   const b=$("rst");
   b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}Object.keys(localStorage).filter(k=>k.startsWith("tabungan-nikah")).forEach(k=>localStorage.removeItem(k));location.reload()};
 }
 function secKeamanan(){
   const p=pinCfg(),row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
-  let h=`<section class="sec"><div class="sh"><div><h2>Keamanan</h2><span class="sub">Kunci PIN menyembunyikan isi app dari orang lain yang memegang HP lu.</span></div></div>`;
+  let h=`<section class="sec"><div class="sh"><div><h2>Keamanan</h2></div></div>`;
   if(!p)h+=row('data-a="pinnew"',"Aktifkan kunci PIN","PIN 4 atau 6 digit");
-  else h+=row('data-a="locknow"',"Kunci sekarang",`PIN aktif · ${p.len} digit`)+row('data-a="pinchg"',"Ubah PIN","Perlu PIN saat ini")+row('data-a="pinoff"',"Nonaktifkan PIN","Perlu PIN saat ini")+`<div class="sub" style="margin:14px 0 8px">Kunci otomatis setelah app ditinggalkan</div><div class="fl">${[[0,"Langsung"],[60,"1 menit"],[300,"5 menit"],[900,"15 menit"]].map(x=>`<button data-a="setauto" data-s="${x[0]}" aria-pressed="${p.auto===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  else h+=row('data-a="locknow"',"Kunci sekarang",`PIN aktif · ${p.len} digit`)+row('data-a="pinchg"',"Ubah PIN","Perlu PIN saat ini")+row('data-a="pinoff"',"Nonaktifkan PIN","Perlu PIN saat ini")+`<div class="sub" style="margin:14px 0 8px">Kunci otomatis</div><div class="fl">${[[0,"Langsung"],[60,"1 menit"],[300,"5 menit"],[900,"15 menit"]].map(x=>`<button data-a="setauto" data-s="${x[0]}" aria-pressed="${p.auto===x[0]}">${x[1]}</button>`).join("")}</div>`;
   h+=row('data-a="pstart"',"Mode pasangan",p?"Sembunyikan saldo dan tabungan. Keluar perlu PIN":"Perlu PIN dulu");
   return h+`<p class="sub" style="margin:12px 0 0">PIN hanya mengunci tampilan. Data di HP dan di repo GitHub tidak dienkripsi.</p></section>`;
 }
@@ -887,12 +887,12 @@ function vGabungan(){
    +kpi("var(--gold)","Belum dibayar",rp(Math.max(a.plan-a.spent,0)),"ke vendor")
    +kpi(bal<0?"var(--warn)":"var(--ok)","Saldo tabungan",rp(bal),"setelah dikurangi belanja",bal<0?"neg":"")
    +kpi("var(--mute)","Total target",rp(a.base),a.rows.length+" acara")
-   +`</div><section class="sec"><div class="sh"><h2>Per acara</h2><span class="sub">Tap kartu untuk membuka acaranya</span></div>`;
+   +`</div><section class="sec"><div class="sh"><h2>Per acara</h2></div>`;
   h+=a.rows.map(({k,e,c})=>{
     const empty=!e.items.length&&!e.log.length&&!e.buys.length&&!e.target,urg=remList(e).filter(x=>x.urgent).length;
     return`<button class="ev" data-a="goev" data-ev="${k}" style="--ec:${col[k]}"><div class="erow"><b class="t">${esc(e.title||NM[k])}</b><span class="sub">${e.date?(c.days>0?c.days+" hari lagi":c.days===0?"Hari H":"sudah lewat"):"Hari H belum diatur"}</span></div>${empty?'<div class="sub">Belum ada data.</div>':`<div class="bar2"><i style="width:${c.pct}%"></i></div><div class="evs"><span><small>Terkumpul</small><b>${rpc(c.saved)}</b></span><span><small>Dibayar</small><b>${rpc(c.spent)}</b></span><span><small>Kurang</small><b>${rpc(c.gap)}</b></span></div>`}${urg?`<span class="chip2">${urg} pengingat mendesak</span>`:""}</button>`;
   }).join("")+"</section>";
-  h+=`<section class="sec"><div class="sh"><h2>Peta anggaran gabungan</h2><span class="sub">Kategori yang sama dijumlahkan dari semua acara</span></div>${tiles({items:[].concat(...a.rows.map(r=>r.e.items)),buys:[].concat(...a.rows.map(r=>r.e.buys))})}</section>`;
+  h+=`<section class="sec"><div class="sh"><h2>Peta anggaran gabungan</h2></div>${tiles({items:[].concat(...a.rows.map(r=>r.e.items)),buys:[].concat(...a.rows.map(r=>r.e.buys))})}</section>`;
   const al=gAlerts(a);
   if(al)h+=`<section class="sec"><div class="sh"><h2>Perlu perhatian</h2></div>${al}</section>`;
   const now=new Date(),ms=[];
@@ -924,7 +924,7 @@ function linkLabel(u){
 function refsSection(e,i){
   const L=i.refs||[];
   let h=`<div class="rf-h"><b>Calon vendor</b><button type="button" class="btn g s add" data-a="refnew" data-id="${i.id}">Tambah</button></div>`;
-  if(!L.length)return h+'<p class="sub" style="margin:0">Simpan calon vendor beserta link-nya (Instagram, katalog, Maps) untuk dibandingkan.</p>';
+  if(!L.length)return h+'<p class="sub" style="margin:0">Simpan calon vendor dan link-nya (Instagram, katalog, Maps).</p>';
   const ps=L.map(r=>r.price).filter(x=>x>0);
   if(ps.length>1)h+=`<div class="sub" style="margin:0 0 8px">Kisaran harga: ${rpc(Math.min(...ps))} sampai ${rpc(Math.max(...ps))}</div>`;
   L.forEach(r=>{
@@ -1016,7 +1016,7 @@ function saveForm(id,part,pa){
 }
 function delSave(id){
   const e=S[cur],l=e.log.find(x=>x.id===id);if(!l)return;
-  sheet(`<h3>Hapus setoran ini?</h3><p class="sub">${fd(l.date)}${l.part&&l.part!=="Bebas"?" · "+esc(l.part):""}${l.note?" · "+esc(l.note):""}</p><div style="font-size:26px;font-weight:700;margin:4px 0 10px">${rp(l.amt)}</div><p class="sub">Total tabungan akan berkurang ${rp(l.amt)}. Kalau cuma salah nominal, lebih baik pakai Ubah supaya tanggalnya tetap.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn g" id="dsE">Ubah</button><button type="button" class="btn del" id="dsY" style="margin-right:0">Hapus</button></div>`);
+  sheet(`<h3>Hapus setoran ini?</h3><p class="sub">${fd(l.date)}${l.part&&l.part!=="Bebas"?" · "+esc(l.part):""}${l.note?" · "+esc(l.note):""}</p><div style="font-size:26px;font-weight:700;margin:4px 0 10px">${rp(l.amt)}</div><p class="sub">Total tabungan berkurang ${rp(l.amt)}. Kalau cuma salah nominal, pakai Ubah.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn g" id="dsE">Ubah</button><button type="button" class="btn del" id="dsY" style="margin-right:0">Hapus</button></div>`);
   $("dsE").onclick=()=>saveForm(id);
   $("dsY").onclick=()=>{e.log=e.log.filter(x=>x.id!==id);save();dlg.close();render();toast("Setoran dihapus")};
 }
@@ -1026,8 +1026,8 @@ const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){re
 function vRekap(e,c){
   const gi=e.items.filter(i=>goodsOf(i).length),ni=e.items.filter(i=>!goodsOf(i).length);
   const all=e.items.flatMap(goodsOf),tot=all.reduce((t,g)=>t+gTot(g),0),done=all.filter(g=>g.done),dt=done.reduce((t,g)=>t+gTot(g),0),plan=sum(e.items,"plan"),pc=tot?dt/tot*100:0;
-  let h=`<section class="sec"><div class="sh"><div><h2>Rekap barang</h2><span class="sub">Daftar barang dan budget per kebutuhan</span></div><span class="bg">${partner?"":(cfg().inbox?'<button class="btn g s" data-a="ibpull">Tarik kiriman</button>':'<button class="btn g s" data-a="plink">Link pasangan</button>')}${all.length?'<button class="btn g s" data-a="rekapshare">Bagikan</button>':""}</span></div>`;
-  if(!all.length)return h+`<div class="note">Belum ada barang. Pilih kebutuhan di bawah, lalu tambah barangnya. Contoh Seserahan: skincare, tas, sepatu, mukena.</div>${ni.map(gNoRow).join("")}</section>`;
+  let h=`<section class="sec"><div class="sh"><div><h2>Rekap barang</h2></div><span class="bg">${partner?"":(cfg().inbox?'<button class="btn g s" data-a="ibpull">Tarik kiriman</button>':'<button class="btn g s" data-a="plink">Link pasangan</button>')}${all.length?'<button class="btn g s" data-a="rekapshare">Bagikan</button>':""}</span></div>`;
+  if(!all.length)return h+`<div class="note">Belum ada barang. Pilih kebutuhan di bawah untuk menambah.</div>${ni.map(gNoRow).join("")}</section>`;
   h+=`<div class="sg"><div class="k">Total budget barang</div><div class="n">${rp(tot)}</div><div class="of">${done.length} dari ${all.length} barang sudah dibeli · ${rp(dt)}</div><div class="bar"><i style="width:${pc}%"></i></div><span class="chip${tot>plan&&plan?" w":""}">${plan?(tot>plan?"Melebihi rencana "+rp(tot-plan):"Rencana kebutuhan "+rp(plan)):"Rencana nominal belum diisi"}</span></div></section>`;
   gi.forEach(i=>{
     const G=goodsOf(i),t=G.reduce((a,g)=>a+gTot(g),0),d=G.filter(g=>g.done).length;
@@ -1035,7 +1035,7 @@ function vRekap(e,c){
      +G.map(g=>`<div class="rwx gd${g.done?" dn":""}"><button type="button" class="ck${g.done?" on":""}" data-a="gtog" data-iid="${i.id}" data-id="${g.id}" aria-label="${g.done?"Tandai belum dibeli":"Tandai sudah dibeli"}">✓</button><button type="button" class="rw" data-a="good" data-iid="${i.id}" data-id="${g.id}"><div class="m"><div class="t">${esc(g.name)}</div><div class="s">${g.qty>1?g.qty+" × "+rp(g.budget):rp(g.budget)}${g.note?" · "+esc(g.note):""}${g.url?" · "+esc(hostOf(g.url)):""}${!partner&&g.by==="p"?" · dari pasangan":""}</div></div><div class="v">${rp(gTot(g))}</div></button>${g.url?`<a class="lk" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" aria-label="Buka link produk"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:""}</div>`).join("")
      +(t!==i.plan?`<button class="btn g s" style="margin-top:12px" data-a="gsync" data-iid="${i.id}">Jadikan rencana kebutuhan ${rp(t)}</button>`:"")+`</section>`;
   });
-  if(ni.length)h+=`<section class="sec"><div class="sh"><div><h2>Belum ada barang</h2><span class="sub">Tambah barang ke kebutuhan ini kalau perlu</span></div></div>${ni.map(gNoRow).join("")}</section>`;
+  if(ni.length)h+=`<section class="sec"><div class="sh"><div><h2>Belum ada barang</h2></div></div>${ni.map(gNoRow).join("")}</section>`;
   return h;
 }
 const gNoRow=i=>`<div class="rwx"><div class="rw" style="cursor:default"><div class="m"><div class="t">${esc(i.name)}</div>${i.cat&&i.cat!==i.name?`<div class="s">${esc(i.cat)}</div>`:""}</div></div><button type="button" class="btn g s add" data-a="good" data-iid="${i.id}">Barang</button></div>`;
@@ -1111,7 +1111,7 @@ async function pullInbox(silent){
 }
 function plinkSheet(){
   const ib=cfg().inbox||{},link=ib.repo&&ib.token?inboxLink(ib):"";
-  sheet(`<h3>Link untuk pasangan</h3><p class="sub">Pasangan lu isi kebutuhan lewat halaman khusus tanpa bisa melihat saldo atau data tabungan. Isinya disimpan di repo GitHub terpisah, lalu ditarik otomatis ke Rekap barang.</p>${ib.repo?"":`<div class="note">Siapkan dulu: (1) buat repo GitHub <b>privat baru</b>, misal <i>nabung-inbox</i>. (2) Buat fine-grained token yang <b>hanya</b> punya akses ke repo itu dengan izin Contents: Read and write. Jangan pakai token repo data utama.</div>`}<label for="ibr">Repo kiriman (pemilik/nama)</label><input id="ibr" placeholder="username/nabung-inbox" autocapitalize="none" value="${esc(ib.repo||"")}"><label for="ibt">Token (khusus repo kiriman)</label><input id="ibt" type="password" autocomplete="off" value="${esc(ib.token||"")}">${link?`<label for="ibl">Link untuk pasangan</label><input id="ibl" readonly value="${esc(link)}"><p class="sub">Siapa pun yang punya link ini bisa menambah barang ke daftar, tapi tidak bisa membaca data tabungan lu. Kalau link bocor, hapus token itu di GitHub lalu buat link baru.</p>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="ibsave">${ib.repo?"Simpan ulang":"Hubungkan dan buat link"}</button>${link?`<button type="button" class="btn g" data-a="ibcopy">Salin link</button><button type="button" class="btn g" data-a="ibshare">Bagikan</button><button type="button" class="btn g" data-a="ibpull">Tarik sekarang</button><button type="button" class="btn g del wide" data-a="ibdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
+  sheet(`<h3>Link untuk pasangan</h3><p class="sub">Pasangan mengisi kebutuhan lewat link ini tanpa bisa melihat data tabungan. Isinya masuk ke Rekap barang.</p>${ib.repo?"":`<div class="note">Siapkan dulu: (1) buat repo GitHub <b>privat baru</b>, misal <i>nabung-inbox</i>. (2) Buat fine-grained token yang <b>hanya</b> punya akses ke repo itu dengan izin Contents: Read and write. Jangan pakai token repo data utama.</div>`}<label for="ibr">Repo kiriman (pemilik/nama)</label><input id="ibr" placeholder="username/nabung-inbox" autocapitalize="none" value="${esc(ib.repo||"")}"><label for="ibt">Token (khusus repo kiriman)</label><input id="ibt" type="password" autocomplete="off" value="${esc(ib.token||"")}">${link?`<label for="ibl">Link untuk pasangan</label><input id="ibl" readonly value="${esc(link)}"><p class="sub">Siapa pun yang punya link ini bisa menambah barang. Kalau link bocor, hapus token di GitHub lalu buat link baru.</p>`:""}<div class="ft" style="margin-top:14px"><button type="button" class="btn wide" data-a="ibsave">${ib.repo?"Simpan ulang":"Hubungkan dan buat link"}</button>${link?`<button type="button" class="btn g" data-a="ibcopy">Salin link</button><button type="button" class="btn g" data-a="ibshare">Bagikan</button><button type="button" class="btn g" data-a="ibpull">Tarik sekarang</button><button type="button" class="btn g del wide" data-a="ibdisc">Putuskan</button>`:""}</div><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Tutup</button></div>`);
 }
 async function ibSave(){
   const repo=$("ibr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,""),token=$("ibt").value.trim();
@@ -1153,7 +1153,7 @@ document.addEventListener("click",ev=>{
   if(d.f){flt=d.f;render();return}
   ({iv:()=>itemView(d.id),item:()=>itemForm(d.id),buy:()=>buyForm(d.id,d.pre),save:()=>saveForm(d.id,d.part,d.amt),delsave:()=>delSave(d.id),plink:()=>plinkSheet(),ibsave:()=>ibSave(),ibcopy:()=>ibCopy(),ibshare:()=>ibShare(),ibpull:()=>pullInbox(false),ibdisc:()=>{setCfg({inbox:null});plinkSheet();toast("Link diputuskan")},pexit:()=>{const out=()=>{try{localStorage.removeItem(PARTK)}catch(x){}partner=false;view="ringkasan";padClose();toast("Mode pasangan nonaktif")};pinCfg()?pinVerify("Keluar mode pasangan",out):out()},
   pstart:()=>{if(!pinCfg()){toast("Buat PIN dulu. PIN dipakai untuk keluar dari mode pasangan.");pinCreate();return}
-    sheet(`<h3>Aktifkan mode pasangan?</h3><p class="sub">Yang terlihat hanya kebutuhan dan rekap barang beserta rencana nominalnya. Saldo tabungan, setoran, strategi, belanja, dan pengaturan disembunyikan. Keluar dari mode ini perlu PIN lu.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="pgo">Aktifkan</button></div>`);
+    sheet(`<h3>Aktifkan mode pasangan?</h3><p class="sub">Hanya kebutuhan dan rekap barang yang terlihat. Saldo, setoran, strategi, belanja, dan pengaturan disembunyikan. Keluar dari mode ini perlu PIN.</p><div class="acts"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button type="button" class="btn" id="pgo">Aktifkan</button></div>`);
     $("pgo").onclick=()=>{try{localStorage.setItem(PARTK,"1")}catch(x){}partner=true;view="kebutuhan";dlg.close();scrollTo(0,0);render();toast("Mode pasangan aktif")}},good:()=>goodForm(d.iid,d.id),gtog:()=>{const i=itemOf(e,d.iid),g=i&&goodsOf(i).find(x=>x.id===d.id);if(!g)return;g.done=!g.done;save();render()},gsync:()=>{const i=itemOf(e,d.iid);if(!i)return;i.plan=goodsOf(i).reduce((t,g)=>t+gTot(g),0);save();render();toast("Rencana diperbarui")},rekapshare:()=>rekapShare(),gopen:()=>{dlg.close();view="rekap";scrollTo(0,0);render()},set:setForm,
   preset:()=>{if($("sl"))readDraft();const p=d.p.split(",").map(Number);draft={d:p[0],w:p[1],m:p[2],lead:draft?draft.lead:0};render()},
   stedit:()=>{stEdit=true;draft=null;render()},
