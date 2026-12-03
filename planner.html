@@ -319,8 +319,6 @@ html.ro .rw[data-a=wprun]{cursor:default}html.ro .rw[data-a=wprun]:active{backgr
 #wped.ro .wpe-top [data-k=multi],#wped.ro .wpe-snap{display:none}
 .mode-note{display:flex;gap:10px;align-items:flex-start}
 /* ---- undangan ---- */
-.gnav{margin-bottom:14px}
-.gnav button em{font-style:normal;font-size:11.5px;font-weight:700;margin-left:7px;padding:2px 8px;border-radius:99px;background:var(--tint);color:var(--acc)}
 .gt4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .gt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--bg);min-width:0}
 .gt small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
@@ -344,12 +342,9 @@ html.ro .rw[data-a=wprun]{cursor:default}html.ro .rw[data-a=wprun]:active{backgr
 .gsrch{position:relative}
 .gsrch svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
 .gsrch input{padding-left:44px;border-radius:99px}
-.gsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
 .sh.gsh>div{flex:1 1 100px}
 .gft .btn{padding:0 10px;font-size:14px;white-space:nowrap}
 .rf-h b{white-space:nowrap}
-.srtsel{width:auto;min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600}
-.gsel select{min-width:0;min-height:40px;border-radius:99px;padding:0 10px;font-size:12px;font-weight:600}
 .gg{display:flex;align-items:center;gap:9px;margin:20px 0 2px;font-weight:800;font-size:14px}
 .gg::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gc);flex:none}
 .gg span{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mute)}
@@ -385,6 +380,41 @@ html.ro .gm,html.ro .gav{cursor:default}
 .stp button{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px inherit;font-family:inherit;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .stp button:active{background:var(--tint)}
 .stp input{text-align:center;font-weight:800;font-size:18px}
+
+/* ---- poles tampilan ---- */
+.hsw{display:flex;gap:4px;margin-top:18px;padding:4px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.hsw button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;color:rgba(241,238,228,.82);font:600 14.5px inherit;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.hsw button[aria-selected=true]{background:var(--gold);color:#1a2a26;font-weight:800}
+.hsw em{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.16)}
+.hsw button[aria-selected=true] em{background:rgba(26,42,38,.14)}
+.acts.two{grid-auto-flow:row;grid-auto-columns:unset;grid-template-columns:1fr 1.5fr}
+.dlt{display:block;margin:12px auto 0;padding:10px 18px;min-height:40px;border:0;border-radius:99px;background:none;color:var(--warn);font:700 14px inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dlt:active{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.dlt[data-s]{background:var(--warn);color:var(--surf)}
+.eo>.btn.wide+.dlt{margin-top:8px}
+.tl{margin-top:4px}
+.tl .rw{position:relative;border-bottom:0;padding:13px 0;gap:0}
+.tl .tm{flex:none;width:58px;font-size:14px}
+.tl .rw .m{padding-left:26px}
+.tl .rw::before{content:"";position:absolute;left:63px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .rw:first-child::before{top:50%}
+.tl .rw:last-child::before{bottom:50%}
+.tl .rw:only-child::before{display:none}
+.tl .rw::after{content:"";position:absolute;left:58px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--acc);border:3px solid var(--surf);box-sizing:content-box;margin-left:-3px;margin-top:-9px}
+.gsr{display:flex;gap:8px;align-items:center}
+.gsr .gsrch{flex:1;min-width:0}
+.gfb{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.gfb:active{background:var(--tint)}
+.gfb i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--acc);color:var(--surf);font:800 11px/18px inherit;font-family:inherit;font-style:normal;text-align:center}
+.gcad{margin:0 0 4px;font-size:12.5px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.gfab{position:fixed;right:max(18px,calc(50% - 362px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:8;min-height:54px;padding:0 22px 0 18px;border:0;border-radius:99px;background:var(--acc);color:var(--surf);font:800 15px inherit;font-family:inherit;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(8,30,26,.32);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.gfab:active{transform:scale(.95)}
+html.hasfab .wrap{padding-bottom:112px}
+html.hasfab #upd{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.gt{padding:11px 13px}
+.gt b{font-size:26px}
+.sh.gsh .btn{flex:none}
 </style>
 </head>
 <body>
@@ -414,7 +444,7 @@ const dlg=$("dlg"),frm=$("frm");
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)}
 function sheet(html){if(dlg.open)dlg.close();frm.innerHTML=html;frm.onsubmit=null;dlg.showModal()}
 function form(title,body,ok,del,back){
-  sheet(`<h3>${title}</h3>${body}<div class="acts">${del?'<button type="button" class="btn del" id="rm">Hapus</button>':""}<button type="button" class="btn g" onclick="dlg.close()">Batal</button><button class="btn">Simpan</button></div>`);
+  sheet(`<h3>${title}</h3>${body}<div class="acts two"><button type="button" class="btn g" onclick="dlg.close()">Batal</button><button class="btn">Simpan</button></div>${del?'<button type="button" class="dlt" id="rm">Hapus</button>':""}`);
   frm.onsubmit=ev=>{ev.preventDefault();if(ok(new FormData(frm))===false)return;save();dlg.close();render()};
   if(back){const bb=frm.querySelector(".acts .btn.g");if(bb)bb.onclick=back}
   if(del){const b=$("rm");b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}del();save();dlg.close();render();toast("Dihapus")}}
@@ -1153,6 +1183,7 @@ const tplKey=n=>/lamaran/i.test(n)?"lamaran":/akad/i.test(n)?"akad":/resepsi/i.t
 let gV="acara",gEvF="",gSt="",gGrpF="",gSideF="",gSort="grp",gQ="",gLastGrp="teman",gLastSide="";
 Object.assign(IC,{
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  sliders:'<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17.5" cy="18" r="2.2"/>',
   wa:'<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5Z"/>'
 });
 const gEvs=g=>{const ids=new Set(P.ss.map(s=>s.id));return g.ev.filter(i=>ids.has(i))};
@@ -1221,11 +1252,11 @@ function vGuests(){
   h+=`<div class="gt4"><div class="gt hl2"><small>Total tamu</small><b>${st.pax}</b><span>${st.n} undangan</span></div><div class="gt"><small>Konfirmasi hadir</small><b>${st.hadir}</b><span>orang</span></div><div class="gt"><small>Menunggu jawaban</small><b>${st.undang}</b><span>sudah diundang</span></div><div class="gt"><small>Belum dikabari</small><b>${st.rencana}</b><span>masih rencana</span></div></div>`
    +`<div class="gbar" role="img" aria-label="Proporsi status tamu">${["hadir","undang","rencana","absen"].map(k=>st[k]?`<i style="width:${pc(st[k])};background:${SC[k]}"></i>`:"").join("")}</div>`
    +`<div class="lg">${[["hadir","Hadir"],["undang","Diundang"],["rencana","Rencana"],["absen","Tidak hadir"]].map(a=>`<span><s style="background:${SC[a[0]]}"></s>${a[1]} ${st[a[0]]}</span>`).join("")}</div>`
-   +(st.cn?`<div class="note">Cadangan: ${st.cn} undangan (${st.cp} orang), belum dihitung di total.</div>`:"");
+   +(st.cn?`<p class="sub gcad">Belum termasuk ${st.cn} undangan cadangan (${st.cp} orang).</p>`:"");
   if(L.length){
     const rows=L.map(s=>{const n=gSum(all.filter(g=>!g.b&&g.st!=="absen"&&gEvs(g).includes(s.id))),seats=gSeats(s),over=seats&&n>seats;
       return{s,n,seats,over,html:`<div class="gev"><div class="erow"><span class="t">${esc(s.name)}</span><b>${n} orang</b></div>${seats?`<div class="pb${over?" over":""}"><i style="width:${Math.min(100,n/seats*100).toFixed(1)}%"></i></div><div class="sub${over?" neg":""}">${n} dari ${seats} kursi di denah · ${over?"lebih "+(n-seats):"sisa "+(seats-n)}</div>`:""}</div>`}});
-    h+=`<div class="rf-h"><b>Per acara</b><span class="sub">tanpa cadangan dan yang tidak hadir</span></div>${rows.map(r=>r.html).join("")}<p class="sub" style="margin:6px 0 0">${rows.some(r=>r.seats)?"Kapasitas dihitung dari kursi meja bulat di denah masing-masing acara.":"Tambah meja bulat di denah untuk membandingkan jumlah tamu dengan kapasitas."}</p>`;
+    h+=`<div class="rf-h"><b>Per acara</b><span class="sub">tanpa cadangan</span></div>${rows.map(r=>r.html).join("")}<p class="sub" style="margin:6px 0 0">${rows.some(r=>r.seats)?"Kapasitas dihitung dari kursi meja bulat di denah masing-masing acara.":"Tambah meja bulat di denah untuk membandingkan jumlah tamu dengan kapasitas."}</p>`;
   }else if(all.length){
     h+=`<p class="sub" style="margin:10px 0 0">Buat acara di tab Acara untuk menghubungkan tamu ke acara dan melihat kapasitas denah.</p>`;
   }
@@ -1237,13 +1268,12 @@ function vGuests(){
 
   const f=gFiltered(),cnt={};GS.forEach(a=>cnt[a[0]]=scope.filter(g=>g.st===a[0]).length);
   const opt=(A,v,all0)=>`<option value="">${all0}</option>`+A.map(a=>`<option value="${a[0]}"${v===a[0]?" selected":""}>${a[1]}</option>`).join("");
-  h+=`<section class="sec"><div class="sh gsh"><div><h2>Daftar tamu</h2><span class="sub" id="gcount">${gCountTxt(f)}</span></div><select class="srtsel" data-g="sort" aria-label="Urutkan">${[["grp","Per kelompok"],["az","Nama A-Z"],["new","Terbaru"]].map(a=>`<option value="${a[0]}"${gSort===a[0]?" selected":""}>${a[1]}</option>`).join("")}</select></div>`
-   +`<div class="bg eo" style="justify-content:flex-start;margin-bottom:14px"><button type="button" class="btn s add" data-a="gnew">Tamu</button><button type="button" class="btn g s" data-a="gbulk">Tempel banyak nama</button></div>`
-   +`<div class="gsrch">${ic("search")}<input id="gq" type="search" placeholder="Cari nama atau catatan" autocomplete="off" aria-label="Cari tamu" value="${esc(gQ)}"></div>`
-   +`<div class="fl scr" style="margin-top:10px"><button data-a="gstf" data-s="" aria-pressed="${!gSt}">Semua ${scope.length}</button>${GS.map(a=>`<button data-a="gstf" data-s="${a[0]}" aria-pressed="${gSt===a[0]}">${a[1]} ${cnt[a[0]]}</button>`).join("")}</div>`
-   +`<div class="gsel"><select data-g="grp" aria-label="Kelompok">${opt(GG,gGrpF,"Semua kelompok")}</select><select data-g="side" aria-label="Pihak">${opt(GSIDE,gSideF,"Semua pihak")}</select></div>`
+  h+=`<section class="sec"><div class="sh gsh"><div><h2>Daftar tamu</h2><span class="sub" id="gcount">${gCountTxt(f)}</span></div><button type="button" class="btn g s eo" data-a="gbulk">Tempel nama</button></div>`
+   +`<div class="gsr"><div class="gsrch">${ic("search")}<input id="gq" type="search" placeholder="Cari nama atau catatan" autocomplete="off" aria-label="Cari tamu" value="${esc(gQ)}"></div><button type="button" class="gfb" data-a="gfilter" aria-label="Filter dan urutan${gNF()?", "+gNF()+" aktif":""}">${ic("sliders")}${gNF()?`<i>${gNF()}</i>`:""}</button></div>`
+   +`<div class="fl scr" style="margin:12px 0 4px"><button data-a="gstf" data-s="" aria-pressed="${!gSt}">Semua ${scope.length}</button>${GS.map(a=>`<button data-a="gstf" data-s="${a[0]}" aria-pressed="${gSt===a[0]}">${a[1]} ${cnt[a[0]]}</button>`).join("")}</div>`
    +`<div id="gl">${gListHtml(f)}</div>`
-   +`<div class="ft gft"><button type="button" class="btn" data-a="gshare">Bagikan rekap</button><button type="button" class="btn g" data-a="gcsv">Unduh CSV</button></div></section>`;
+   +`<div class="ft gft"><button type="button" class="btn g" data-a="gshare">Bagikan rekap</button><button type="button" class="btn g" data-a="gcsv">Unduh CSV</button></div></section>`
+   +`<button type="button" class="gfab eo" data-a="gnew">${ic("plus")}Tamu</button>`;
   return h;
 }
 
@@ -1338,11 +1368,12 @@ function gCsv(){
   const u=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
   a.href=u;a.download="daftar-undangan-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("CSV diunduh");
 }
-document.addEventListener("change",ev=>{
-  const s=ev.target.closest&&ev.target.closest("select[data-g]");if(!s)return;
-  const k=s.dataset.g;if(k==="grp")gGrpF=s.value;else if(k==="side")gSideF=s.value;else if(k==="sort")gSort=s.value;
-  render();
-});
+const gNF=()=>(gGrpF?1:0)+(gSideF?1:0)+(gSort!=="grp"?1:0);
+function gFilter(){
+  sheet(`<h3>Filter dan urutan</h3><label>Kelompok</label>${gChips("grp",GG,gGrpF,0,1,1)}<label>Pihak</label>${gChips("side",GSIDE,gSideF,0,1)}<label>Urutkan</label>${gChips("sort",[["grp","Per kelompok"],["az","Nama A-Z"],["new","Terbaru"]],gSort)}<div class="acts two"><button type="button" class="btn g" id="gfr">Reset</button><button type="button" class="btn" id="gfa">Terapkan</button></div>`);
+  $("gfa").onclick=()=>{gGrpF=gPick("grp")[0]||"";gSideF=gPick("side")[0]||"";gSort=gPick("sort")[0]||"grp";dlg.close();render()};
+  $("gfr").onclick=()=>{gGrpF="";gSideF="";gSort="grp";dlg.close();render()};
+}
 document.addEventListener("input",ev=>{if(ev.target.id==="gq"){gQ=ev.target.value;gUpd()}});
 
 const ordered=()=>P.ss.map((s,i)=>[s,i]).sort((a,b)=>(a[0].date||"9999-99-99").localeCompare(b[0].date||"9999-99-99")||(a[0].time||"99:99").localeCompare(b[0].time||"99:99")||a[1]-b[1]).map(a=>a[0]);
@@ -1354,17 +1385,17 @@ try{const u=JSON.parse(localStorage.getItem(UIK)||"{}");if(typeof u.s==="string"
 
 /* ---- tampilan ---- */
 function heroHtml(){
-  const L=ordered(),up=L.find(x=>x.date&&dd(x.date)>=0),G=gStats(P.guests);
+  const L=ordered(),up=L.find(x=>x.date&&dd(x.date)>=0),gn=gSum(P.guests.filter(g=>!g.b));
   return KW+`<div class="in"><div class="tb">${RO?"<span></span>":`<a class="hb" href="./" data-a="back" aria-label="Kembali ke beranda">‹ Beranda</a>`}<div class="tbr"><button type="button" class="hb" data-a="mode" aria-pressed="${RO}">Mode WO</button><button type="button" class="hb" data-a="data">Data</button></div></div>`
    +`<h1>Wedding Planner</h1>`
-   +`<div class="hs">${gV==="undangan"?`<div><small>Total tamu</small><b>${G.pax}</b></div><div><small>Konfirmasi hadir</small><b>${G.hadir}</b></div><div><small>Belum dikabari</small><b>${G.rencana}</b></div>`:`<div><small>Acara</small><b>${L.length}</b></div><div><small>Terdekat</small><b>${up?esc(up.name):"-"}</b></div><div><small>Hitung mundur</small><b>${up?cdTxt(up.date):"-"}</b></div>`}</div></div>`;
+   +`<div class="hs"><div><small>Acara</small><b>${L.length}</b></div><div><small>Terdekat</small><b>${up?esc(up.name):"-"}</b></div><div><small>Hitung mundur</small><b>${up?cdTxt(up.date):"-"}</b></div></div>`
+   +`<div class="hsw" role="tablist">${[["acara","Acara"],["undangan","Undangan"]].map(t=>`<button type="button" role="tab" data-a="gview" data-v="${t[0]}" aria-selected="${gV===t[0]}">${t[1]}${t[0]==="undangan"&&gn?`<em>${gn}</em>`:""}</button>`).join("")}</div></div>`;
 }
 const emptyHtml=()=>`<section class="sec"><div class="sh"><div><h2>Belum ada acara</h2><span class="sub">Pilih template untuk mulai.</span></div></div>${RO?"":`<div class="tplg">${[["lamaran","Lamaran","Denah ruang tamu dan rundown singkat"],["akad","Akad nikah","Pelaminan, meja akad, area keluarga"],["resepsi","Resepsi","Pelaminan, meja bulat, prasmanan"],["","Kosong","Denah kosong"]].map(t=>`<button type="button" class="qb" data-a="wpnew" data-tpl="${t[0]}"><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join("")}</div>`}</section>`;
 
 function vMain(){
   const L=ordered();
   let h=RO?`<div class="note">Mode WO aktif, hanya bisa melihat.</div>`:"";
-  h+=`<div class="sgm gnav" role="tablist">${[["acara","Acara"],["undangan","Undangan"]].map(t=>`<button role="tab" data-a="gview" data-v="${t[0]}" aria-selected="${gV===t[0]}">${t[1]}${t[0]==="undangan"&&P.guests.length?`<em>${gSum(P.guests.filter(g=>!g.b))}</em>`:""}</button>`).join("")}</div>`;
   if(gV==="undangan")return h+vGuests();
   if(!L.length)return h+emptyHtml();
   const s=wpCur();wpS=s.id;
@@ -1377,15 +1408,15 @@ function vMain(){
     h+=`<button type="button" class="wpv" data-a="wpopen" aria-label="${RO?"Buka denah layar penuh":"Buka editor denah layar penuh"}">${wpSvg(s)}<span class="wpv-hint">${ICW}${RO?"Perbesar":"Layar penuh"}</span></button>`
      +`<div class="wpv-meta"><span class="sub">${wpInfo(s)}</span><button class="btn g s eo" data-a="wpinfo">Ukuran ruang</button></div>`
      +`<div style="display:flex;gap:8px;margin:6px 0 16px"><button class="btn" data-a="wpopen" style="flex:1">${RO?"Lihat layar penuh":"Edit denah"}</button><button class="btn g" data-a="wpexp" data-k="denah" style="flex:1">Ekspor</button></div>`
-     +(s.items.length?`<div class="sh" style="margin-bottom:4px"><h3 style="font-size:16px">Daftar elemen</h3><button class="btn g s del eo" data-a="wpclear">Kosongkan</button></div><div class="wpl">${s.items.map(it=>`<div class="rwx"><button type="button" class="rw" data-a="wpopen" data-id="${it.id}"><i class="wdot" style="background:${(WT[it.t]||WT.teks).c}"></i><div class="m"><div class="t">${esc(it.label||(WT[it.t]||WT.teks).n)}</div><div class="s">${(WT[it.t]||WT.teks).n} · ${it.w} × ${it.h} m</div></div></button><button type="button" class="trash eo" data-a="wpdelit" data-id="${it.id}" aria-label="Hapus ${esc(it.label||"elemen")}">${ic("trash")}</button></div>`).join("")}</div>`:`<div class="note">Denah masih kosong.</div>`);
+     +(s.items.length?`<div class="sh" style="margin-bottom:4px"><h3 style="font-size:16px">Daftar elemen</h3><button class="btn g s del eo" data-a="wpclear">Kosongkan</button></div><div class="wpl">${s.items.map(it=>`<div class="rwx"><button type="button" class="rw" data-a="wpopen" data-id="${it.id}"><i class="wdot" style="background:${(WT[it.t]||WT.teks).c}"></i><div class="m"><div class="t">${esc(it.label||(WT[it.t]||WT.teks).n)}</div><div class="s">${(WT[it.t]||WT.teks).n} · ${it.w} × ${it.h} m</div></div></button><button type="button" class="trash eo" data-a="wpdelit" data-id="${it.id}" aria-label="Hapus ${esc(it.label||"elemen")}">${ic("trash")}</button></div>`).join("")}</div>`:`<div class="note">Denah masih kosong. Ketuk <b>Edit denah</b> untuk mulai menaruh pelaminan, meja, dan elemen lain.</div>`);
   }else if(wpT==="rundown"){
     const R=(s.run||[]).slice().sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
     h+=`<div class="bg" style="margin-bottom:8px;justify-content:flex-start"><button class="btn s add eo" data-a="wprun">Kegiatan</button>${R.length?'<button class="btn g s" data-a="wpexp" data-k="rundown">Ekspor</button><button class="btn g s" data-a="wpshare">Bagikan teks</button>':""}${!R.length&&WTPL[tplKey(s.name)]?'<button class="btn g s eo" data-a="wptpl">Isi template</button>':""}</div>`
-     +(R.length?R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join(""):`<div class="note">Belum ada kegiatan.</div>`);
+     +(R.length?'<div class="tl">'+R.map(r=>`<button class="rw" data-a="wprun" data-id="${r.id}"><div class="tm">${esc(r.time||"--:--")}</div><div class="m"><div class="t">${esc(r.title)}</div>${r.pic||r.note?`<div class="s">${[r.pic?"PIC "+esc(r.pic):"",esc(r.note||"")].filter(Boolean).join(" · ")}</div>`:""}</div></button>`).join("")+'</div>':`<div class="note">Belum ada kegiatan. Ketuk Kegiatan untuk menambah jadwal.</div>`);
   }else{
-    h+=`<div style="margin-bottom:10px">${led("Acara",esc(s.name))}${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",esc(wpSize(s)))}${led("Elemen denah",String(s.items.length))}${led("Denah alternatif",String(wpVars(s).length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div>`
+    h+=`<div style="margin-bottom:10px">${led("Tanggal",s.date?fd(s.date):"-")}${led("Jam mulai",esc(s.time||"-"))}${led("Lokasi",esc(s.place||"-"))}${led("Ukuran ruang",esc(wpSize(s)))}${led("Elemen denah",String(s.items.length))}${led("Denah alternatif",String(wpVars(s).length))}${led("Kegiatan rundown",String((s.run||[]).length))}</div>`
      +(s.note?`<div class="nt"><b>Catatan untuk WO</b>${esc(s.note)}</div>`:"")
-     +`<div class="bg eo" style="justify-content:flex-start"><button class="btn g s" data-a="wpinfo">Ubah info acara</button><button class="btn g s del" data-a="wpdelev">Hapus acara</button></div>`;
+     +`<div class="eo"><button class="btn wide" data-a="wpinfo">Ubah info acara</button><button type="button" class="dlt" data-a="wpdelev">Hapus acara</button></div>`;
   }
   return h+"</section>";
 }
@@ -1440,6 +1471,7 @@ function importOld(){
 /* ---- render dan event ---- */
 function render(){
   document.documentElement.classList.toggle("ro",RO);
+  document.documentElement.classList.toggle("hasfab",gV==="undangan"&&!RO&&P.guests.length>0);
   saveUI();
   $("hd").innerHTML=heroHtml();
   $("v").innerHTML=vMain();
@@ -1450,7 +1482,7 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-a]");if(!b)return;
   const d=b.dataset;if(RO&&EDITING.has(d.a))return;
   ({
-    gview:()=>{gV=d.v;wpSel="";render();scrollTo(0,0)},gnew:()=>gForm(null),gedit:()=>gForm(d.id),gbulk:()=>gBulk(),gst:()=>gCycle(d.id),
+    gfilter:()=>gFilter(),gview:()=>{gV=d.v;wpSel="";render();scrollTo(0,0)},gnew:()=>gForm(null),gedit:()=>gForm(d.id),gbulk:()=>gBulk(),gst:()=>gCycle(d.id),
     gevf:()=>{gEvF=d.id||"";render()},gstf:()=>{gSt=d.s||"";render()},gshare:()=>gShare(),gcsv:()=>gCsv(),
     gwa:()=>{const g=P.guests.find(x=>x.id===d.id);if(g&&g.st==="rencana")setTimeout(()=>{g.st="undang";save();render();toast("Ditandai sudah diundang")},60)},
     back:()=>relockHome(),
