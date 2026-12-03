@@ -788,6 +788,8 @@ const UNL="tabungan-nikah-unlocked";
 const touchUnl=()=>{try{sessionStorage.setItem(UNL,String(Date.now()))}catch(e){}};
 const recentUnlock=()=>{const p=pinCfg();if(!p)return true;let t=0;try{t=+sessionStorage.getItem(UNL)||0}catch(e){}return t>0&&Date.now()-t<Math.max((p.auto!=null?p.auto:60)*1000,30000)};
 addEventListener("pagehide",()=>{if(!$("lock").classList.contains("on"))touchUnl()});
+/* kembali dari planner lewat bfcache (gestur back): penanda sudah dihapus planner, jadi kunci lagi */
+addEventListener("pageshow",e=>{if(e.persisted&&pinCfg()&&!partner&&!$("lock").classList.contains("on")&&!recentUnlock())lockNow()});
 const lk={mode:null,len:6,buf:"",title:"",sub:"",warn:false,foot:null,pick:false,cb:null,busy:false,tm:null};
 const pinCfg=()=>{try{return JSON.parse(localStorage.getItem(PINK))||null}catch(e){return null}};
 const pinFail=()=>{try{return JSON.parse(localStorage.getItem(PINF))||{}}catch(e){return{}}};
