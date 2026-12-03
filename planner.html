@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3b34">
+<script>addEventListener("pagereveal",e=>{try{const v=e.viewTransition,a=navigation.activation;if(v&&a&&a.from&&/planner/.test(a.from.url)&&!/planner/.test(location.pathname))v.types.add("back")}catch(x){}})</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +17,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@view-transition{navigation:auto}
+html{background:var(--bg)}
+@media (prefers-reduced-motion:no-preference){
+::view-transition-old(root){animation:vt-out .22s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vt-in .28s cubic-bezier(.2,.8,.2,1) both}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-r}
+}
+@keyframes vt-out{to{opacity:0;transform:translateX(-28px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(36px)}}
+@keyframes vt-out-r{to{opacity:0;transform:translateX(28px)}}
+@keyframes vt-in-r{from{opacity:0;transform:translateX(-36px)}}
+
 :root{--bg:#eceee8;--surf:#f8f9f5;--ink:#13201d;--mute:#5d6c67;--line:#cdd6cf;--deep:#0c3b34;--acc:#17695a;--tint:#d6e6df;--gold:#d8b25c;--warn:#b04a26;--ok:#23764f;box-sizing:border-box;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root.nikahan{--deep:#4a1830;--acc:#8c2e59;--tint:#efdbe4}
@@ -595,7 +609,7 @@ async function expShare(){
 }
 
 /* ---- Editor denah layar penuh ---- */
-const IC={north:'<path d="m12 3 5.5 12h-11Z"/><path d="M12 15v6"/>',eraser:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',sz1:'<path d="M4 12h16" stroke-width="1.5"/>',sz2:'<path d="M4 12h16" stroke-width="5"/>',room:'<path d="M4 4h9v8h7v8H4Z"/><path d="M13 12v8M4 12h9" stroke-dasharray="2 2.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',multi:'<rect x="3" y="3" width="9" height="9" rx="1.5" stroke-dasharray="3 2.5"/><rect x="12" y="12" width="9" height="9" rx="1.5"/>',grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',alL:'<path d="M4 3v18"/><rect x="8" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="7" height="4" rx="1"/>',alC:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',alR:'<path d="M20 3v18"/><rect x="4" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="7" height="4" rx="1"/>',alT:'<path d="M3 4h18"/><rect x="6" y="8" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="7" rx="1"/>',alM:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',alB:'<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="7" rx="1"/>',dH:'<path d="M4 3v18M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',dV:'<path d="M3 4h18M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>'};
+const IC={mirror:'<path d="M12 3v18"/><path d="m8 7-5 5 5 5Z"/><path d="m16 7 5 5-5 5Z"/>',north:'<path d="m12 3 5.5 12h-11Z"/><path d="M12 15v6"/>',eraser:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',sz1:'<path d="M4 12h16" stroke-width="1.5"/>',sz2:'<path d="M4 12h16" stroke-width="5"/>',room:'<path d="M4 4h9v8h7v8H4Z"/><path d="M13 12v8M4 12h9" stroke-dasharray="2 2.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',fit:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',vrot:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',trash:'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',front:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',multi:'<rect x="3" y="3" width="9" height="9" rx="1.5" stroke-dasharray="3 2.5"/><rect x="12" y="12" width="9" height="9" rx="1.5"/>',grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',alL:'<path d="M4 3v18"/><rect x="8" y="6" width="12" height="4" rx="1"/><rect x="8" y="14" width="7" height="4" rx="1"/>',alC:'<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',alR:'<path d="M20 3v18"/><rect x="4" y="6" width="12" height="4" rx="1"/><rect x="9" y="14" width="7" height="4" rx="1"/>',alT:'<path d="M3 4h18"/><rect x="6" y="8" width="4" height="12" rx="1"/><rect x="14" y="8" width="4" height="7" rx="1"/>',alM:'<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',alB:'<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12" rx="1"/><rect x="14" y="9" width="4" height="7" rx="1"/>',dH:'<path d="M4 3v18M20 3v18"/><rect x="9" y="7" width="6" height="10" rx="1"/>',dV:'<path d="M3 4h18M3 20h18"/><rect x="7" y="9" width="10" height="6" rx="1"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ICW=ic("fit");
 /* ---- coretan (mode lihat): disimpan terpisah dari data planner, tidak ikut backup ---- */
@@ -615,6 +629,23 @@ let ed=null;
 const r2=v=>Math.round(v*100)/100,snp=v=>Math.round(v/wpSnap)*wpSnap;
 const edS=()=>{if(!ed)return null;const ss=wpOf();return ss.find(x=>x.id===ed.sid)||null};
 const edIt=()=>{const s=edS();return s&&s.items.find(x=>x.id===ed.sel)||null};
+/* snap pintar: tepi/tengah elemen lain dan ruang (dalam 7 px), kalau tidak ada baru titik tengah ke grid */
+function edSnapBox(s,box,skip){
+  const th=7/(WU*ed.v.k),gs=wpSnap,O=s.items.filter(o=>!skip.has(o.id));
+  const ax=[box.x,box.x+box.w/2,box.x+box.w],ay=[box.y,box.y+box.h/2,box.y+box.h],tx=[],ty=[];
+  s.rooms.forEach(r=>{tx.push([r.x,0],[r.x+r.w/2,0],[r.x+r.w,0]);ty.push([r.y,0],[r.y+r.h/2,0],[r.y+r.h,0])});
+  tx.push([s.w/2,0]);ty.push([s.h/2,0]);
+  O.forEach(o=>{tx.push([o.x,o],[o.x+o.w/2,o],[o.x+o.w,o]);ty.push([o.y,o],[o.y+o.h/2,o],[o.y+o.h,o])});
+  const pick=(A,T)=>{let b=null;A.forEach(a=>T.forEach(t=>{const d=t[0]-a;if(Math.abs(d)<=th&&(!b||Math.abs(d)<Math.abs(b.d)-1e-9))b={d,v:t[0]}}));return b};
+  const bx=pick(ax,tx),by=pick(ay,ty),dx=bx?bx.d:Math.round(ax[1]/gs)*gs-ax[1],dy=by?by.d:Math.round(ay[1]/gs)*gs-ay[1],g={x:[],y:[]},q=.01;
+  if(bx){let a=box.y+dy,b=box.y+box.h+dy,room=false;tx.forEach(t=>{if(Math.abs(t[0]-bx.v)<q){if(t[1]){a=Math.min(a,t[1].y);b=Math.max(b,t[1].y+t[1].h)}else room=true}});if(room){a=Math.min(a,0);b=Math.max(b,s.h)}g.x.push({v:bx.v,a,b})}
+  if(by){let a=box.x+dx,b=box.x+box.w+dx,room=false;ty.forEach(t=>{if(Math.abs(t[0]-by.v)<q){if(t[1]){a=Math.min(a,t[1].x);b=Math.max(b,t[1].x+t[1].w)}else room=true}});if(room){a=Math.min(a,0);b=Math.max(b,s.w)}g.y.push({v:by.v,a,b})}
+  return{dx,dy,g};
+}
+function edGuidesSvg(G,k){
+  const L=[];G.x.forEach(a=>L.push(`<line x1="${a.v*WU}" y1="${a.a*WU}" x2="${a.v*WU}" y2="${a.b*WU}"/>`));G.y.forEach(a=>L.push(`<line x1="${a.a*WU}" y1="${a.v*WU}" x2="${a.b*WU}" y2="${a.v*WU}"/>`));
+  return`<g stroke="#d6336c" stroke-width="${1.5/k}" stroke-dasharray="${5/k} ${4/k}" pointer-events="none">${L.join("")}</g>`;
+}
 function edClamp(s,it){it.w=r2(Math.min(it.w,s.w));it.h=r2(Math.min(it.h,s.h));it.x=r2(Math.min(Math.max(0,it.x),s.w-it.w));it.y=r2(Math.min(Math.max(0,it.y),s.h-it.h))}
 function edPt(ev){const g=ed.svg.querySelector("#wpeg"),p=ed.svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(g.getScreenCTM().inverse())}
 function edDraw(){
@@ -624,6 +655,7 @@ function edDraw(){
   if(ed.rm)o+='<g opacity=".4" pointer-events="none">'+s.items.map(it=>wpItemSvg(it,v.rot,"2")).join("")+"</g>";
   else s.items.forEach(it=>{if(it.id!==ed.sel)o+=wpItemSvg(it,v.rot,"2")});
   o+=wpStrokesSvg(s);
+  if(ed.guides&&!ed.rm)o+=edGuidesSvg(ed.guides,k);
   if(sel&&!ed.rm){
     const x=sel.x*WU,y=sel.y*WU,w=sel.w*WU,h=sel.h*WU,pad=5/k,hr=10/k,hit=Math.min(22,Math.max(9,Math.min(w,h)*k*.35))/k;
     o+=wpItemSvg(sel,v.rot,"2")+`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="${-pad}" y="${-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="${7/k}" fill="none" stroke="#17695a" stroke-width="${2.5/k}" stroke-dasharray="${7/k} ${5/k}"/><text x="${w/2}" y="${-pad-8/k}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#17695a" transform="${rc}${w/2} ${-pad-8/k})">${r2(sel.w)} × ${r2(sel.h)} m</text></g>`
@@ -693,12 +725,12 @@ function edBar(){
   if(ids.length>1){
     const L=edItems(),cnt={};L.forEach(x=>{cnt[x.t]=(cnt[x.t]||0)+1});
     const sm=Object.keys(cnt).map(t=>(WT[t]||WT.teks).n+" ×"+cnt[t]).join(", "),allC=L.every(x=>(WT[x.t]||{}).sh==="c");
-    const B=[["al_l","alL","Kiri"],["al_c","alC","Tengah H"],["al_r","alR","Kanan"],["al_t","alT","Atas"],["al_m","alM","Tengah V"],["al_b","alB","Bawah"],["ds_h","dH","Sebar H"],["ds_v","dV","Sebar V"],["grid","grid","Grid"],["dup","copy","Salin"],["rot","rot","Putar"],["front","front","Depan"],["del","trash","Hapus"]];
+    const B=[["al_l","alL","Kiri"],["al_c","alC","Tengah H"],["al_r","alR","Kanan"],["al_t","alT","Atas"],["al_m","alM","Tengah V"],["al_b","alB","Bawah"],["ds_h","dH","Sebar H"],["ds_v","dV","Sebar V"],["grid","grid","Grid"],["dup","copy","Salin"],["mir","mirror","Cermin"],["rot","rot","Putar"],["front","front","Depan"],["del","trash","Hapus"]];
     h+=`<div class="wpe-sel"><b>${ids.length} elemen dipilih</b><span>${esc(sm)}</span></div><div class="wpe-act sc">`+B.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&allC?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
   }else if(it){
-    const A=[["edit","edit","Ubah"],["rot","rot","Putar"],["dup","copy","Salin"],["front","front","Depan"]];
+    const A=[["edit","edit","Ubah"],["al_c","alC","Tengah H"],["al_m","alM","Tengah V"],["mir","mirror","Cermin"],["rot","rot","Putar"],["dup","copy","Salin"],["front","front","Depan"]];
     if(s.items.filter(x=>x.t===it.t).length>1)A.push(["same","multi","Sejenis"]);A.push(["del","trash","Hapus"]);
-    h+=`<div class="wpe-sel"><b>${esc(it.label||T.n)}</b><span>${T.n} · ${r2(it.w)} × ${r2(it.h)} m</span></div><div class="wpe-act" style="grid-template-columns:repeat(${A.length},1fr)">`+A.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&T.sh==="c"?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
+    h+=`<div class="wpe-sel"><b>${esc(it.label||T.n)}</b><span>${T.n} · ${r2(it.w)} × ${r2(it.h)} m</span></div><div class="wpe-act sc">`+A.map(a=>`<button type="button" data-k="${a[0]}"${a[0]==="del"?' class="del"':""}${a[0]==="rot"&&T.sh==="c"?" disabled":""}>${ic(a[1])}<span>${a[2]}</span></button>`).join("")+"</div>";
   }
   else h+=ed.multi?`<div class="wpe-hint"><b>Pilih banyak</b><span>Ketuk elemen atau seret area kosong</span><button type="button" class="btn g s" data-k="selall" style="align-self:center">Pilih semua</button></div>`:`<div class="wpe-hint"><b>Ketuk elemen untuk mengedit</b><span>Tambah dari daftar di bawah</span></div>`;
   h+=`</div><div class="wpe-pal">${Object.keys(WT).map(k=>`<button type="button" data-k="add" data-t="${k}"><i style="background:${WT[k].c}"></i>${WT[k].n}</button>`).join("")}</div>`;
@@ -776,13 +808,19 @@ function edFront(){
   const s=edS(),L=edItems();if(!s||!L.length)return;edPush();
   s.items=s.items.filter(x=>L.indexOf(x)<0).concat(L);save();edDraw();edToast("Dipindah ke depan");
 }
+function edMirror(){
+  const s=edS(),L=edItems();if(!s||!L.length)return;const N=[];
+  L.forEach(it=>{const x=r2(s.w-it.x-it.w);if(Math.abs(x-it.x)<.05)return;const c=Object.assign({},it,{id:uid(),x});if(c.label)c.label=edNextLabel(s,c.label,N);N.push(c)});
+  if(!N.length){edToast("Sudah di tengah");return}
+  edPush();N.forEach(c=>{edClamp(s,c);s.items.push(c)});edSet(N.map(c=>c.id));save();edDraw();edBar();edToast("Dicerminkan ke sisi seberang",true);
+}
 function edAlign(m){
-  const s=edS(),L=edItems();if(!s||L.length<2)return;edPush();const b=edBB(L);
+  const s=edS(),L=edItems();if(!s||!L.length)return;edPush();const b=L.length===1?{x0:0,y0:0,x1:s.w,y1:s.h}:edBB(L);
   L.forEach(a=>{
     if(m==="l")a.x=b.x0;else if(m==="r")a.x=b.x1-a.w;else if(m==="c")a.x=(b.x0+b.x1)/2-a.w/2;
     else if(m==="t")a.y=b.y0;else if(m==="b")a.y=b.y1-a.h;else if(m==="m")a.y=(b.y0+b.y1)/2-a.h/2;
     a.x=r2(a.x);a.y=r2(a.y);edClamp(s,a)});
-  save();edDraw();edBar();edToast("Elemen diratakan",true);
+  save();edDraw();edBar();edToast(L.length===1?"Ditengahkan di ruang":"Elemen diratakan",true);
 }
 function edDist(ax){
   const s=edS(),L=edItems();if(!s)return;if(L.length<3){edToast("Pilih minimal 3 elemen");return}
@@ -809,10 +847,11 @@ function edSame(){
   const s=edS(),it=edIt();if(!s||!it)return;const L=s.items.filter(x=>x.t===it.t);edSet(L.map(x=>x.id));edDraw();edBar();edToast(L.length+" "+(WT[it.t]||WT.teks).n+" dipilih");
 }
 function edEdit(){
-  const s=edS(),it=edIt();if(!s||!it)return;
-  form("Ubah elemen",`<label>Label</label><input name="label" value="${esc(it.label||"")}"><div class="two"><div><label>Lebar (m)</label><input name="w" inputmode="decimal" value="${it.w}"></div><div><label>Panjang (m)</label><input name="h" inputmode="decimal" value="${it.h}"></div></div>${WT[it.t].sh==="c"?`<label>Jumlah kursi</label><input name="seats" type="number" min="0" max="16" inputmode="numeric" value="${it.seats||0}">`:""}`,f=>{
+  const s=edS(),it=edIt();if(!s||!it)return;const oldCx=r2(it.x+it.w/2),oldCy=r2(it.y+it.h/2);
+  form("Ubah elemen",`<label>Label</label><input name="label" value="${esc(it.label||"")}"><div class="two"><div><label>Lebar (m)</label><input name="w" inputmode="decimal" value="${it.w}"></div><div><label>Panjang (m)</label><input name="h" inputmode="decimal" value="${it.h}"></div></div><div class="two"><div><label>Titik tengah dari kiri (m)</label><input name="cx" inputmode="decimal" value="${r2(it.x+it.w/2)}"></div><div><label>Titik tengah dari atas (m)</label><input name="cy" inputmode="decimal" value="${r2(it.y+it.h/2)}"></div></div>${WT[it.t].sh==="c"?`<label>Jumlah kursi</label><input name="seats" type="number" min="0" max="16" inputmode="numeric" value="${it.seats||0}">`:""}`,f=>{
     edPush();it.label=f.get("label").trim().slice(0,40);it.w=Math.min(s.w,Math.max(.25,dec(f.get("w"))||it.w));it.h=Math.min(s.h,Math.max(.25,dec(f.get("h"))||it.h));
-    if(WT[it.t].sh==="c"){it.h=it.w;it.seats=Math.min(16,Math.max(0,parseInt(f.get("seats"),10)||0))}edClamp(s,it);edDraw();edBar();
+    if(WT[it.t].sh==="c"){it.h=it.w;it.seats=Math.min(16,Math.max(0,parseInt(f.get("seats"),10)||0))}
+    const cx=dec(f.get("cx")),cy=dec(f.get("cy"));if(cx>0&&Math.abs(cx-oldCx)>.001)it.x=cx-it.w/2;if(cy>0&&Math.abs(cy-oldCy)>.001)it.y=cy-it.h/2;edClamp(s,it);edDraw();edBar();
   },()=>{edPush();s.items=s.items.filter(x=>x.id!==it.id);ed.sel="";edDraw();edBar()});
 }
 function edDown(ev){
@@ -821,7 +860,7 @@ function edDown(ev){
   P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   if(P.size===2){const[a,b]=[...P.values()],r=E.cv.getBoundingClientRect();
     if(E.gest&&E.gest.m==="dr"&&E.gest.added){const L=dList(edS()),i=L.indexOf(E.gest.st);if(i>=0)L.splice(i,1);E.dundo.pop()}
-    E.gest=null;E.mq=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),rot:E.v.rot,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
+    E.gest=null;E.mq=null;E.guides=null;E.pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),rot:E.v.rot,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top,tx:E.v.tx,ty:E.v.ty,k:E.v.k};return}
   if(P.size>2)return;
   const hd=!E.ro&&ev.target.closest&&ev.target.closest("[data-h]"),pi=!E.ro&&ev.target.closest&&ev.target.closest(".pi"),s=edS();if(!s)return;
   if(E.ro&&E.tool){
@@ -890,13 +929,14 @@ function edMove(ev){
   }
   if(g.m==="mv"){
     if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;
-    const p=edPt(ev),it=g.it,x=r2(Math.min(Math.max(0,snp((p.x-g.ox)/WU)),s.w-it.w)),y=r2(Math.min(Math.max(0,snp((p.y-g.oy)/WU)),s.h-it.h));
-    if(x===it.x&&y===it.y)return;if(!g.moved){edPush();g.moved=true}it.x=x;it.y=y;edDraw();return;
+    const p=edPt(ev),it=g.it,rx=(p.x-g.ox)/WU,ry=(p.y-g.oy)/WU,sn=edSnapBox(s,{x:rx,y:ry,w:it.w,h:it.h},new Set([it.id])),x=r2(Math.min(Math.max(0,rx+sn.dx),s.w-it.w)),y=r2(Math.min(Math.max(0,ry+sn.dy),s.h-it.h));
+    E.guides=sn.g;if(x===it.x&&y===it.y)return;if(!g.moved){edPush();g.moved=true}it.x=x;it.y=y;edDraw();return;
   }
   if(g.m==="gm"){
     if(!g.moved&&Math.hypot(ev.clientX-g.cx,ev.clientY-g.cy)<4)return;
     const p=edPt(ev),x0=Math.min(...g.its.map(a=>a.x0)),y0=Math.min(...g.its.map(a=>a.y0)),x1=Math.max(...g.its.map(a=>a.x0+a.it.w)),y1=Math.max(...g.its.map(a=>a.y0+a.it.h));
-    const dx=r2(Math.min(Math.max(snp((p.x-g.p0.x)/WU),-x0),s.w-x1)),dy=r2(Math.min(Math.max(snp((p.y-g.p0.y)/WU),-y0),s.h-y1));
+    const rdx=(p.x-g.p0.x)/WU,rdy=(p.y-g.p0.y)/WU,sn=edSnapBox(s,{x:x0+rdx,y:y0+rdy,w:x1-x0,h:y1-y0},new Set(g.its.map(a=>a.it.id)));
+    const dx=r2(Math.min(Math.max(rdx+sn.dx,-x0),s.w-x1)),dy=r2(Math.min(Math.max(rdy+sn.dy,-y0),s.h-y1));E.guides=sn.g;
     if(g.its.every(a=>r2(a.x0+dx)===a.it.x&&r2(a.y0+dy)===a.it.y))return;
     if(!g.moved){edPush();g.moved=true}
     g.its.forEach(a=>{a.it.x=r2(a.x0+dx);a.it.y=r2(a.y0+dy)});edDraw();return;
@@ -920,7 +960,7 @@ function edMove(ev){
 function edUp(ev){
   const E=ed;if(!E||!E.P.has(ev.pointerId))return;E.P.delete(ev.pointerId);
   if(E.pinch){if(E.P.size<2){E.pinch=null;E.v.rot=((E.v.rot%360)+360)%360;edCompass()}E.gest=null;return}
-  const g=E.gest;E.gest=null;if(!g)return;
+  const g=E.gest;E.gest=null;if(!g)return;const hadG=!!E.guides;E.guides=null;
   if(g.m==="dr"){if(g.added)dSave();else if(ev.type==="pointerup"){edDPush();dList(edS()).push(g.st);dSave();edDraw()}edBar();return}
   if(g.m==="er"){if(g.hit){dSave();edBar()}return}
   if((g.m==="rmv"||g.m==="rrs")){if(g.moved)edRmDone(false);else if(g.m==="rmv")edBar()}
@@ -929,6 +969,7 @@ function edUp(ev){
   else if(g.m==="gm"){if(g.moved){save();edBar()}else if(g.tap){edSet(edIds().filter(i=>i!==g.tap));edDraw();edBar()}}
   else if(g.m==="mq"){E.mq=null;if(!g.moved&&ev.type==="pointerup")edSet([]);edDraw();edBar()}
   else if((g.m==="mv"||g.m==="rs")&&g.moved){save();edBar()}
+  if(hadG)edDraw();
 }
 function edKey(ev){
   if(!ed||(dlg&&dlg.open)||/INPUT|SELECT|TEXTAREA/.test((ev.target||{}).tagName||""))return;
@@ -952,7 +993,7 @@ function edClick(ev){
   ({close:()=>edClose(),undo:()=>ed.ro?edDHist(ed.dundo,ed.dredo):edHist(ed.undo,ed.redo),redo:()=>ed.ro?edDHist(ed.dredo,ed.dundo):edHist(ed.redo,ed.undo),
    pen:()=>{ed.tool=ed.tool==="pen"?"":"pen";edBar()},erase:()=>{ed.tool=ed.tool==="erase"?"":"erase";edBar()},color:()=>{dCol=(dCol+1)%DCOL.length;ed.tool="pen";edBar()},size:()=>{dSz=(dSz+1)%DSZ.length;ed.tool="pen";edBar()},dclear:edDClear,north:()=>{ed.v.rot=0;edFit();edDraw()},zin:()=>{const m=edMid();edZoom(1.35,m[0],m[1])},zout:()=>{const m=edMid();edZoom(1/1.35,m[0],m[1])},
    fit:()=>{edFit();edDraw()},vrot:()=>{ed.v.rot=ed.ro?((Math.round(ed.v.rot/90)+1)*90)%360:(ed.v.rot?0:90);edFit();edDraw()},snap:()=>{wpSnap=WSN[(WSN.indexOf(wpSnap)+1)%WSN.length];try{localStorage.setItem(WEK,String(wpSnap))}catch(x){}edBar()},
-   add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,dup:edDup,front:edFront,del:edDel,
+   add:()=>edAdd(b.dataset.t),edit:edEdit,rot:edRot,mir:edMirror,dup:edDup,front:edFront,del:edDel,
    multi:()=>{ed.rm=false;ed.rsel="";ed.multi=!ed.multi;edDraw();edBar()},
    same:edSame,selall:()=>{const s=edS();if(s){edSet(s.items.map(x=>x.id));edDraw();edBar()}},
    al_l:()=>edAlign("l"),al_c:()=>edAlign("c"),al_r:()=>edAlign("r"),al_t:()=>edAlign("t"),al_m:()=>edAlign("m"),al_b:()=>edAlign("b"),ds_h:()=>edDist("h"),ds_v:()=>edDist("v"),grid:edGrid,rooms:edRoomsToggle,rm_add:edRmAdd,rm_edit:edRmEdit,rm_del:edRmDel}[k]||(()=>{}))();
