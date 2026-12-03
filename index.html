@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3b34">
+<script>addEventListener("pagereveal",e=>{try{const v=e.viewTransition,a=navigation.activation;if(v&&a&&a.from&&/planner/.test(a.from.url)&&!/planner/.test(location.pathname))v.types.add("back")}catch(x){}})</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +16,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@view-transition{navigation:auto}
+html{background:var(--bg)}
+@media (prefers-reduced-motion:no-preference){
+::view-transition-old(root){animation:vt-out .22s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vt-in .28s cubic-bezier(.2,.8,.2,1) both}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-out-r}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-in-r}
+}
+@keyframes vt-out{to{opacity:0;transform:translateX(-28px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(36px)}}
+@keyframes vt-out-r{to{opacity:0;transform:translateX(28px)}}
+@keyframes vt-in-r{from{opacity:0;transform:translateX(-36px)}}
+
 :root{--bg:#eceee8;--surf:#f8f9f5;--ink:#13201d;--mute:#5d6c67;--line:#cdd6cf;--deep:#0c3b34;--acc:#17695a;--tint:#d6e6df;--gold:#d8b25c;--warn:#b04a26;--ok:#23764f;box-sizing:border-box;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root.nikahan{--deep:#4a1830;--acc:#8c2e59;--tint:#efdbe4}
