@@ -369,6 +369,35 @@ nav .nic .ni{width:22px;height:22px}
 .rh{margin-bottom:4px}
 .bk{gap:14px}.bk span{min-width:0}.bk .btn{flex:none;white-space:nowrap}
 a.ic{text-decoration:none;color:#f1eee4}.tb .ic{width:38px;height:38px}.tbr{gap:6px}.sw button{padding:0 6px;font-size:13px}
+
+/* ---- suara notifikasi ---- */
+.snd{margin-top:10px}
+.sdr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.sdr:first-child{border-top:0}
+.sdp{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:11px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sdp i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;display:grid;place-items:center;transition:border-color .15s}
+.sdr.on .sdp i{border-color:var(--acc)}
+.sdr.on .sdp i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.sdp b{display:block;font-weight:600}
+.sdp small{display:block;font-size:12.5px;color:var(--mute)}
+.sdt{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--acc);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.sdt:active{background:var(--tint)}
+.snf{display:block;width:100%;margin-top:12px;padding:20px 16px;border:1.5px dashed var(--line);border-radius:16px;background:none;color:var(--acc);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.snf b{display:block;font-size:15px}
+.snf small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
+.snf:active{background:var(--tint)}
+.snc{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--tint)}
+.snc .m{flex:1;min-width:0}
+.snc .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snc .s{font-size:12.5px;color:var(--mute)}
+.sni{flex:none;width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--surf,#fff);display:grid;place-items:center}
+.sdv{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:16px}
+.sdv label{font-size:13px;color:var(--mute);margin:0}
+.sdv input[type=range]{padding:0;min-height:0;border:0;background:none;accent-color:var(--acc);width:100%}
+.sdv b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.sdm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sdm button{padding:0 4px;text-align:center}
+.fl button[data-a=snddel]{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 </style>
 <script>try{if(localStorage.getItem("tabungan-nikah-pin"))document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
@@ -758,6 +787,140 @@ async function disconnect(){
 const THEME="tabungan-nikah-theme";
 const themePref=()=>{try{return localStorage.getItem(THEME)||"auto"}catch(e){return"auto"}};
 function applyTheme(){const t=themePref(),r=document.documentElement;if(t==="auto")delete r.dataset.theme;else r.dataset.theme=t}
+/* ---- suara notifikasi ----
+   Web: suara dimainkan di dalam aplikasi saat push masuk dan aplikasi sedang terbuka.
+   APK: konfigurasi dikirim ke native lewat window.TNNative.setNotifSound(json) dan event "tn-notif-sound".
+   Lihat NATIVE-NOTIF-SOUND.md. */
+const SNDK="tabungan-nikah-sound";
+const SND_P={
+  ding:{n:"Ding",d:"Satu nada bersih",s:[[880,0,.9,.9,"sine"],[1760,0,.5,.18,"sine"]]},
+  lonceng:{n:"Lonceng",d:"Nada lonceng yang hangat",s:[[659,0,1.6,.8,"sine"],[1318,0,1.1,.3,"sine"],[1977,0,.7,.14,"sine"],[659,.45,1.6,.6,"sine"]]},
+  kristal:{n:"Kristal",d:"Empat nada naik, ringan",s:[[1047,0,.5,.6,"sine"],[1319,.11,.5,.6,"sine"],[1568,.22,.5,.6,"sine"],[2093,.33,.8,.55,"sine"]]},
+  harpa:{n:"Harpa",d:"Petikan lembut turun",s:[[1047,0,.7,.55,"triangle"],[784,.14,.7,.55,"triangle"],[659,.28,.7,.55,"triangle"],[523,.42,1,.55,"triangle"]]},
+  tiga:{n:"Tiga nada",d:"Pendek dan jelas",s:[[659,0,.28,.6,"triangle"],[784,.2,.28,.6,"triangle"],[988,.4,.7,.6,"triangle"]]}
+};
+const SND_ORDER=["ding","lonceng","kristal","harpa","tiga"];
+const SND_DEF={mode:"default",preset:"lonceng",vol:80,rev:0,custom:null};
+const sndCfg=()=>{try{return Object.assign({},SND_DEF,JSON.parse(localStorage.getItem(SNDK))||{})}catch(e){return Object.assign({},SND_DEF)}};
+const nativeOK=()=>!!(window.TNNative&&typeof window.TNNative.setNotifSound==="function");
+function sndSet(o){
+  const c=Object.assign(sndCfg(),o);c.rev=(c.rev||0)+1;
+  try{localStorage.setItem(SNDK,JSON.stringify(c))}catch(e){}
+  sndMirror(c);sndNative(c);return c;
+}
+/* SW tidak bisa baca localStorage, jadi mode disalin ke Cache API (dipakai untuk mode Senyap saat app tertutup) */
+function sndMirror(c){
+  try{if(window.caches)caches.open("tn-prefs").then(ca=>ca.put("sound.json",new Response(JSON.stringify({mode:c.mode}),{headers:{"content-type":"application/json"}})))}catch(e){}
+}
+/* ---- penyimpanan file suara sendiri (IndexedDB) ---- */
+const sndDB=()=>new Promise((res,rej)=>{const r=indexedDB.open("tn-sound",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const sndIO=async(mode,fn)=>{const db=await sndDB();return new Promise((res,rej)=>{const q=fn(db.transaction("kv",mode).objectStore("kv"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const sndGet=k=>sndIO("readonly",s=>s.get(k)),sndPut=(k,v)=>sndIO("readwrite",s=>s.put(v,k)),sndDel=k=>sndIO("readwrite",s=>s.delete(k));
+/* ---- pemutar ---- */
+let sndCtx=null;
+function sndSchedule(ctx,id,vol,t0){
+  const p=SND_P[id]||SND_P.ding;
+  p.s.forEach(([f,o,d,g,ty])=>{
+    const os=ctx.createOscillator(),ga=ctx.createGain(),t=t0+o;
+    os.type=ty;os.frequency.value=f;
+    ga.gain.setValueAtTime(.0001,t);ga.gain.linearRampToValueAtTime(Math.max(.0002,g*vol*.5),t+.012);ga.gain.exponentialRampToValueAtTime(.0001,t+d);
+    os.connect(ga);ga.connect(ctx.destination);os.start(t);os.stop(t+d+.05);
+  });
+}
+function sndPreset(id,vol){
+  try{sndCtx=sndCtx||new(window.AudioContext||window.webkitAudioContext)();if(sndCtx.state==="suspended")sndCtx.resume();sndSchedule(sndCtx,id,vol,sndCtx.currentTime+.02)}catch(e){}
+}
+/* preset dirender jadi file WAV supaya bisa dipakai native sebagai suara channel */
+async function sndWav(id,vol){
+  const p=SND_P[id]||SND_P.ding,sr=44100,len=Math.ceil((Math.max(...p.s.map(x=>x[1]+x[2]))+.15)*sr),oc=new OfflineAudioContext(1,len,sr);
+  sndSchedule(oc,id,vol,0);
+  const pcm=(await oc.startRendering()).getChannelData(0),dv=new DataView(new ArrayBuffer(44+pcm.length*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");dv.setUint32(4,36+pcm.length*2,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,pcm.length*2,true);
+  for(let i=0;i<pcm.length;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);
+  return new Blob([dv],{type:"audio/wav"});
+}
+async function sndPlay(c,fg){
+  c=c||sndCfg();const v=c.vol/100;
+  if(c.mode==="mute")return;
+  if(c.mode==="custom"){
+    try{const r=await sndGet("custom");if(r&&r.blob){const u=URL.createObjectURL(r.blob),a=new Audio(u);a.volume=Math.min(1,v);a.onended=()=>URL.revokeObjectURL(u);await a.play();return}}catch(e){}
+    toast("File suara tidak ditemukan atau gagal diputar. Pilih ulang file-nya.");return;
+  }
+  if(c.mode==="default"){if(fg)sndPreset("ding",.6);return}
+  sndPreset(c.preset,v);
+}
+async function sndFile(file){
+  if(!file)return;
+  if(!/^audio\//.test(file.type)&&!/\.(mp3|wav|ogg|m4a|aac|opus|oga)$/i.test(file.name)){toast("File harus berupa audio");return}
+  if(file.size>2*1024*1024){toast("Ukuran file maksimal 2 MB");return}
+  const dur=await new Promise(res=>{const u=URL.createObjectURL(file),a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>{URL.revokeObjectURL(u);res(a.duration)};a.onerror=()=>{URL.revokeObjectURL(u);res(NaN)};a.src=u});
+  if(!isFinite(dur)){toast("File audio tidak bisa dibaca");return}
+  if(dur>30){toast("Durasi maksimal 30 detik");return}
+  try{await sndPut("custom",{blob:file,name:file.name,type:file.type})}catch(e){toast("Gagal menyimpan file di perangkat");return}
+  const c=sndSet({mode:"custom",custom:{name:file.name.slice(0,80),size:file.size,dur:Math.round(dur*10)/10,type:file.type||""}});
+  render();toast("Suara disimpan");sndPlay(c);
+}
+/* ---- jembatan ke native (APK) ---- */
+window.tnSoundConfig=()=>sndCfg();
+window.tnSoundAudio=async()=>{
+  const c=sndCfg();
+  if(c.mode==="custom"){try{const r=await sndGet("custom");return r&&r.blob||null}catch(e){return null}}
+  if(c.mode==="preset")return sndWav(c.preset,1);
+  return null;
+};
+const sndB64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>res("");r.readAsDataURL(b)});
+async function sndNative(c){
+  c=c||sndCfg();
+  const p={mode:c.mode,preset:c.preset,volume:c.vol/100,rev:c.rev,name:c.custom?c.custom.name:"",mime:c.mode==="preset"?"audio/wav":(c.custom?c.custom.type:"")};
+  try{
+    if(nativeOK()){const b=await window.tnSoundAudio();if(b){p.audioBase64=await sndB64(b);p.mime=b.type||p.mime}window.TNNative.setNotifSound(JSON.stringify(p))}
+    window.dispatchEvent(new CustomEvent("tn-notif-sound",{detail:p}));
+  }catch(e){}
+}
+/* ---- push masuk saat app terbuka (dikirim dari sw.js) ---- */
+function sndOnMsg(ev){
+  const m=ev.data;if(!m||m.type!=="tn-push")return;
+  const c=sndCfg();
+  if($("lock").classList.contains("on")){
+    navigator.serviceWorker.ready.then(r=>r.showNotification(m.title||"Bismillah Nikah",{body:m.body||"",tag:"tn",icon:"icon-192.png",badge:"icon-192.png",silent:c.mode==="mute",data:{url:m.url||"./#strategi"}})).catch(()=>{});
+    return;
+  }
+  toast((m.title?m.title+": ":"")+(m.body||""));
+  try{navigator.vibrate&&c.mode!=="mute"&&navigator.vibrate(40)}catch(e){}
+  sndPlay(c,true);
+}
+function sndInit(){const c=sndCfg();sndMirror(c);if(c.mode!=="default"||c.rev)sndNative(c)}
+/* ---- tampilan pengaturan ---- */
+const SND_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+function secSuara(){
+  const c=sndCfg(),m=c.mode,cu=c.custom;
+  const sum=m==="default"?"Bawaan sistem":m==="mute"?"Senyap":m==="preset"?(SND_P[c.preset]||SND_P.ding).n:(cu?esc(cu.name):"Belum ada file");
+  let h=`<section class="sec"><div class="sh"><div><h2>Suara notifikasi</h2><span class="sub">${sum}</span></div></div>`
+   +`<div class="fl sdm" role="radiogroup" aria-label="Jenis suara">${[["default","Bawaan"],["preset","Pilihan"],["custom","Sendiri"],["mute","Senyap"]].map(x=>`<button type="button" role="radio" data-a="sndmode" data-m="${x[0]}" aria-pressed="${m===x[0]}" aria-checked="${m===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  if(m==="default")h+=`<p class="sub" style="margin:10px 0 0">Memakai suara notifikasi standar HP.</p>`;
+  if(m==="mute")h+=`<p class="sub" style="margin:10px 0 0">Notifikasi tetap muncul, tanpa bunyi.</p>`;
+  if(m==="preset")h+=`<div class="snd" role="radiogroup" aria-label="Pilih suara">${SND_ORDER.map(id=>`<div class="sdr${c.preset===id?" on":""}"><button type="button" class="sdp" role="radio" aria-checked="${c.preset===id}" data-a="sndpick" data-id="${id}"><i></i><span><b>${SND_P[id].n}</b><small>${SND_P[id].d}</small></span></button><button type="button" class="sdt" data-a="sndplay" data-id="${id}" aria-label="Putar ${SND_P[id].n}">${SND_PLAY}</button></div>`).join("")}</div>`;
+  if(m==="custom"){
+    h+=cu
+     ?`<div class="snc"><div class="sni">${SND_PLAY}</div><div class="m"><div class="t">${esc(cu.name)}</div><div class="s">${cu.size>=1048576?(cu.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(cu.size/1024))+" KB"} · ${cu.dur} detik</div></div></div><div class="fl" style="margin-top:10px"><button type="button" data-a="sndplay">Putar</button><button type="button" data-a="sndfile">Ganti file</button><button type="button" data-a="snddel">Hapus</button></div>`
+     :`<button type="button" class="snf" data-a="sndfile"><b>Pilih file audio</b><small>MP3, WAV, OGG, atau M4A · maksimal 30 detik dan 2 MB</small></button>`;
+  }
+  if(m==="preset"||(m==="custom"&&cu))h+=`<div class="sdv"><label for="sndvol">Volume</label><input type="range" id="sndvol" min="10" max="100" step="5" value="${c.vol}" aria-label="Volume suara"><b id="sndvl">${c.vol}%</b></div>`;
+  h+=`<div class="note" style="margin-top:14px">${nativeOK()
+    ?"Terhubung ke aplikasi. Suara ini dipakai juga untuk notifikasi sistem."
+    :"Di web, suara ini diputar saat aplikasi terbuka dan ada notifikasi masuk. Saat aplikasi tertutup, bunyinya ikut pengaturan HP (mode Senyap tetap berlaku). Penuh setelah dipasang sebagai APK."}</div></section>`;
+  return h;
+}
+const SND_ACT={
+  sndmode:d=>{const c=sndCfg();if(c.mode===d.m)return;const n=sndSet({mode:d.m});render();if(d.m==="preset"||(d.m==="custom"&&n.custom))sndPlay(n)},
+  sndpick:d=>{const n=sndSet({preset:d.id});render();sndPlay(n)},
+  sndplay:d=>{const c=sndCfg();sndPlay(d.id?Object.assign(c,{mode:"preset",preset:d.id}):c)},
+  sndfile:()=>{const i=document.createElement("input");i.type="file";i.accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac";i.onchange=()=>sndFile(i.files[0]);i.click()},
+  snddel:()=>{sndDel("custom").catch(()=>{});sndSet({mode:"default",custom:null});render();toast("Suara sendiri dihapus")}
+};
+document.addEventListener("input",ev=>{if(ev.target.id==="sndvol"){const l=$("sndvl");if(l)l.textContent=ev.target.value+"%"}});
+document.addEventListener("change",ev=>{if(ev.target.id==="sndvol"){const c=sndSet({vol:+ev.target.value});sndPlay(c)}});
+
 function vPengaturan(e,c){
   const st=e.strat,sc=cfg(),th=themePref(),rm=st?rmOf(st):null,a=backupAge();
   const row=(attr,t,s)=>`<button class="rw go" ${attr}><div class="m"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
@@ -768,7 +931,7 @@ function vPengaturan(e,c){
    +row('data-v="strategi"',"Strategi nabung",st?"Aktif sampai "+fd(st.end):"Belum diatur")
    +(st?row('data-a="rmset"',"Pengingat setoran",`Jam ${rm.t} · mingguan ${DAYS[rm.wd-1]} · bulanan tanggal ${rm.md}`):row('data-v="strategi"',"Pengingat setoran","Aktif setelah strategi diterapkan"))
    +`</section><section class="sec"><div class="sh"><h2>Tampilan</h2></div><div class="fl">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(x=>`<button data-a="settheme" data-t="${x[0]}" aria-pressed="${th===x[0]}">${x[1]}</button>`).join("")}</div><p class="sub" style="margin:10px 0 0">Otomatis mengikuti pengaturan HP.</p><div class="sub" style="margin:16px 0 8px">Angka di layar</div><div class="fl"><button data-a="setprivat" data-p="0" aria-pressed="${!privat}">Tampil</button><button data-a="setprivat" data-p="1" aria-pressed="${privat}">Samar</button></div><p class="sub" style="margin:10px 0 0">Nominal disamarkan. Bisa juga lewat ikon mata di atas.</p></section>`
-   +secKeamanan()+`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
+   +secSuara()+secKeamanan()+`<section class="sec"><div class="sh"><h2>Data &amp; sinkron</h2></div>`
    +row('data-a="sync"',"Sinkron &amp; notifikasi",sc.repo?`Terhubung ke ${esc(sc.repo)} · notifikasi ${sc.push?"aktif":"belum aktif"}`:"Belum terhubung")
    +row('data-a="plink"',"Link untuk pasangan",sc.inbox?`Terhubung ke ${esc(sc.inbox.repo)}`:"Pasangan isi kebutuhan lewat link, tanpa lihat saldo")
    +row('data-a="exp"',"Backup ke file",sc.repo?"Salinan manual. Data sudah otomatis tersinkron ke GitHub.":`Backup terakhir: ${a===null?"belum pernah":a===0?"hari ini":a+" hari lalu"}`)
@@ -1204,6 +1367,7 @@ document.addEventListener("click",ev=>{
   stcancel:()=>{stEdit=false;draft=null;render()},
   stapply:()=>{readDraft();const sum=draft.d+draft.w+draft.m,c=calc(e),end=endOf(e,draft.lead);if(sum!==100)return toast("Total persentase harus 100%");if(dd(end)<1)return toast("Tanggal selesai sudah lewat");e.strat={start:today(),end,g0:c.gap,d:draft.d,w:draft.w,m:draft.m,lead:draft.lead};stEdit=false;draft=null;save();render();toast("Strategi diterapkan")},
 
+  sndmode:()=>SND_ACT.sndmode(d),sndpick:()=>SND_ACT.sndpick(d),sndplay:()=>SND_ACT.sndplay(d),sndfile:()=>SND_ACT.sndfile(),snddel:()=>SND_ACT.snddel(),
   pref:()=>{view="pengaturan";scrollTo(0,0);render()},settheme:()=>{try{localStorage.setItem(THEME,d.t)}catch(x){}applyTheme();render()},resync:()=>{syncUp().then(()=>{toast(cfg().dirty?"Belum berhasil, cek koneksi":"Tersinkron");render()})},
   bion:bioEnable,bioff:()=>{const p=pinCfg();if(!p)return;delete p.bio;try{localStorage.setItem(PINK,JSON.stringify(p))}catch(x){}toast("Sidik jari dimatikan");render()},pinnew:()=>pinCreate(),pinchg:()=>pinVerify("Ubah PIN",()=>pinCreate()),
   pinoff:()=>pinVerify("Nonaktifkan PIN",()=>{try{localStorage.removeItem(PINK);localStorage.removeItem(PINF)}catch(x){}padClose();toast("PIN dinonaktifkan")}),
@@ -1223,6 +1387,7 @@ document.addEventListener("change",ev=>{if(ev.target.id==="so"){srt=ev.target.va
 $("file").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.lamaran||!d.nikahan)throw 0;S=norm(d);save();setMeta({backup:Date.now()});render();toast("Backup dipulihkan")}catch(x){toast("File backup tidak valid")}};r.readAsText(f);ev.target.value=""};
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(p=>p?p:navigator.storage.persist()).then(p=>{persisted=!!p;if(view==="ringkasan")render()}).catch(()=>{})}
 if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",sndOnMsg);
   const ask=w=>{$("upd").hidden=false;$("updbtn").onclick=()=>w.postMessage("SKIP_WAITING")};
   let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()});
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
@@ -1234,6 +1399,7 @@ if("serviceWorker" in navigator){
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();if(!$("lock").classList.contains("on"))touchUnl();return}const pc=pinCfg();if(pc&&hiddenAt&&Date.now()-hiddenAt>=pc.auto*1000&&!partner&&!$("lock").classList.contains("on"))lockNow();hiddenAt=0;if(cfg().repo){cfg().dirty?syncUp():syncDown(true)}pullInbox(true);if(!dlg.open)render()});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(viewsNow().some(v=>v[0]===h)){view=h;history.replaceState(null,"",location.pathname+location.search);render()}});
 applyTheme();
+sndInit();
 buildLock();
 $("dlg").addEventListener("click",ev=>{const r=$("dlg").getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)$("dlg").close()});if(pinCfg()&&!recentUnlock()&&!partner)lockNow();else document.documentElement.classList.remove("locked");
 {const h0=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h0))view=h0;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
