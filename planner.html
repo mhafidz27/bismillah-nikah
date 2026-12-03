@@ -395,6 +395,10 @@ html.ro .gm,html.ro .gav{cursor:default}
 <div id="upd" role="status" hidden><span>Versi baru tersedia</span><button class="btn s" id="updbtn">Muat ulang</button></div>
 <input type="file" id="file" accept="application/json" hidden>
 <script>
+/* masuk planner = keluar dari tabungan: hapus penanda "baru dibuka" supaya kembali ke tabungan selalu minta PIN atau sidik jari */
+const relockHome=()=>{try{sessionStorage.removeItem("tabungan-nikah-unlocked")}catch(e){}};
+relockHome();
+addEventListener("pageshow",relockHome);
 const KEY="bismillah-planner-v1",UIK="bismillah-planner-ui",OLDK="tabungan-nikah-v3",THEME="tabungan-nikah-theme";
 const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const $=i=>document.getElementById(i);
@@ -1351,7 +1355,7 @@ try{const u=JSON.parse(localStorage.getItem(UIK)||"{}");if(typeof u.s==="string"
 /* ---- tampilan ---- */
 function heroHtml(){
   const L=ordered(),up=L.find(x=>x.date&&dd(x.date)>=0),G=gStats(P.guests);
-  return KW+`<div class="in"><div class="tb"><a class="hb" href="./" aria-label="Kembali ke aplikasi tabungan">‹ Tabungan</a><div class="tbr"><button type="button" class="hb" data-a="mode" aria-pressed="${RO}">Mode WO</button><button type="button" class="hb" data-a="data">Data</button></div></div>`
+  return KW+`<div class="in"><div class="tb">${RO?"<span></span>":`<a class="hb" href="./" data-a="back" aria-label="Kembali ke beranda">‹ Beranda</a>`}<div class="tbr"><button type="button" class="hb" data-a="mode" aria-pressed="${RO}">Mode WO</button><button type="button" class="hb" data-a="data">Data</button></div></div>`
    +`<h1>Wedding Planner</h1>`
    +`<div class="hs">${gV==="undangan"?`<div><small>Total tamu</small><b>${G.pax}</b></div><div><small>Konfirmasi hadir</small><b>${G.hadir}</b></div><div><small>Belum dikabari</small><b>${G.rencana}</b></div>`:`<div><small>Acara</small><b>${L.length}</b></div><div><small>Terdekat</small><b>${up?esc(up.name):"-"}</b></div><div><small>Hitung mundur</small><b>${up?cdTxt(up.date):"-"}</b></div>`}</div></div>`;
 }
@@ -1449,6 +1453,7 @@ document.addEventListener("click",ev=>{
     gview:()=>{gV=d.v;wpSel="";render();scrollTo(0,0)},gnew:()=>gForm(null),gedit:()=>gForm(d.id),gbulk:()=>gBulk(),gst:()=>gCycle(d.id),
     gevf:()=>{gEvF=d.id||"";render()},gstf:()=>{gSt=d.s||"";render()},gshare:()=>gShare(),gcsv:()=>gCsv(),
     gwa:()=>{const g=P.guests.find(x=>x.id===d.id);if(g&&g.st==="rencana")setTimeout(()=>{g.st="undang";save();render();toast("Ditandai sudah diundang")},60)},
+    back:()=>relockHome(),
     mode:()=>{RO=!RO;render();toast(RO?"Mode WO aktif":"Mode WO nonaktif")},
     data:()=>dataSheet(),pbk:()=>backupP(),prs:()=>{dlg.close();$("file").click()},pold:()=>importOld(),
     wpnew:()=>wpForm(null,d.tpl||""),wpinfo:()=>{const s=wpCur();if(s)wpForm(s.id)},
